@@ -13,7 +13,10 @@ import { askElishaAi } from '../lib/ai_client.js';
 import { generateAllFonts, FONT_FRAMES } from '../lib/font_studio.js';
 import { YAKEEN_TESTS, getUpcomingTestIndex } from '../lib/yakeen_planner.js';
 import { getIstParts, isOwner, nowSec, safeRun } from '../lib/config.js';
-import { getUserLockStatus, handleStudentExtraRoute, recordQotdAnswer } from '../lib/miniapp_student_api.js';
+import { readSessions, getStoreItems, getUserLockStatus, handleStudentExtraRoute, recordQotdAnswer } from '../lib/miniapp_student_api.js';
+import { loadAutoQuizConfig, saveAutoQuizConfig } from '../lib/autoquiz_daily.js';
+import { confirmPayment } from '../lib/miniapp_payments.js';
+import { handleTracker } from '../lib/miniapp_tracker.js';
 import { handleOwnerExtraRoute } from '../lib/miniapp_owner_api.js';
 
 const LEVEL_TIERS = [
@@ -148,6 +151,21 @@ function formatMockTestRow(t, atts = [], isProOrOwner = true) {
     best_marks: best ?? 0,
     latest_attempt_id: myAtts[0]?.id || null,
   };
+}
+
+async function testSyllabus(test) {
+  const info = formatMockTestRow(test);
+  const custom = await kv.get(`elisha:syllabus:${info.id}`).catch(() => null);
+  let ids = [];
+  try { ids = JSON.parse(test.questionIdsJson || '[]').map(Number).filter(Number.isSafeInteger).slice(0,180); } catch {}
+  const rows = !custom && ids.length ? await db.all(`SELECT subject, chapter, COUNT(*) AS count FROM question_bank WHERE id IN (${ids.join(',')}) GROUP BY subject, chapter`) : [];
+  const sections = custom?.sections || [...new Set([...info.subjects, ...rows.map(r => r.subject)])].map(section => ({
+    section, chapters: rows.filter(r => r.subject === section), empty: !rows.some(r => r.subject === section),
+  }));
+  const chapters = sections.flatMap(s => s.chapters);
+  return { ...info, syllabus_type: 'AUTO', summary_note: '', ...custom, is_custom: Boolean(custom), sections,
+    total_chapters: chapters.length, active_sections: sections.filter(s => s.chapters.length).map(s => s.section),
+    preview_chapters: chapters.slice(0,4).map(c => c.chapter) };
 }
 
 async function loadQuestionsForMockTest(tRow, fallbackCount = 30) {
@@ -299,16 +317,37 @@ async function getOrCreateDailyQotd(ist) {
 }
 
 export default async function (input, ctx) {
-  const tgUser = ctx?.initData?.user || input?.user || null;
+  const tgUser = ctx?.initData?.user;
   if (!tgUser || !tgUser.id) {
     throw new EndpointError('Invalid Telegram Mini App session', { code: 'UNAUTHORIZED' });
   }
   const uid = Number(tgUser.id);
   const owner = await isOwner(uid);
   const route = String(input?.route || '').replace(/\?.*$/, '');
-  const action = String(input?.action || '');
+  const method = String(input?.method || 'GET').toUpperCase();
+  const action = route ? '' : String(input?.action || '');
   const body = (input?.body && typeof input.body === 'object' ? input.body : input) || {};
   const query = (input?.query && typeof input.query === 'object' ? input.query : {}) || {};
+
+  if (!owner && (route.startsWith('/api/owner/') || route === '/api/autoquiz' ||
+      route.startsWith('/api/v53/notifications/news') || route === '/api/v24/pay/owner_tap')) {
+    throw new EndpointError('Owner access required', { code: 'FORBIDDEN' });
+  }
+  if (route === '/api/v24/pay/owner_tap') return confirmPayment(true,query);
+  if (route === '/api/v24/pay/upi_webhook') {
+    if (method !== 'POST') return { ok: false, error: 'POST required.' };
+    return confirmPayment(false,body);
+  }
+  if (route === '/api/autoquiz') {
+    const config = await loadAutoQuizConfig();
+    if (method === 'POST' && 'global_enabled' in body) {
+      config.global_enabled = Boolean(body.global_enabled);
+      await saveAutoQuizConfig(config);
+      if ((await loadAutoQuizConfig()).global_enabled !== config.global_enabled) return { ok: false, error: 'Unable to save autoquiz settings.' };
+    }
+    return { ok: true, config };
+  }
+  if (route.startsWith('/api/v55/tracker/')) return handleTracker(route.slice('/api/v55/tracker/'.length), method, uid, body);
 
   let profile = await db.select().from(miniappUsers).where(eq(miniappUsers.userId, uid)).get().catch(() => null);
   if (!profile) {
@@ -337,10 +376,19 @@ export default async function (input, ctx) {
     );
   }
 
+  const customKey = `elisha:custom_tests:${uid}`;
+  const customTests = async () => await kv.get(customKey) || [];
+  const testsForUser = async () => [
+    ...await customTests(), ...await db.select().from(mockTests).limit(50).all(),
+  ];
+  const lookupTest = async id => id.startsWith('ps_')
+    ? (await customTests()).find(t => t.id === id)
+    : db.select().from(mockTests).where(eq(mockTests.id,id)).get();
+
   // ── /api/status ──
   if (route === '/api/status' || action === 'status') {
     const qb = await getQbSummary();
-    return { ok: true, mode: 'telegram-serverless', question_count: qb.total, server_time_ist: getIstParts().label };
+    return { ok: true, app: 'ELISHA Academy Pro', version: '3.0', mode: 'telegram-serverless', question_count: qb.total, server_time_ist: getIstParts().label };
   }
 
   // ── /api/bootstrap & /api/boot ──
@@ -348,7 +396,7 @@ export default async function (input, ctx) {
     const ist = getIstParts();
     const [qb, tests, settings, savedRows, grpUser, ansStats, qotdBase, myQotdAtt, qotdWho, lockSt, recPrac, cbtAtts] = await Promise.all([
       getQbSummary(),
-      db.select().from(mockTests).limit(40).all().catch(() => []),
+      testsForUser(),
       db.select().from(appSettings).all().catch(() => []),
       db.select().from(miniappSavedQuestions).where(eq(miniappSavedQuestions.userId, uid)).all().catch(() => []),
       db.select().from(users).where(eq(users.id, uid)).get().catch(() => null),
@@ -357,7 +405,7 @@ export default async function (input, ctx) {
       kv.get(QOTD_ATT_KEY(ist.dayKey, uid)).catch(() => null),
       kv.get(QOTD_WHO_KEY(ist.dayKey)).catch(() => null),
       getUserLockStatus(uid, false),
-      kv.get(`elisha:ma_recent_prac:${uid}`).catch(() => null),
+      readSessions(uid, 8),
       kv.get(CBT_ATTEMPTS_KEY(uid)).catch(() => null),
     ]);
     const cfg = parseSettingsRows(settings);
@@ -395,7 +443,7 @@ export default async function (input, ctx) {
     return {
       ok: true,
       is_owner: owner,
-      bot_avatar_url: './elisha_bot_avatar.svg',
+      bot_avatar_url: '/api/avatar/bot',
       user: {
         user_id: profile.userId,
         id: profile.userId,
@@ -412,10 +460,16 @@ export default async function (input, ctx) {
         best_streak: profile.bestStreak || 1,
         daily_goal: profile.dailyGoal || 30,
         selected_avatar: profile.selectedAvatar || 'original',
-        photo_url: './elisha_bot_avatar.svg',
+        photo_url: `/api/avatar/user/${uid}`,
         custom_display_name: profile.customDisplayName || '',
       },
       settings: cfg,
+      maintenance: Boolean(cfg.maintenance_mode && !owner),
+      maintenance_message: cfg.maintenance_message || '',
+      featured_store: (await getStoreItems()).filter(item => item.is_featured && !item.is_locked).slice(0, 4),
+      focus_areas: Object.entries(ansStats.bySubj).filter(([,s]) => s.tot > s.cor)
+        .map(([subject,s]) => ({ subject, answered: s.tot, accuracy: Math.round(100*s.cor/s.tot) }))
+        .sort((a,b) => a.accuracy-b.accuracy).slice(0, 5),
       lock_status: lockSt,
       today_answered: todayAnswered,
       streak_days: profile.streakDays || 1,
@@ -495,6 +549,7 @@ export default async function (input, ctx) {
     };
   }
 
+  if (route === '/api/v56/vault/catalog') return { ok: true, is_owner: owner, catalog_url: './vault_catalog.json' };
   if (route === '/api/v56/vault/state') {
     return { ok: true, ...(await loadVaultState(uid)) };
   }
@@ -560,7 +615,7 @@ export default async function (input, ctx) {
 
   // ── CBT NTA MOCK TEST ENGINE (`/api/v21/cbt/*`) ──
   if (route === '/api/v21/cbt/dashboard') {
-    const tests = await db.select().from(mockTests).limit(50).all().catch(() => []);
+    const tests = await testsForUser();
     const atts = (await kv.get(CBT_ATTEMPTS_KEY(uid)).catch(() => null)) || [];
     const isPro = Boolean(profile.hasPass || owner);
     const mapped = tests.map((t) => formatMockTestRow(t, atts, isPro));
@@ -570,16 +625,30 @@ export default async function (input, ctx) {
       stats: { total: mapped.length, completed: mapped.filter((x) => x.attempts_count > 0).length, live: mapped.length },
     };
   }
+  if (route.startsWith('/api/tests/syllabus/')) {
+    let key;
+    try { key = decodeURIComponent(route.split('/').pop()); } catch { return { ok: false, error: 'Invalid test key.' }; }
+    const test = await lookupTest(key) ||
+      await db.select().from(mockTests).where(eq(mockTests.title, key)).get();
+    if (!test) return { ok: false, error: 'Mock test not found.' };
+    return { ok: true, ...await testSyllabus(test) };
+  }
+  if (route === '/api/tests/syllabus' && !query.test_id && !body.test_id) {
+    const tests = await testsForUser();
+    const summaries = await Promise.all(tests.map(t => testSyllabus(t)));
+    return { ok: true, tests: summaries, by_id: Object.fromEntries(summaries.map(t => [t.test_id, t])), by_title: Object.fromEntries(summaries.map(t => [t.title, t])) };
+  }
   if (route.startsWith('/api/v21/cbt/syllabus/') || route === '/api/tests/syllabus') {
     const tid = decodeURIComponent(String(route.startsWith('/api/v21/cbt/syllabus/') ? route.split('/').pop() : (query.test_id || body.test_id || '')));
-    const t = tid ? await db.select().from(mockTests).where(eq(mockTests.id, tid)).get().catch(() => null) : null;
+    const t = tid ? await lookupTest(tid) : null;
     let subs = ['Physics', 'Chemistry', 'Botany', 'Zoology'];
     try { const p = JSON.parse(t?.subjectsJson || '[]'); if (p.length) subs = p; } catch {}
     return { ok: true, test_id: tid, title: t?.title || `Test ${tid}`, batch: t?.batch || 'NEET', subjects: subs, chapters: subs };
   }
   if (route === '/api/v21/cbt/start' || route === '/api/tests/start') {
     const tid = String(body.test_id || '').trim();
-    const t = tid ? await db.select().from(mockTests).where(eq(mockTests.id, tid)).get().catch(() => null) : null;
+    const t = tid ? await lookupTest(tid) : null;
+    if (!t && tid.startsWith('ps_')) return { ok: false, error: 'Custom test not found.' };
     const rows = await loadQuestionsForMockTest(t, Number(body.count || 30));
     const qs = (rows || []).map((r) => normalizeQ(r));
     const durMin = Number(t?.durationMinutes || 180);
@@ -608,6 +677,8 @@ export default async function (input, ctx) {
     return {
       ok: true,
       resumed: false,
+      test: t ? formatMockTestRow(t) : { id: att.test_id, title: att.title, duration_minutes: durMin, max_marks: maxMarks },
+      answers: att.responses, marked: [], visited: [], remaining_sec: att.remaining_seconds,
       attempt_id: attId,
       test_id: tid,
       title: att.title,
@@ -627,19 +698,22 @@ export default async function (input, ctx) {
     const attId = body.attempt_id;
     const att = await kv.get(`elisha:cbt_att_detail:${uid}:${attId}`).catch(() => null);
     if (att) {
-      att.responses = body.responses || att.responses;
+      att.responses = body.responses || body.answers || att.responses;
+      if (body.marked) att.marked = body.marked;
+      if (body.visited) att.visited = body.visited;
+      if (body.remaining_sec != null) att.remaining_seconds = Number(body.remaining_sec);
       att.statuses = body.statuses || att.statuses;
       if (body.remaining_seconds != null) att.remaining_seconds = Number(body.remaining_seconds);
       if (body.current_index != null) att.current_index = Number(body.current_index);
       await kv.set(`elisha:cbt_att_detail:${uid}:${attId}`, att, { ttl: 86400 * 14 }).catch(() => {});
     }
-    return { ok: true };
+    return att ? { ok: true, remaining_sec: att.remaining_seconds, status: att.status } : { ok: false, error: 'Attempt not found.' };
   }
   if (route === '/api/v21/cbt/submit' || route === '/api/tests/submit') {
     const attId = body.attempt_id;
     const att = await kv.get(`elisha:cbt_att_detail:${uid}:${attId}`).catch(() => null);
     if (!att) return { ok: false, error: 'attempt_not_found' };
-    const responses = body.responses || att.responses || {};
+    const responses = body.responses || body.answers || att.responses || {};
     let correct = 0;
     let wrong = 0;
     let unattempted = 0;
@@ -708,6 +782,9 @@ export default async function (input, ctx) {
       wrong,
       unattempted,
       obtained_marks: obtained,
+      score: obtained, skipped: unattempted, test_title: att.title, sections: Object.values(subjMap), review: analysis,
+      duration_used_sec: Number(body.time_taken_seconds ?? body.duration_used_sec ?? 0),
+      focus_areas: Object.values(subjMap).filter(s => s.wrong || s.unattempted),
       max_marks: maxMarks,
       accuracy_pct: accPct,
       time_taken_seconds: Number(body.time_taken_seconds || 0),
@@ -716,6 +793,19 @@ export default async function (input, ctx) {
       subjects: Object.values(subjMap),
       analysis,
     };
+    const boardKey = `elisha:test_board:${encodeURIComponent(att.test_id).replaceAll('%','_')}`;
+    if (/^[a-zA-Z0-9_:./-]{1,128}$/.test(boardKey)) {
+      const board = (await kv.get(boardKey)) || [];
+      const best = Math.max(obtained, board.find(r => r.user_id === uid)?.score ?? obtained);
+      const ranked = [...board.filter(r => r.user_id !== uid), { user_id: uid, name: profile.firstName, score: best }]
+        .sort((a,b) => b.score-a.score);
+      await kv.set(boardKey, ranked.slice(0, 500));
+      const n = ranked.length;
+      Object.assign(resultPayload, { leaderboard: ranked.slice(0, 20), total_students: n,
+        live_rank: 1 + ranked.filter(r => r.score > obtained).length, top_score: ranked[0].score,
+        avg_score: ranked.reduce((v,r) => v+r.score,0)/n,
+        better_than_pct: Math.round(100*ranked.filter(r => r.score < obtained).length/n) });
+    }
     att.status = 'submitted';
     att.summary = resultPayload;
     att.responses = responses;
@@ -761,28 +851,28 @@ export default async function (input, ctx) {
       unread_count: news.length,
     };
   }
-  if (route === '/api/v53/notifications/news' && owner) {
-    const news = (await kv.get(NEWS_KV_KEY).catch(() => null)) || [];
-    const item = { id: `news_${Date.now().toString(36)}`, title: String(body.title || 'Update'), body: String(body.body || ''), created_at: getIstParts().label, pinned: Boolean(body.pinned) };
-    news.unshift(item);
-    await kv.set(NEWS_KV_KEY, news.slice(0, 30)).catch(() => {});
-    return { ok: true, item };
-  }
-  if (route.startsWith('/api/v53/notifications/news/') && owner) {
-    const parts = route.split('/');
-    const nid = parts[5] || '';
-    const subAct = parts[6] || '';
-    const news = (await kv.get(NEWS_KV_KEY).catch(() => null)) || [];
-    if (subAct === 'delete') {
-      const next = news.filter((x) => String(x.id) !== nid);
-      await kv.set(NEWS_KV_KEY, next).catch(() => {});
-      return { ok: true, news: next };
+  const newsPath = route.match(/^\/api\/v53\/notifications\/news(?:\/([^/]+)(?:\/(edit|delete))?)?$/);
+  if (newsPath) {
+    const [, id, alias] = newsPath;
+    const news = await kv.get(NEWS_KV_KEY) || [];
+    const index = news.findIndex(n => String(n.id) === id);
+    if (id && index < 0) return { ok: false, error: 'News item not found.' };
+    if (id && (method === 'DELETE' || (method === 'POST' && alias === 'delete'))) {
+      news.splice(index, 1);
+      await kv.set(NEWS_KV_KEY, news);
+      return { ok: true, news };
     }
-    if (subAct === 'edit') {
-      const next = news.map((x) => (String(x.id) === nid ? { ...x, title: String(body.title ?? x.title), body: String(body.body ?? x.body) } : x));
-      await kv.set(NEWS_KV_KEY, next).catch(() => {});
-      return { ok: true, news: next };
+    if (id ? method !== 'PUT' && !(method === 'POST' && alias === 'edit') : method !== 'POST') {
+      return { ok: false, error: 'Unsupported news method.' };
     }
+    const item = id ? news[index] : { id: `news_${Date.now().toString(36)}`, created_at: getIstParts().label };
+    for (const field of ['title','body','summary','version','tag','date','pinned','highlights']) {
+      if (body[field] != null) item[field] = body[field];
+    }
+    if (!item.title) return { ok: false, error: 'News title required.' };
+    if (!id) news.unshift(item);
+    await kv.set(NEWS_KV_KEY, news.slice(0,30));
+    return { ok: true, item, news };
   }
 
   if (route === '/api/v61/support/ai/clear') {
@@ -801,6 +891,8 @@ export default async function (input, ctx) {
   }
 
   // ── FIXED v28 PRACTICE CATALOG (FULL CHAPTERS INSIDE EVERY SUBJECT!) ──
+  const settings = async () => parseSettingsRows(await db.select().from(appSettings).all());
+  const hasPass = Boolean(profile.hasPass || owner);
   if (route === '/api/v28/practice/catalog') {
     const track = String(query.track || body.track || 'NEET').toUpperCase();
     const [chRows, hardRow, savedRows, paused, sessRows] = await Promise.all([
@@ -842,8 +934,12 @@ export default async function (input, ctx) {
       })
       .sort((a, b) => b.total_questions - a.total_questions);
 
+    const cfg = await settings();
     return {
-      ok: true,
+      ok: true, is_owner: owner, has_pass: hasPass,
+      advanced_locked: !owner && Boolean(cfg.lock_advanced),
+      mix_locked: !owner && Boolean(cfg.lock_custom_mix),
+      ncert_figures_locked: !owner && Boolean(cfg.lock_ncert_figures),
       track,
       subjects: subjectsOut,
       total_chapters: subjectsOut.reduce((a, s) => a + s.total_chapters, 0),
@@ -864,6 +960,9 @@ export default async function (input, ctx) {
       db.select().from(miniappSavedQuestions).where(eq(miniappSavedQuestions.userId, uid)).all().catch(() => []),
       loadUserAnsStats(uid),
     ]);
+    const cfg = await settings();
+    const global_locked = !owner && Boolean(cfg.lock_practice);
+    const locks = await kv.get('elisha:subject_locks') || {};
     const subjects = (subRows || []).map((r) => ({
       subject: String(r.subject).trim(),
       name: String(r.subject).trim(),
@@ -871,13 +970,16 @@ export default async function (input, ctx) {
       count: Number(r.q_cnt || 0),
       chapters: Number(r.ch_cnt || 0),
       color: subjectColor(r.subject),
-      locked: false,
-      requires_pass: false,
-      can_access: true,
-      unlocked: true,
-    }));
+      requires_pass: Boolean(locks[r.subject]?.requires_pass),
+      is_locked: Boolean(locks[r.subject]?.is_locked),
+    })).map(s => {
+      const locked = !owner && (global_locked || s.is_locked || (s.requires_pass && !hasPass));
+      return { ...s, locked, effective_locked: locked, can_access: !locked, unlocked: !locked };
+    });
     return {
       ok: true,
+      global_locked, has_pass: hasPass, recent_sessions: await readSessions(uid, 6),
+      price_inr: Number(cfg.custom_test_price_inr ?? 49), price_stars: Number(cfg.custom_test_price_stars ?? 49),
       total: subjects.reduce((a, s) => a + s.questions, 0),
       subjects,
       saved_count: savedRows.length,
@@ -891,7 +993,7 @@ export default async function (input, ctx) {
     const rows = sub
       ? await db.all('SELECT chapter, COUNT(*) as cnt FROM question_bank WHERE LOWER(subject) LIKE :s GROUP BY chapter ORDER BY cnt DESC LIMIT 120', { ':s': `%${sub.toLowerCase()}%` })
       : await db.all('SELECT subject, chapter, COUNT(*) as cnt FROM question_bank GROUP BY subject, chapter ORDER BY cnt DESC LIMIT 150');
-    return { ok: true, chapters: (rows || []).map((r) => ({ ...r, name: r.chapter || 'General', count: Number(r.cnt || 0), questions: Number(r.cnt || 0) })) };
+    return { ok: true, subject: sub, chapters: (rows || []).map((r) => ({ ...r, name: r.chapter || 'General', count: Number(r.cnt || 0), questions: Number(r.cnt || 0) })) };
   }
 
   // ── FIXED /api/v28/practice/start & /special_start & /api/practice/start (Handles `selections` + `mode`!) ──
@@ -951,12 +1053,21 @@ export default async function (input, ctx) {
 
     const norm = (rows || []).map((r) => normalizeQ(r, savedSet));
     const sid = `ps_${uid}_${Date.now().toString(36)}`;
+    if (route === '/api/tests/custom_create') {
+      if (!norm.length) return { ok: false, error: 'No matching questions.' };
+      const test = { id: sid, title: title || 'Custom test', category: 'Custom', batch: profile.firstName,
+        durationMinutes: Math.max(1, Number(body.duration_minutes || norm.length)), totalQuestions: norm.length,
+        maxMarks: norm.length*4, subjectsJson: JSON.stringify([...new Set(norm.map(q => q.subject))]),
+        questionIdsJson: JSON.stringify(norm.map(q => q.id)), isFree: hasPass, isLive: false };
+      await kv.set(customKey, [test,...await customTests()].slice(0,30));
+      return { ok: true, test: formatMockTestRow(test, [], hasPass) };
+    }
     await safeRun(
       db.insert(miniappSessions).values({
         sessionId: sid,
         userId: uid,
         status: 'active',
-        payloadJson: JSON.stringify({ title, count: norm.length }),
+        payloadJson: JSON.stringify({ title, count: norm.length, question_ids: norm.map(q => q.id) }),
         updatedAt: nowSec(),
       })
     );
@@ -967,6 +1078,8 @@ export default async function (input, ctx) {
       track: String(body.track || 'NEET').toUpperCase(),
       requested_count: count,
       actual_count: norm.length,
+      count: norm.length, ai_verified: norm.length > 0 && norm.every(q => q.ai_verified),
+      subject: body.subject || 'Mixed', pace_sec: Number(body.pace_sec || 10),
       questions: norm,
       cards: norm,
       total: norm.length,
@@ -1085,18 +1198,19 @@ export default async function (input, ctx) {
     return { ok: true, saved: true };
   }
   if (route === '/api/practice/sessions') {
-    const rows = await db.select().from(miniappSessions).where(eq(miniappSessions.userId, uid)).limit(25).all().catch(() => []);
-    return { ok: true, sessions: rows || [] };
+    const sessions = await readSessions(uid, 25);
+    return { ok: true, count: sessions.length, sessions };
   }
   if (route === '/api/tests') {
     const [tests, atts] = await Promise.all([
-      db.select().from(mockTests).limit(50).all().catch(() => []),
+      testsForUser(),
       kv.get(CBT_ATTEMPTS_KEY(uid)).catch(() => null),
     ]);
     const isPro = Boolean(profile.hasPass || owner);
     const attList = Array.isArray(atts) ? atts : [];
+    const cfg = await settings();
     return {
-      ok: true,
+      ok: true, custom_test_price_inr: Number(cfg.custom_test_price_inr ?? 49), custom_test_price_stars: Number(cfg.custom_test_price_stars ?? 49),
       tests: tests.map((t) => formatMockTestRow(t, attList, isPro)),
       recent_results: attList.slice(0, 10),
     };
@@ -1108,7 +1222,7 @@ export default async function (input, ctx) {
       user_id: Number(r.user_id),
       name: String(r.first_name || r.username || `Scholar #${Number(r.user_id) % 10000}`),
       username: String(r.username || ''),
-      avatar_url: './elisha_bot_avatar.svg',
+      avatar_url: `/api/avatar/user/${r.user_id}`,
       points: Number(r.points || 0),
       score: Number(r.points || 0),
       answers: Number(r.attempt_count || 0),
@@ -1119,6 +1233,7 @@ export default async function (input, ctx) {
     const myPos = entries.find((e) => e.is_me) || { rank: entries.length + 1, user_id: uid, name: profile.firstName || 'Scholar', points: profile.appPoints || 0, is_me: true };
     return {
       ok: true,
+      scope: query.scope || 'all', total_users: Number((await db.get('SELECT COUNT(*) AS n FROM users'))?.n ?? entries.length),
       podium: entries.slice(0, 3),
       entries,
       my_position: myPos,
@@ -1131,6 +1246,11 @@ export default async function (input, ctx) {
     return { ok: true, text: res.text, items: res.items, frames: FONT_FRAMES, total: res.items.length };
   }
   if (route === '/api/ai/explain' || route === '/api/v61/support/ai/send' || route === '/api/v24/support/send') {
+    if (route === '/api/ai/explain' && body.question_id) {
+      const q = await db.get('SELECT * FROM question_bank WHERE id = :id', { ':id': Number(body.question_id) });
+      if (q?.explanation) return { ok: true, concept: [q.subject, q.chapter].filter(Boolean).join(' · '),
+        why_correct: q.explanation, why_others_wrong: [], remember: q.topic || q.chapter, ai_powered: Boolean(q.ai_verified), explanation: q.explanation };
+    }
     const prompt = String(body.prompt || body.message || body.question_text || '').trim();
     if (!prompt) return { ok: false, error: 'empty_prompt' };
     const res = await askElishaAi({ chatId: uid, userName: profile.firstName, prompt, mode: 'doubt' });
@@ -1144,7 +1264,7 @@ export default async function (input, ctx) {
       const myTks = owner ? allTks : allTks.filter((t) => Number(t.user_id) === Number(uid));
       return { ok: true, is_owner: owner, reply: replyText, ai_messages: trimmed, messages: trimmed, tickets: myTks, active_ticket: myTks.find((t) => t.status !== 'resolved') || myTks[0] || null };
     }
-    return { ok: Boolean(res), reply: replyText, explanation: replyText, provider: res?.provider || '' };
+    return { ok: Boolean(res?.text), concept: prompt, why_correct: replyText, why_others_wrong: [], remember: body.chapter || prompt, ai_powered: Boolean(res?.text), reply: replyText, explanation: replyText, provider: res?.provider || '' };
   }
   if (action === 'random_question') {
     const q = normalizeQ(await pickRandomQuestion({ subject: String(body.subject || ''), examType: String(body.exam_type || '') }));
@@ -1152,12 +1272,11 @@ export default async function (input, ctx) {
   }
 
   if (route.startsWith('/api/owner/')) {
-    if (!owner) throw new EndpointError('Owner access required', { code: 'FORBIDDEN' });
-    const ownRes = await handleOwnerExtraRoute({ route, body, query, uid, normalizeQ });
+    const ownRes = await handleOwnerExtraRoute({ route, body, query, uid, normalizeQ, method, testSyllabus, formatMockTestRow });
     if (ownRes) return ownRes;
   }
-  const stuRes = await handleStudentExtraRoute({ route, body, query, uid, owner, profile, normalizeQ });
+  const stuRes = await handleStudentExtraRoute({ route, method, body, query, uid, owner, profile, normalizeQ });
   if (stuRes) return stuRes;
 
-  return { ok: true, route, items: [], data: {}, notifications: [], unread_count: 0 };
+  return { ok: false, error: 'Unknown route or missing required parameters.' };
 }

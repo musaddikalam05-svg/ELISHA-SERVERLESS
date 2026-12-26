@@ -12,9 +12,27 @@
     var el = ev && ev.target;
     if (el && el.tagName === 'IMG' && el.src && el.src.indexOf('/api/avatar/') >= 0 && !el.dataset.elFb) {
       el.dataset.elFb = '1';
-      el.src = './elisha_bot_avatar.svg';
+      var path = new URL(el.src);
+      window.fetch(path.pathname + path.search).then(function(response) {
+        if (!response.ok || !/^image\//.test(response.headers.get('Content-Type'))) throw new Error('Missing avatar');
+        return response.blob();
+      }).then(function(blob) {
+        var src = URL.createObjectURL(blob);
+        el.addEventListener('load', function(){ URL.revokeObjectURL(src); }, { once: true });
+        el.src = src;
+      }).catch(function(){ el.alt = 'ELISHA'; });
     }
   }, true);
+
+  // Telegram endpoints return JSON. Recreate the image and PDF responses used by fetch callers.
+  function apiResponse(route, data, status) {
+    var file = data && (data.data_url || (route.indexOf('/api/v29/pdf/download/') === 0 && data.download_url));
+    if (file && /^data:(image\/(jpeg|svg\+xml)|application\/pdf)[,;]/.test(file)) return origFetch(file);
+    return new Response(JSON.stringify(data), {
+      status: data && data.ok === false && status === 200 ? 400 : status,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
 
   window.fetch = function(input, init) {
     var url = typeof input === 'string' ? input : (input && input.url) || '';
@@ -24,9 +42,6 @@
     }
     if (url.indexOf('/api/v56/vault/catalog') === 0) {
       return origFetch('./vault_catalog.json');
-    }
-    if (url.indexOf('/api/avatar/') === 0) {
-      return origFetch('./elisha_bot_avatar.svg');
     }
     if (url.indexOf('/api/') === 0 && url.indexOf('/api/api') !== 0) {
       var qIdx = url.indexOf('?');
@@ -52,12 +67,10 @@
               return;
             }
             var data = res || { ok: true };
-            if (data && data.ok === true && data.result && typeof data.result === 'object' && data.user === undefined && data.subjects === undefined && data.tests === undefined) {
+            if (data && data.ok === true && data.result && typeof data.result === 'object' && Object.keys(data).length === 2) {
               data = data.result;
             }
-            resolve(new Response(JSON.stringify(data), {
-              status: 200, headers: { 'Content-Type': 'application/json' }
-            }));
+            resolve(apiResponse(route, data, 200));
           });
         });
       }
@@ -74,13 +87,10 @@
         return resp.text().then(function(txt) {
           var parsed = {};
           try { parsed = txt ? JSON.parse(txt) : {}; } catch(_) { parsed = { ok: false, error: txt }; }
-          if (parsed && parsed.ok === true && parsed.result && typeof parsed.result === 'object') {
+          if (parsed && parsed.ok === true && parsed.result && typeof parsed.result === 'object' && Object.keys(parsed).length === 2) {
             parsed = parsed.result;
           }
-          return new Response(JSON.stringify(parsed), {
-            status: resp.status,
-            headers: { 'Content-Type': 'application/json' }
-          });
+          return apiResponse(route, parsed, resp.status);
         });
       });
     }
@@ -109,7 +119,7 @@
       <div class="elisha-orbit-stage">
         <div class="elisha-ring-outer"></div>
         <div class="elisha-ring-inner"></div>
-        <div class="elisha-splash-logo"><img src="./elisha_bot_avatar.svg" alt="ELISHA" /></div>
+        <div class="elisha-splash-logo"><img src="/api/avatar/bot" alt="ELISHA" /></div>
       </div>
       <div class="elisha-splash-title">✨ELISHA ACADEMY</div>
       <div class="elisha-splash-sub">✦ by 𓆩𝓜𝓾𝓼𝓪𝓭𝓭𝓲𝓴𓆪</div>
@@ -173,7 +183,7 @@
     <!-- Redesigned Zoomed Tablet / Desktop Sidebar -->
     <aside id="sidebar" class="sidebar">
       <div class="brand-row">
-        <div class="brand-logo"><img id="brand-logo-img" src="./elisha_bot_avatar.svg" alt="ELISHA" /></div>
+        <div class="brand-logo"><img id="brand-logo-img" src="/api/avatar/bot" alt="ELISHA" /></div>
         <div style="min-width:0">
           <div class="brand-title" id="brand-title">✨ELISHA ACADEMY</div>
           <div class="brand-sub">✦ by 𓆩𝓜𝓾𝓼𝓪𝓭𝓭𝓲𝓴𓆪</div>

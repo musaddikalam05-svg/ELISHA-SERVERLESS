@@ -28,7 +28,7 @@ export async function clearDeepP1Wizards(uid) {
   await safeKvDel(DP1_WIZ_KEY(uid));
 }
 
-async function getLiveCfg(gid) {
+export async function getLiveCfg(gid) {
   const s = await kv.get(LIVE_CFG_KEY(gid)).catch(() => null);
   const def = {
     eng_kudos: true,
@@ -413,7 +413,7 @@ export async function renderAntiSpamGeneralLive(gid) {
       '⚙️ <b>General</b>\n' +
       '<i>Anti-Spam › General</i>\n' +
       '━━━━━━━━━━━━━━━━━━\n' +
-      `▸ <b>/raidprotection</b> — Raid Protection: <b>${c.raid_protection ? '🟢 ON' : '⚪ OFF'}</b>.\n\n` +
+      `▸ <b>/raidprotection</b> — Raid Protection: <b>${c.raid_protection ? '🟢 ON' : '⚪ OFF'}</b>. Five joins within 10 seconds suppress newcomer messages for 2 minutes.\n\n` +
       '▸ <b>/exempttopic</b> — Exempts a forum topic from Night Mode / Class Mode / General Mute.\n\n' +
       `▸ <b>/exempttopics</b> — Currently exempt topics: <code>${escapeHtml(exemptStr)}</code>`,
     reply_markup: {
@@ -1005,7 +1005,7 @@ export async function handleDeepP1Callback(cq) {
       return true;
     }
     if (act === 'raid') {
-      await saveLiveCfg(effGid, { raid_protection: !c.raid_protection });
+      await saveLiveCfg(effGid, { raid_protection: !c.raid_protection, raid_epoch: Date.now() });
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Raid Protection → ${!c.raid_protection ? 'ON 🟢' : 'OFF 🔴'}` }).catch(() => {});
       await edit(await renderAntiSpamGeneralLive(effGid));
       return true;

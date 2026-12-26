@@ -1,50 +1,66 @@
 import { db, kv } from 'sdk';
 import { api } from './tg_api.js';
 import { eq } from 'sdk/db';
-import { miniappUsers, mockTests, appSettings, allDayQuizConfigs } from '../schema.js';
+import { groups, miniappUsers, mockTests, appSettings, allDayQuizConfigs } from '../schema.js';
 import { escapeHtml, getEnv, getIstParts, nowSec, safeRun } from './config.js';
 import { askElishaAi, rotateProviderOrder } from './ai_client.js';
 import { loadAutoQuizConfig } from './autoquiz_daily.js';
 import { getQbSummary, pickRandomQuestion } from './quiz_engine.js';
-import { getUserLockStatus } from './miniapp_student_api.js';
+import { getUserLockStatus, getAvatars, getStoreItems } from './miniapp_student_api.js';
+import { paymentConfig } from './miniapp_payments.js';
 
 const LOCK_KEY = (uid) => `elisha:applock_v15:${uid}`;
 const SUPPORT_TICKETS_KEY = 'elisha:v61_owner_tickets';
 const REPORTS_KEY = 'elisha:q_reports_v10';
 const COUPONS_KEY = 'elisha:coupons_v10';
 
-export async function handleOwnerExtraRoute({ route, body, query, uid, normalizeQ }) {
+function userSummary(u) {
+  return { user_id: u.userId, first_name: u.customDisplayName || u.firstName || `User ${u.userId}`,
+    username: u.username || '', has_pass: Boolean(u.hasPass), pass_expires_at: u.passExpiresAt || '',
+    is_locked: Boolean(u.isLocked), app_points: u.appPoints || 0, streak_days: u.streakDays || 1,
+    daily_goal: u.dailyGoal, avatar_url: `/api/avatar/user/${u.userId}` };
+}
+
+async function readSettings() {
+  const rows = await db.select().from(appSettings).all();
+  const cfg = {};
+  for (const s of rows) {
+    if (String(s.key || '').startsWith('_psess_bf_')) continue;
+    try { cfg[s.key] = JSON.parse(s.value); } catch { cfg[s.key] = s.value; }
+  }
+  return cfg;
+}
+
+export async function handleOwnerExtraRoute({ route, body, query, uid, normalizeQ, method, testSyllabus, formatMockTestRow }) {
   // ── 1. Owner Overview & Settings ──
   if (route === '/api/owner/overview') {
-    const [qb, uRows, cfgRows, reports, tickets, coupons] = await Promise.all([
+    const [qb, uRows, cfg, reports, tickets, coupons, tests, store, avatars, locks, payments, orders] = await Promise.all([
       getQbSummary(),
       db.select().from(miniappUsers).limit(120).all().catch(() => []),
-      db.select().from(appSettings).all().catch(() => []),
+      readSettings(),
       kv.get(REPORTS_KEY).catch(() => null),
       kv.get(SUPPORT_TICKETS_KEY).catch(() => null),
       kv.get(COUPONS_KEY).catch(() => null),
+      db.select().from(mockTests).all(), getStoreItems(), getAvatars(), kv.get('elisha:subject_locks'),
+      paymentConfig(), kv.get('elisha:v24_pay_orders'),
     ]);
-    const cfg = {};
-    for (const s of cfgRows) {
-      if (String(s.key || '').startsWith('_psess_bf_')) continue;
-      try { cfg[s.key] = JSON.parse(s.value); } catch { cfg[s.key] = s.value; }
-    }
+    const purchases = (orders || []).filter(o => o.status === 'approved');
+    const pending = (orders || []).filter(o => ['pending','submitted'].includes(o.status));
+    const today = getIstParts().dayKey;
     return {
       ok: true,
+      counts: { question_bank: qb.total, miniapp_users: uRows.length,
+        active_today: uRows.filter(u => u.updatedAt && getIstParts(new Date(u.updatedAt*1000)).dayKey === today).length,
+        active_passes: uRows.filter(u => u.hasPass).length, pending_payments: pending.length,
+        total_orders: purchases.length, mock_tests: tests.length, store_pdfs: store.length, coupons: coupons?.length || 0 },
+      tests: tests.map(t => formatMockTestRow(t)), store_items: store, avatars, subject_locks: locks || {},
+      payment_settings: payments, payment_requests: orders || [], recent_purchases: purchases.slice(0, 30),
       total_questions: qb.total,
       total_users: uRows.length,
       open_reports: (Array.isArray(reports) ? reports : []).filter((r) => r.status === 'open').length,
       open_tickets: (Array.isArray(tickets) ? tickets : []).filter((t) => t.status !== 'resolved').length,
       coupons: Array.isArray(coupons) ? coupons : [],
-      users: uRows.map((u) => ({
-        user_id: u.userId,
-        first_name: u.customDisplayName || u.firstName || `User ${u.userId}`,
-        username: u.username || '',
-        has_pass: Boolean(u.hasPass),
-        is_locked: Boolean(u.isLocked),
-        app_points: u.appPoints || 0,
-        streak_days: u.streakDays || 1,
-      })),
+      users: uRows.map(userSummary),
       settings: cfg,
     };
   }
@@ -54,7 +70,20 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
       if (['route', 'action', 'method'].includes(k)) continue;
       await safeRun(db.insert(appSettings).values({ key: String(k), value: String(v) }).onConflictDoUpdate({ target: appSettings.key, set: { value: String(v) } }));
     }
-    return { ok: true };
+    return { ok: true, settings: await readSettings() };
+  }
+
+  const detail = route.match(/^\/api\/owner\/user\/(\d+)$/);
+  if (detail) {
+    const id = Number(detail[1]);
+    const [u, stats, orders, attempts] = await Promise.all([
+      db.select().from(miniappUsers).where(eq(miniappUsers.userId,id)).get(),
+      kv.get(`elisha:ma_ans_stats:${id}`), kv.get('elisha:v24_pay_orders'), kv.get(`elisha:cbt21_att:${id}`),
+    ]);
+    if (!u) return { ok: false, error: 'User not found.' };
+    const answered = stats?.total || 0, correct = stats?.correct || 0;
+    return { ok: true, user: userSummary(u), stats: { answered, correct, accuracy: answered ? Math.round(100*correct/answered) : 0 },
+      purchases: (orders || []).filter(o => o.user_id === id && o.status === 'approved'), attempts: (attempts || []).slice(0,10) };
   }
 
   // ── 2. Owner Member Controls & App Lock Management ──
@@ -62,15 +91,21 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
     const tid = Number(body.user_id);
     const upd = { updatedAt: nowSec() };
     if (body.is_locked !== undefined) upd.isLocked = Boolean(body.is_locked);
+    if (body.daily_goal !== undefined) upd.dailyGoal = Math.max(1,Number(body.daily_goal));
     if (body.has_pass !== undefined) upd.hasPass = Boolean(body.has_pass);
     await safeRun(db.update(miniappUsers).set(upd).where(eq(miniappUsers.userId, tid)));
-    return { ok: true, user_id: tid, updated: upd };
+    const u = await db.select().from(miniappUsers).where(eq(miniappUsers.userId, tid)).get();
+    return u ? { ok: true, user_id: tid, user: userSummary(u), updated: upd } : { ok: false, error: 'User not found.' };
   }
   if (route === '/api/owner/user/pass_days' && body.user_id) {
     const tid = Number(body.user_id);
-    const days = Number(body.days || 30);
-    await safeRun(db.update(miniappUsers).set({ hasPass: days > 0, updatedAt: nowSec() }).where(eq(miniappUsers.userId, tid)));
-    return { ok: true, user_id: tid, has_pass: days > 0, message: days > 0 ? `Granted ${days}d Pass!` : 'Pass revoked.' };
+    const days = Number(body.days ?? 30);
+    if (!Number.isInteger(days) || days < 0 || days > 3650) return { ok: false, error: 'Invalid pass duration.' };
+    const expires_at = days ? new Date(Date.now()+days*86400000).toISOString() : '';
+    await safeRun(db.update(miniappUsers).set({ hasPass: days > 0, passExpiresAt: expires_at, updatedAt: nowSec() }).where(eq(miniappUsers.userId, tid)));
+    const u = await db.select().from(miniappUsers).where(eq(miniappUsers.userId, tid)).get();
+    if (!u) return { ok: false, error: 'User not found.' };
+    return { ok: true, user: userSummary(u), expires_at, user_id: tid, has_pass: days > 0, message: days > 0 ? `Granted ${days}d Pass!` : 'Pass revoked.' };
   }
   if (route === '/api/owner/member_locks_map') {
     const uRows = await db.select().from(miniappUsers).limit(80).all().catch(() => []);
@@ -98,7 +133,11 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
   const qotdKey = `elisha:qotd:${dayKey}`;
   if (route === '/api/owner/qotd') {
     const cur = await kv.get(qotdKey).catch(() => null);
-    return { ok: true, qotd_date: dayKey, qotd: cur || null };
+    const attempts = await kv.get(`elisha:qotd_who:${dayKey}`);
+    const hour = getIstParts().hour;
+    return { ok: true, today: dayKey, qotd_date: dayKey, qotd: cur, today_attempts: attempts?.length || 0,
+      window_open: hour >= 9 && hour < 21, window_label: '9:00 AM – 9:00 PM IST',
+      subjects: (await getQbSummary()).bySubject.map(s => s.subject) };
   }
   if (route === '/api/owner/qotd/search') {
     const q = String(query.q || body.q || '').trim().toLowerCase();
@@ -113,7 +152,7 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
     const norm = normalizeQ(row);
     norm.qotd_date = dayKey;
     await kv.set(qotdKey, norm, { ttl: 86400 * 2 }).catch(() => {});
-    return { ok: true, qotd: norm };
+    return { ok: true, message: 'Question of the day saved.', qotd: norm };
   }
   if (route === '/api/owner/qotd/ai_pick' || route === '/api/owner/qotd/reset') {
     const norm = normalizeQ(await pickRandomQuestion({ subject: String(body.subject || '') }));
@@ -121,7 +160,7 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
       norm.qotd_date = dayKey;
       await kv.set(qotdKey, norm, { ttl: 86400 * 2 }).catch(() => {});
     }
-    return { ok: true, qotd: norm || null };
+    return norm ? { ok: true, qotd: norm, message: 'Question of the day updated.' } : { ok: false, error: 'No question available.' };
   }
   if (route === '/api/owner/qotd/set_custom') {
     const norm = {
@@ -140,7 +179,7 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
       ai_verified: true,
     };
     await kv.set(qotdKey, norm, { ttl: 86400 * 2 }).catch(() => {});
-    return { ok: true, qotd: norm };
+    return { ok: true, message: 'Question of the day saved.', qotd: norm };
   }
 
   // ── 4. Owner Reports & Support Desk ──
@@ -224,7 +263,7 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
     const code = String(body.code || '').toUpperCase();
     const next = body.action === 'delete' ? list.filter((c) => c.code !== code) : list.map((c) => (c.code === code ? { ...c, active: !c.active } : c));
     await kv.set(COUPONS_KEY, next).catch(() => {});
-    return { ok: true, coupons: next };
+    return { ok: true, coupons: next, result: { code, action: body.action, coupon: next.find(c => c.code === code) || null } };
   }
   if (route === '/api/owner/tests/upsert') {
     const tid = String(body.id || `owner_test_${Date.now().toString(36)}`);
@@ -247,9 +286,15 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
   }
   if (route === '/api/owner/reset_my_stats') {
     await safeRun(db.update(miniappUsers).set({ appPoints: 0, streakDays: 1, updatedAt: nowSec() }).where(eq(miniappUsers.userId, uid)));
-    return { ok: true, message: 'Owner Mini App stats reset.' };
+    return { ok: true, mode: 'reset', app_points: 0, message: 'Owner Mini App stats reset.' };
   }
-  if (route === '/api/owner/activity_feed' || route === '/api/owner/sync' || route === '/api/owner/v21/tests/access') {
+  if (route === '/api/owner/sync') {
+    const [bank, tests, store] = await Promise.all([getQbSummary(), db.select().from(mockTests).all(), getStoreItems()]);
+    const sync = { question_bank: bank.total, mock_tests: tests.length, store_pdfs: store.length, updated_at: nowSec() };
+    await kv.set('elisha:miniapp_snapshot', sync);
+    return { ok: true, sync, synced: true };
+  }
+  if (route === '/api/owner/activity_feed' || route === '/api/owner/v21/tests/access') {
     return { ok: true, items: [], synced: true };
   }
 
@@ -259,7 +304,7 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
     const cur = (await kv.get('elisha:v24_autopay_cfg').catch(() => null)) || {
       upi_id: 'musaddik31370-1@oksbi', upi_name: 'ELISHA Academy', upi_enabled: true, stars_enabled: true, pass_price_inr: 49, pass_price_stars: 35, pass_duration_days: 30,
     };
-    if (body && Object.keys(body).some((k) => !['route', 'method', 'action'].includes(k))) {
+    if (method === 'POST' && body && Object.keys(body).some((k) => !['route', 'method', 'action'].includes(k))) {
       const next = { ...cur, ...body };
       delete next.route; delete next.method; delete next.action;
       await kv.set('elisha:v24_autopay_cfg', next).catch(() => {});
@@ -328,21 +373,36 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
       locks[String(body.subject)] = { is_locked: Boolean(body.is_locked), requires_pass: Boolean(body.requires_pass) };
       await kv.set('elisha:subject_locks', locks).catch(() => {});
     }
-    return { ok: true, locks };
+    return { ok: true, lock: locks[body.subject], locks };
   }
   if (route === '/api/owner/avatars') {
-    return { ok: true, avatars: [{ id: 'scholar_dark', name: 'Scholar Dark', price_inr: 0, price_stars: 0 }] };
+    const avatars = await getAvatars();
+    const avatar = avatars.find(a => a.id === (body.avatar_id || body.id));
+    if (!avatar) return { ok: false, error: 'Avatar not found.' };
+    for (const key of ['name','active','price_inr','price_stars']) if (body[key] != null) avatar[key] = body[key];
+    await kv.set('elisha:miniapp_avatars', avatars);
+    return { ok: true, avatar, avatars };
   }
   if (route === '/api/owner/grant_item' && body.user_id && body.item_id) {
     const tid = Number(body.user_id);
     const lib = new Set((await kv.get(`elisha:user_lib:${tid}`).catch(() => null)) || []);
     lib.add(String(body.item_id));
     await kv.set(`elisha:user_lib:${tid}`, [...lib]).catch(() => {});
-    return { ok: true, granted: true };
+    return { ok: true, granted: true, summary: { user_id: tid, item_id: String(body.item_id), library_count: lib.size } };
   }
   if (route === '/api/owner/app_link') {
     const cur = await getEnv('MINIAPP_URL', 'https://app8974448018.tgcloud.ai/');
-    return { ok: true, url: cur, miniapp_url: cur, short_name: 'academy' };
+    if (method === 'POST' && body.custom_link != null) {
+      const link = String(body.custom_link).trim();
+      if (link && !/^https:\/\/[^\s]+$/.test(link)) return { ok: false, error: 'HTTPS link required.' };
+      await kv.set('elisha:app_link', link);
+    }
+    const custom_link = await kv.get('elisha:app_link') || '';
+    const bot_username = await getEnv('BOT_USERNAME', 'Elisha_m_bot');
+    const telegram_link = `https://t.me/${bot_username}/academy`;
+    return { ok: true, url: custom_link || cur, miniapp_url: cur, short_name: 'academy', bot_username, custom_link,
+      live_server_url: cur, online: true, telegram_link, direct_start_link: `https://t.me/${bot_username}?startapp=academy`,
+      share_text: `ELISHA Academy · ${custom_link || telegram_link}` };
   }
   if (route.startsWith('/api/owner/member_audit')) {
     const tid = Number(route.split('/').pop() || body.user_id || 0);
@@ -366,7 +426,7 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
       await kv.set(GKEY, cur).catch(() => {});
     }
     const qb = await getQbSummary();
-    return { ok: true, ...cur, total_questions: qb.total, status: cur.enabled ? 'active' : 'paused' };
+    return { ok: true, ...cur, message: `AI Guard is ${cur.enabled ? 'active' : 'paused'}.`, total_questions: qb.total, status: cur.enabled ? 'active' : 'paused' };
   }
 
   if (route === '/api/owner/bot/aikeystatus/clear_cooldowns' || route === '/api/owner/bot/qaudit/native') {
@@ -470,7 +530,8 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
 
     return {
       ok: true,
-      running: st.enabled,
+      running: st.enabled, enabled: st.enabled, focus_subject: st.focusSubject, live_qb_count: qb.total,
+      mix_mode: st.mixMode, selected_subjects: st.selectedSubjects, selected_chapters: saved.selectedChapters || [],
       config: st,
       today_count: st.todayCount,
       daily_target: st.dailyTarget,
@@ -493,6 +554,20 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
 
   // ── v22 Syllabus PDF & Mock Test Builder ──
   if (route === '/api/owner/tests/syllabus' || route === '/api/owner/tests/syllabus_catalog' || route.startsWith('/api/owner/v22/syllabus_pdf/')) {
+    if (route === '/api/owner/tests/syllabus') {
+      const id = String(body.test_id || '');
+      const test = await db.select().from(mockTests).where(eq(mockTests.id, id)).get();
+      if (!test) return { ok: false, error: 'Mock test not found.' };
+      const key = `elisha:syllabus:${id}`;
+      if (body.action === 'reset') await kv.delete(key);
+      else {
+        const sections = Object.entries(body.sections || {}).map(([section, chapters]) => ({ section,
+          chapters: (Array.isArray(chapters) ? chapters : []).map(c => typeof c === 'string' ? { chapter: c } : c) }));
+        if (!sections.length) return { ok: false, error: 'Syllabus sections required.' };
+        await kv.set(key, { syllabus_type: body.syllabus_type || 'CUSTOM', summary_note: body.summary_note || '', sections, updated_at: nowSec() });
+      }
+      return { ok: true, syllabus: await testSyllabus(test) };
+    }
     if (route.endsWith('/delete') && body.test_id) {
       await safeRun(db.delete(mockTests).where(eq(mockTests.id, String(body.test_id))));
       return { ok: true, deleted: true };
@@ -500,24 +575,13 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
     if ((route.endsWith('/create') || route.endsWith('/auto_create')) && body && (body.title || body.name)) {
       const id = String(body.id || `syl_${Date.now()}`);
       const title = String(body.title || body.name || 'NEET Syllabus Test').slice(0, 120);
-      await safeRun(
-        db.insert(mockTests)
-          .values({
-            id,
-            title,
-            examType: String(body.exam_type || 'NEET'),
-            durationMin: Number(body.duration_min || 180),
-            totalMarks: Number(body.total_marks || 720),
-            isFree: body.is_free !== false,
-            dataJson: JSON.stringify(body),
-            updatedAt: nowSec(),
-          })
-          .onConflictDoUpdate({
-            target: mockTests.id,
-            set: { title, dataJson: JSON.stringify(body), updatedAt: nowSec() },
-          })
-      );
-      return { ok: true, id, title, created: true };
+      const parsed = { title, subjects: Array.isArray(body.subjects) ? body.subjects : Object.keys(body.sections || {}),
+        duration_minutes: Number(body.duration_minutes || body.duration_min || 180), max_marks: Number(body.total_marks || 720) };
+      const row = { id, title, category: body.exam_type || 'NEET', durationMinutes: parsed.duration_minutes,
+        maxMarks: parsed.max_marks, totalQuestions: Number(body.total_questions || parsed.max_marks/4),
+        isFree: body.is_free !== false, subjectsJson: JSON.stringify(parsed.subjects) };
+      await db.insert(mockTests).values(row).onConflictDoUpdate({ target: mockTests.id, set: row }).run();
+      return { ok: true, id, title, created: formatMockTestRow(row), parsed };
     }
     const tests = await db.select().from(mockTests).limit(40).all().catch(() => []);
     return { ok: true, ai_ready: true, tests, catalog: tests };
@@ -536,15 +600,30 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
       db.get('SELECT COUNT(*) as c FROM dm_contacts WHERE active = 1').catch(() => ({ c: 0 })),
       getQbSummary(),
     ]);
-    return {
-      ok: true,
-      status: 'serverless_live',
-      groups_count: grpRows.length,
-      dm_scholars: Number(dmRow?.c || 0),
-      question_bank: qb.total,
-      deck: ['start', 'menu', 'settings', 'alldayquiz', 'autoquiz', 'videostory', 'promo', 'chatautomation', 'yakeenannouncement', 'syncaudit'],
-      executed: route.endsWith('/cmd') ? String(body.cmd || 'ok') : null,
+    const [quiz, guard, engine, keys] = await Promise.all([
+      loadAutoQuizConfig(), kv.get('elisha:v27_guard_cfg'), kv.get('elisha:v37_engine_state_v5'),
+      handleOwnerExtraRoute({ route: '/api/owner/bot/aikeystatus' }),
+    ]);
+    const metrics = {
+      livequestions: ['Live Bank', qb.total, 'Questions'],
+      qaudit: ['Guard Audit', guard?.cleaned || 0, 'Cleaned'],
+      aikeystatus: ['AI Key Pool', keys.providers.filter(p => p.active).length, 'Configured providers'],
+      aiquestions: ['AI Engine', engine?.todayDay === dayKey ? engine.todayCount : 0, 'Generated today'],
+      autoquiz: ['Auto-Quiz', Object.values(quiz.groups).filter(g => quiz.global_enabled && g.enabled).length, 'Enabled groups'],
     };
+    const commands = {};
+    for (const [key,[title,n,label]] of Object.entries(metrics)) {
+      commands[key] = { title, cmd: key, badge_val: String(n), status_led: n ? 'ONLINE' : 'STANDBY',
+        status_text: `${label}: ${n}`, updated_at: getIstParts().prettyIst,
+        kpis: [{ label, value: n, sub: title }, { label: 'Groups', value: grpRows.length, sub: 'Registered' },
+          { label: 'DM contacts', value: Number(dmRow?.c || 0), sub: 'Active' }] };
+    }
+    if (route.startsWith('/api/owner/v20/cmd/')) {
+      const cmd = route.split('/').pop();
+      return Object.hasOwn(commands,cmd) ? { ok: true, ...commands[cmd] } : { ok: false, error: 'Unknown studio command.' };
+    }
+    return { ok: true, commands, deck: Object.keys(commands), status: 'serverless_live',
+      groups_count: grpRows.length, dm_scholars: Number(dmRow?.c || 0), question_bank: qb.total };
   }
 
   // ── v34 Owner Chat History (100% Live Synced with Bot `elisha:owner_dm_inbox`!) ──

@@ -26,6 +26,8 @@ import {
   safeRun,
   sendTempReply,
 } from './config.js';
+import { getLiveCfg } from './deep_p1_settings_live.js';
+import { containsQr } from './qr_guard.js';
 import { hydrateAdvSettings } from './settings_ui.js';
 import { workerResolveEntity } from './worker_client.js';
 import { getMemberApprovePerms } from './approve_perms.js';
@@ -46,11 +48,40 @@ export async function isApprovedMember(chatId, userId) {
   return Boolean(row);
 }
 
+// Both chat_member and the join service message can describe the same arrivals.
+// Track a rolling window, then mark only those newcomers. Never rewrite Telegram
+// permissions (doing so would interfere with captcha or an existing mute).
+export async function trackRaidJoins(chatId, members) {
+  const cfg = await getLiveCfg(chatId);
+  if (!cfg.raid_protection) return;
+  const ids = [...new Set(members.filter(m => m?.id && !m.is_bot).map(m => m.id))];
+  if (!ids.length) return;
+  const key = `raid:${chatId}:${cfg.raid_epoch || 0}`, now = nowSec();
+  let prev = await kv.get(key);
+  for (let i = 0; i < 8; i++) {
+    const active = prev?.until > now;
+    const joins = active ? {} : Object.fromEntries(Object.entries(prev?.joins || {}).filter(([,t]) => t > now-10));
+    for (const id of ids) joins[id] ??= now;
+    const burst = Object.keys(joins).length >= 5;
+    const until = active ? prev.until : burst ? now + 120 : 0;
+    if (!active) {
+      const result = await kv.compareAndSwap(key, prev, { joins: burst ? {} : joins, until }, { ttl: burst ? 120 : 10 });
+      if (!result.ok) { prev = result.value; continue; }
+    }
+    if (until) {
+      for (const id of Object.keys(joins)) await kv.set(`raid_member:${chatId}:${id}`, { until, epoch: cfg.raid_epoch || 0 }, { ttl: 120 });
+    }
+    return;
+  }
+}
+
 export async function checkGroupMessageGuards(msg) {
   const chatId = msg.chat.id;
   const userId = msg.from?.id;
   const threadId = msg.message_thread_id || 0;
-  const adv = hydrateAdvSettings(await getGroupSettingsMap(chatId));
+  const raw = await getGroupSettingsMap(chatId);
+  const adv = hydrateAdvSettings(raw);
+  if (msg.new_chat_members?.length) await trackRaidJoins(chatId, msg.new_chat_members).catch(() => {});
 
   // Service message auto-delete rules
   if (adv.delete_joined && Array.isArray(msg.new_chat_members) && msg.new_chat_members.length) {
@@ -73,7 +104,7 @@ export async function checkGroupMessageGuards(msg) {
 
   if (!userId) return false;
   const rawText = (msg.text || msg.caption || '').trim();
-  if (/^\/kickme(?:@\w+)?$/i.test(rawText)) return false;
+  if (!msg.photo && !msg.document && !msg.sticker && /^\/kickme(?:@\w+)?$/i.test(rawText)) return false;
 
   if (await isOwner(userId)) return false;
   const admin = await isChatAdmin(chatId, userId);
@@ -135,6 +166,29 @@ export async function checkGroupMessageGuards(msg) {
   }
 
   if (!approved) {
+    const raid = await kv.get(`raid_member:${chatId}:${userId}`).catch(() => null);
+    if (raid?.until > nowSec() && !msg.new_chat_members && !msg.left_chat_member) {
+      const cfg = await getLiveCfg(chatId);
+      if (cfg.raid_protection && raid.epoch === (cfg.raid_epoch || 0)) {
+        await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+        return true;
+      }
+    }
+    if (adv.block_qr && await containsQr(msg)) {
+      const action = raw.qr_punishment || 'mute';
+      const target = { chat_id: chatId, user_id: userId };
+      await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+      if (action === 'warn') await addWarning(chatId, userId, 'QR code');
+      if (action === 'mute') {
+        await api.restrictChatMember({ ...target, permissions: { can_send_messages: false }, until_date: nowSec() + 21600 }).catch(() => {});
+      }
+      if (action === 'ban' || action === 'kick') {
+        const banned = await api.banChatMember(target).catch(() => false);
+        if (banned && action === 'kick') await api.unbanChatMember({ ...target, only_if_banned: true }).catch(() => {});
+      }
+      return true;
+    }
+
     if (adv.lock_general_topic && threadId === 0) {
       await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
       return true;

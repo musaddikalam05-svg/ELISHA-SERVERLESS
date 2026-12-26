@@ -1,3 +1,4 @@
+import { trackRaidJoins } from '../lib/moderation.js';
 import { api } from '../lib/tg_api.js';
 import { escapeHtml, getGroupSetting, isOwner, notifyOwnerDm } from '../lib/config.js';
 import { workerDemoteBot, workerNeutralizeAdmin } from '../lib/worker_client.js';
@@ -10,6 +11,11 @@ export default async function (cm) {
   const target = cm.new_chat_member.user;
   const newStatus = cm.new_chat_member.status;
   if (!target || !actor) return;
+
+  if (['group', 'supergroup'].includes(cm.chat.type) && newStatus === 'member' &&
+      ['left', 'kicked'].includes(cm.old_chat_member?.status) && !target.is_bot) {
+    await trackRaidJoins(chatId, [target]).catch(() => {});
+  }
 
   // Owner Mute Guard native UI sync
   await handleOwnerMuteNativeSync(cm).catch(() => {});

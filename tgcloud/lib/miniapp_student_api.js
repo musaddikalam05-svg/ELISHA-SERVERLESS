@@ -1,9 +1,11 @@
 import { db, kv } from 'sdk';
 import { api } from './tg_api.js';
-import { eq, and } from 'sdk/db';
+import { eq, and, desc } from 'sdk/db';
 import { miniappUsers, miniappSavedQuestions, miniappSessions, questionBank } from '../schema.js';
 import { escapeHtml, getIstParts, isOwner, notifyOwnerDm, nowSec, safeRun } from './config.js';
 import { askElishaAi } from './ai_client.js';
+import { avatarImage, practicePdf } from './miniapp_files.js';
+import { checkout, paymentConfig, paymentImage } from './miniapp_payments.js';
 import { logStudyHours } from './study_tracker.js';
 
 const LOCK_KEY = (uid) => `elisha:applock_v15:${uid}`;
@@ -64,17 +66,85 @@ export async function recordQotdAnswer(uid, profile, isCorrect, pickedOption) {
   return filtered.length;
 }
 
-export async function handleStudentExtraRoute({ route, body, query, uid, owner, profile, normalizeQ }) {
+export async function getStoreItems() {
+  return (await kv.get('elisha:store_items_v10').catch(() => null)) || [
+      {
+        id: 'doc_electrochemistry_500q_5565',
+        title: 'ELECTROCHEMISTRY 500Q',
+        category: 'Q-banks',
+        subject: 'Chemistry',
+        pages: 203,
+        size_label: '1.5 MB',
+        price_inr: 0,
+        price_stars: 0,
+        is_free: true,
+        requires_pass: false,
+        is_locked: false,
+        cover_color: '#0ea5e9',
+        description: 'High-yield 500 NCERT & PYQ questions for Electrochemistry',
+        is_featured: true,
+        owned: true,
+      },
+    ];
+}
+
+export const getAvatars = async () => await kv.get('elisha:miniapp_avatars') || AVATAR_PRESETS.map(a => ({ ...a }));
+
+function payload(row) {
+  try { return JSON.parse(row.payloadJson); } catch { return {}; }
+}
+
+function sessionSummary(row) {
+  const p = payload(row);
+  const correct = Number(p.correct_count || 0), wrong = Number(p.wrong_count || 0);
+  const total = p.question_ids?.length || p.questions?.length || p.count || correct+wrong+Number(p.skipped_count || 0);
+  const finished_at = new Date(row.updatedAt * 1000).toISOString();
+  return { session_id: row.sessionId, sessionId: row.sessionId, status: row.status, title: p.title || 'Practice Session',
+    mode: p.mode || 'practice', subject: p.subject || 'Mixed', subjects: p.subjects || [], chapters: p.chapters || [],
+    total, total_questions: total, attempted: correct+wrong, correct, wrong, skipped: Math.max(0,total-correct-wrong),
+    accuracy: Math.round(100*correct/Math.max(1,total)), score: 4*correct-wrong, max_marks: total*4,
+    duration_sec: p.duration_sec || 0, started_at: p.started_at || finished_at, finished_at, last_at: finished_at,
+    is_whole_session: true, date_label: getIstParts(new Date(finished_at)).dayKey };
+}
+
+export async function readSessions(uid, limit) {
+  const rows = await db.select().from(miniappSessions).where(eq(miniappSessions.userId, uid))
+    .orderBy(desc(miniappSessions.updatedAt)).limit(limit).all();
+  return rows.map(sessionSummary);
+}
+
+export async function handleStudentExtraRoute({ route, method, body, query, uid, owner, profile, normalizeQ }) {
+  const avatar = route.match(/^\/api\/avatar\/(bot|user\/(\d+)|preset\/([\w-]+))$/);
+  if (avatar) {
+    const id = avatar[1] === 'bot' ? (await api.getMe({}))?.id : Number(avatar[2]);
+    let selected = avatar[3];
+    if (avatar[2] && !query.original) {
+      const user = id === uid ? profile : await db.select().from(miniappUsers).where(eq(miniappUsers.userId,id)).get();
+      selected = user?.selectedAvatar;
+    }
+    const preset = selected && (await getAvatars()).find(a => a.id === selected && a.active !== false);
+    if (avatar[3] && !preset) return { ok: false, error: 'Avatar not found.' };
+    return avatarImage(id,preset);
+  }
+  if (route.startsWith('/api/v29/pdf/download/')) return practicePdf(uid, body, route.split('/').pop());
+  if (route === '/api/v29/pdf/practice_report' || route === '/api/practice/send_pdf_dm') return practicePdf(uid, body);
+  if (route === '/api/payments/qr_svg' || route.startsWith('/api/v24/pay/qr/')) {
+    return paymentImage(uid, route === '/api/payments/qr_svg' ? null : route.split('/').pop(), query);
+  }
+
   // ── 1. QOTD Who Answered ──
   if (route === '/api/qotd/who_answered') {
     const dayKey = getIstParts().dayKey;
     const list = (await kv.get(QOTD_WHO_KEY(dayKey)).catch(() => null)) || [];
     const mine = list.find((x) => Number(x.user_id) === Number(uid));
     const canView = Boolean(owner || mine);
+    const question = await kv.get(`elisha:qotd:${dayKey}`);
     return {
       ok: true,
       qotd_date: dayKey,
-      total_answered: list.length,
+      total_answered: list.length, total_correct: list.filter(a => a.is_correct).length,
+      subject: question?.subject || '', chapter: question?.chapter || '',
+      question_text: question?.question_text || '', options: question?.options || [],
       can_view_answers: canView,
       my_answer: mine || null,
       participants: canView ? list : [],
@@ -133,12 +203,14 @@ export async function handleStudentExtraRoute({ route, body, query, uid, owner, 
   if (route === '/api/security/lock/forgot') {
     const otp = String(Math.floor(100000 + Math.random() * 900000));
     await kv.set(`elisha:lock_otp:${uid}`, otp, { ttl: 600 }).catch(() => {});
-    await api.sendMessage({
+    const sent = await api.sendMessage({
       chat_id: uid,
       text: `🔐 <b>ELISHA App Lock Recovery OTP</b>\nYour 6-digit reset code is: <code>${otp}</code>\n<i>Valid for 10 minutes.</i>`,
       parse_mode: 'HTML',
     }).catch(() => {});
-    return { ok: true, message: '6-digit OTP sent to your Telegram DM!' };
+    const email = (await getUserLockStatus(uid)).recovery_email;
+    return { ok: Boolean(sent), sent_dm: Boolean(sent), masked_email: email.replace(/^(.).*@/,'$1***@'),
+      message: sent ? '6-digit OTP sent to your Telegram DM!' : 'Unable to send the code.' };
   }
   if (route === '/api/security/lock/reset') {
     const savedOtp = await kv.get(`elisha:lock_otp:${uid}`).catch(() => null);
@@ -240,58 +312,111 @@ export async function handleStudentExtraRoute({ route, body, query, uid, owner, 
   }
   if (route === '/api/practice/sessions/save' || route === '/api/v28/practice/pause' || route === '/api/v28/practice/finish') {
     const sid = String(body.session_id || `ps_${uid}_${Date.now().toString(36)}`);
-    const status = route.endsWith('/finish') ? 'completed' : 'paused';
-    await safeRun(
-      db.insert(miniappSessions)
-        .values({ sessionId: sid, userId: uid, status, payloadJson: JSON.stringify(body).slice(0, 6000), updatedAt: nowSec() })
-        .onConflictDoUpdate({ target: miniappSessions.sessionId, set: { status, payloadJson: JSON.stringify(body).slice(0, 6000), updatedAt: nowSec() } })
-    );
-    return { ok: true, session_id: sid, status };
+    const status = route.endsWith('/pause') ? 'paused' : 'completed';
+    const current = await db.select().from(miniappSessions).where(eq(miniappSessions.sessionId,sid)).get();
+    if (current && current.userId !== uid) return { ok: false, error: 'Session not found.' };
+    const row = { sessionId: sid, userId: uid, status, payloadJson: JSON.stringify({ ...(current ? payload(current) : {}), ...body }), updatedAt: nowSec() };
+    if (current) await db.update(miniappSessions).set(row).where(and(eq(miniappSessions.sessionId,sid),eq(miniappSessions.userId,uid))).run();
+    else await db.insert(miniappSessions).values(row).run();
+    return { ok: true, session_id: sid, status, session: sessionSummary(row) };
+  }
+  if (/^\/api\/(?:practice\/sessions|v28\/practice\/session)\/[^/]+$/.test(route)) {
+    const sid = route.split('/').pop();
+    const row = await db.select().from(miniappSessions).where(and(eq(miniappSessions.sessionId,sid),eq(miniappSessions.userId,uid))).get();
+    if (!row || row.userId !== uid) return { ok: false, error: 'Session not found.' };
+    const p = payload(row);
+    const ids = (p.question_ids || []).slice(0,200).map(Number).filter(Number.isSafeInteger);
+    const bank = ids.length ? await db.all(`SELECT * FROM question_bank WHERE id IN (${ids.join(',')})`) : [];
+    const questions = ids.length ? ids.map(id => bank.find(q => q.id === id)).filter(Boolean).map(r => {
+      const q = normalizeQ(r), picked = p.user_answers?.[q.id] || null;
+      const correct = q.correct_option === picked;
+      return { ...q, question_id: q.id, selected_option: picked, is_correct: correct, status: !picked ? 'skipped' : correct ? 'correct' : 'wrong' };
+    }) : p.questions || [];
+    return { ...p, ok: true, session_id: sid, session: sessionSummary(row), questions };
   }
   if (route === '/api/mistakes/master') {
     const qid = Number(body.question_id || 0);
     const set = new Set((await kv.get(MISTAKES_KEY(uid)).catch(() => null)) || []);
     if (qid) set.add(qid);
     await kv.set(MISTAKES_KEY(uid), [...set]).catch(() => {});
-    return { ok: true, mastered_count: set.size };
+    return { ok: true, question_id: qid, mastered_count: set.size };
   }
   if (route === '/api/flash/stats' || route === '/api/flash/finish') {
     const st = (await kv.get(FLASH_KEY(uid)).catch(() => null)) || { reviewed: 0, mastered: 0, sessions: 0 };
-    if (route === '/api/flash/finish') {
-      st.reviewed += Number(body.reviewed || body.total || 0);
-      st.mastered += Number(body.mastered || body.known || 0);
-      st.sessions += 1;
-      await kv.set(FLASH_KEY(uid), st).catch(() => {});
+    if (route === '/api/flash/stats') return { ok: true, ...st, stats: st };
+    const answers = (body.results || []).slice(0,90);
+    const ids = answers.map(a => Number(a.question_id)).filter(Number.isSafeInteger);
+    const bank = ids.length ? await db.all(`SELECT id,correct_option FROM question_bank WHERE id IN (${ids.join(',')})`) : [];
+    const keys = new Map(bank.map(q => [q.id,q.correct_option]));
+    let speed_bonus = 0, streak_bonus = 0, best_streak = 0, streak = 0, correct = 0;
+    const evaluated = [];
+    for (const answer of answers) {
+      const id = Number(answer.question_id);
+      if (!keys.has(id)) continue;
+      const selected = answer.selected_option || null, key = keys.get(id);
+      keys.delete(id);
+      const ok = key === selected;
+      streak = ok ? streak+1 : 0;
+      if (ok) correct++;
+      best_streak = Math.max(best_streak,streak);
+      const speed = ok ? Math.round(5*Math.max(0, Math.min(1, Number(answer.time_left_sec || 0)/Math.max(1,Number(body.pace_sec || 10))))) : 0;
+      const bonus = ok ? Math.min(10,2*(streak-1)) : 0;
+      speed_bonus += speed; streak_bonus += bonus;
+      evaluated.push({ question_id: id, selected_option: selected, correct_option: key, is_correct: ok, points: ok ? 10+speed+bonus : 0 });
     }
-    return { ok: true, ...st };
+    const total = evaluated.length;
+    if (!total) return { ok: false, error: 'No valid flash answers.' };
+    const perfect_bonus = correct === total && total >= 5 ? 5 : 0, day = getIstParts().dayKey;
+    const today = st.day === day ? st.coins_today : 0;
+    const coins_awarded = Math.min(100-today, correct*10+perfect_bonus);
+    st.reviewed += total; st.mastered += correct; st.sessions++;
+    st.day = day; st.coins_today = today+coins_awarded;
+    await kv.set(FLASH_KEY(uid), st);
+    if (coins_awarded) await db.update(miniappUsers).set({ appPoints: profile.appPoints+coins_awarded }).where(eq(miniappUsers.userId,uid)).run();
+    return { ok: true, evaluated, stats: st, total, correct, wrong: total-correct, best_streak, coins_awarded,
+      accuracy_pct: Math.round(100*correct/total), score: correct*10+speed_bonus+streak_bonus, speed_bonus, streak_bonus, perfect_bonus };
   }
 
   // ── 5. Study Focus & Study Plan ──
   if (route === '/api/study/plan' || route === '/api/study/plan/check') {
     const st = (await kv.get(STUDY_PLAN_KEY(uid)).catch(() => null)) || { tasks: [] };
-    if (route === '/api/study/plan' && (body.title || body.tasks)) {
+    if (route === '/api/study/plan' && method === 'POST' && (body.daily_hours || body.target_exam)) {
+      const subjects = body.weak_subjects?.length ? body.weak_subjects : ['Physics','Chemistry','Biology'];
+      st.tasks = subjects.map((subject,i) => ({ id: String(i+1), subject, title: subject, done: false,
+        minutes: Math.round(Number(body.daily_hours || 8)*60/subjects.length) }));
+      await kv.set(STUDY_PLAN_KEY(uid), st);
+    } else if (route === '/api/study/plan' && (body.title || body.tasks)) {
       if (Array.isArray(body.tasks)) st.tasks = body.tasks.slice(0, 40);
       else st.tasks.unshift({ id: Date.now(), title: String(body.title).slice(0, 120), done: false, created_at: getIstParts().dayKey });
       await kv.set(STUDY_PLAN_KEY(uid), st).catch(() => {});
-    } else if (route === '/api/study/plan/check' && body.id != null) {
-      const t = st.tasks.find((x) => String(x.id) === String(body.id));
+    } else if (route === '/api/study/plan/check' && (body.block_id ?? body.id) != null) {
+      const t = st.tasks.find((x) => String(x.id) === String(body.block_id ?? body.id));
       if (t) t.done = !t.done;
       await kv.set(STUDY_PLAN_KEY(uid), st).catch(() => {});
     }
-    return { ok: true, tasks: st.tasks };
+    return { ok: true, tasks: st.tasks, study_plan: { ...st, blocks: st.tasks }, checked_blocks: st.tasks.filter(t => t.done).map(t => t.id) };
   }
   if (route.startsWith('/api/study/focus')) {
     const st = (await kv.get(FOCUS_KEY(uid)).catch(() => null)) || { total_minutes: 0, sessions: 0, allowed_apps: ['ELISHA Academy', 'NCERT Reader'] };
-    if (route === '/api/study/focus' && Number(body.minutes || 0) > 0) {
-      await logStudyHours(uid, profile?.firstName || 'Student', String(body.subject || 'Biology'), Math.max(0.25, Math.round((Number(body.minutes || 0) / 60) * 10) / 10)).catch(() => {});
-      st.total_minutes += Number(body.minutes);
+    const day = getIstParts().dayKey, logs = st.logs || [];
+    const minutes = Math.min(1440,Math.max(0,Number(body.minutes ?? 25)));
+    const integrity_pct = Math.min(100, Math.max(0,Number(body.integrity_pct ?? 100)));
+    if (route === '/api/study/focus' && minutes > 0) {
+      logs.unshift({ day, subject: body.subject || 'General', minutes, integrity_pct, distractions: Number(body.distractions || 0) });
+      st.logs = logs.slice(0,200);
+      await logStudyHours(uid, profile?.firstName || 'Student', String(body.subject || 'Biology'), Math.max(0.25, Math.round((minutes / 60) * 10) / 10)).catch(() => {});
+      st.total_minutes += minutes;
       st.sessions += 1;
       await kv.set(FOCUS_KEY(uid), st).catch(() => {});
     } else if (route === '/api/study/focus/allowed_apps' && Array.isArray(body.allowed_apps)) {
       st.allowed_apps = body.allowed_apps.slice(0, 20);
       await kv.set(FOCUS_KEY(uid), st).catch(() => {});
     }
-    return { ok: true, ...st };
+    const sum = rows => rows.reduce((t,r) => t+r.minutes,0);
+    const today_minutes = sum(logs.filter(l => l.day === day));
+    const week_minutes = sum(logs.filter(l => l.day >= getIstParts(new Date(Date.now()-6*86400000)).dayKey));
+    return { ok: true, ...st, logs, today_minutes, week_minutes, integrity_pct, minutes_logged: minutes, today_focus_minutes: today_minutes,
+      avg_integrity: Math.round(logs.reduce((t,r) => t+r.integrity_pct,0)/Math.max(1,logs.length)) };
   }
 
   // ── 6. NEET/JEE Math v26 ──
@@ -319,7 +444,7 @@ export async function handleStudentExtraRoute({ route, body, query, uid, owner, 
 
   // ── 7. Avatars, Shine Profile v49, Coupons, Activity Recent ──
   if (route === '/api/avatars') {
-    return { ok: true, avatars: AVATAR_PRESETS, selected_avatar: profile.selectedAvatar || 'scholar_dark' };
+    return { ok: true, avatars: await getAvatars(), original_url: `/api/avatar/user/${uid}?original=1`, selected_avatar: profile.selectedAvatar || 'scholar_dark' };
   }
   if (route === '/api/avatars/equip') {
     const av = String(body.avatar_id || body.selected_avatar || 'scholar_dark').slice(0, 40);
@@ -338,8 +463,9 @@ export async function handleStudentExtraRoute({ route, body, query, uid, owner, 
     return { ok: true, linked: false, email: '' };
   }
   if (route === '/api/activity/recent') {
-    const sess = await db.select().from(miniappSessions).where(eq(miniappSessions.userId, uid)).limit(10).all().catch(() => []);
-    return { ok: true, recent_sessions: sess || [], recent_questions: [] };
+    const sess = await readSessions(uid,10);
+    const stats = await kv.get(`elisha:ma_ans_stats:${uid}`);
+    return { ok: true, recent_practice: sess, recent_sessions: sess, recent_questions: stats?.recent || [] };
   }
   if (route === '/api/coupons/redeem') {
     const code = String(body.code || '').trim().toUpperCase();
@@ -349,12 +475,12 @@ export async function handleStudentExtraRoute({ route, body, query, uid, owner, 
     hit.uses += 1;
     await kv.set(COUPONS_KEY, list).catch(() => {});
     await safeRun(db.update(miniappUsers).set({ hasPass: true, updatedAt: nowSec() }).where(eq(miniappUsers.userId, uid)));
-    return { ok: true, message: `🎉 Coupon ${code} redeemed! ELISHA Pass activated!`, has_pass: true };
+    return { ok: true, code, message: `🎉 Coupon ${code} redeemed! ELISHA Pass activated!`, has_pass: true };
   }
   if (route === '/api/payments/pass_plans') {
     return {
       ok: true,
-      plans: [
+      payment_settings: await paymentConfig(), plans: [
         { id: 'monthly', name: '30-Day ELISHA Pass', days: 30, price_inr: 49, stars: 35 },
         { id: 'quarterly', name: '90-Day NEET Pro Pass', days: 90, price_inr: 129, stars: 90 },
       ],
@@ -363,25 +489,7 @@ export async function handleStudentExtraRoute({ route, body, query, uid, owner, 
 
   // ── 8. STORE, LIBRARY, V20 STUDIO & MISTAKES NOTEBOOK ──
   if (route === '/api/store') {
-    const items = (await kv.get('elisha:store_items_v10').catch(() => null)) || [
-      {
-        id: 'doc_electrochemistry_500q_5565',
-        title: 'ELECTROCHEMISTRY 500Q',
-        category: 'Q-banks',
-        subject: 'Chemistry',
-        pages: 203,
-        size_label: '1.5 MB',
-        price_inr: 0,
-        price_stars: 0,
-        is_free: true,
-        requires_pass: false,
-        is_locked: false,
-        cover_color: '#0ea5e9',
-        description: 'High-yield 500 NCERT & PYQ questions for Electrochemistry',
-        is_featured: true,
-        owned: true,
-      },
-    ];
+    const items = await getStoreItems();
     const cat = String(query.category || 'All');
     const sub = String(query.subject || 'All');
     const qStr = String(query.q || '').trim().toLowerCase();
@@ -401,9 +509,11 @@ export async function handleStudentExtraRoute({ route, body, query, uid, owner, 
   if (route === '/api/store/claim') {
     const itemId = String(body.item_id || '');
     const lib = new Set((await kv.get(`elisha:user_lib:${uid}`).catch(() => null)) || []);
-    if (itemId) lib.add(itemId);
+    const item = (await getStoreItems()).find(i => String(i.id) === itemId);
+    if (!item || (!owner && !lib.has(itemId) && (item.is_locked || (!item.is_free && !profile.hasPass)))) return { ok: false, error: 'Item unavailable.' };
+    lib.add(itemId);
     await kv.set(`elisha:user_lib:${uid}`, [...lib]).catch(() => {});
-    return { ok: true, claimed: true, item_id: itemId, message: 'Added to your Library!' };
+    return { ok: true, claimed: true, item: { ...item, owned: true }, item_id: itemId, message: 'Added to your Library!' };
   }
   if (route === '/api/mistakes') {
     const ansStats = (await kv.get(`elisha:ma_ans_stats:${uid}`).catch(() => null)) || { mistakes: [] };
@@ -418,7 +528,13 @@ export async function handleStudentExtraRoute({ route, body, query, uid, owner, 
     const items = rows
       .map((r) => normalizeQ(r))
       .filter((q) => (!subF || subF === 'all' || String(q.subject).toLowerCase().includes(subF)) && (!qF || String(q.question_text).toLowerCase().includes(qF)));
-    return { ok: true, items, mistakes: items, total: items.length };
+    const by_subject = {}, chapters = {};
+    for (const q of items) {
+      by_subject[q.subject] = (by_subject[q.subject] || 0)+1;
+      chapters[q.chapter] = (chapters[q.chapter] || 0)+1;
+    }
+    const top_weak_chapters = Object.entries(chapters).map(([chapter,count]) => ({ chapter,count })).sort((a,b) => b.count-a.count).slice(0,10);
+    return { ok: true, items, mistakes: items, total: items.length, total_mistakes: items.length, by_subject, top_weak_chapters };
   }
   if (route === '/api/v20/pdfs_meta' || route === '/api/v20/library' || route === '/api/v20/cart') {
     const st = (await kv.get(`elisha:v20_state:${uid}`).catch(() => null)) || { saved: [], cart: [] };
@@ -440,17 +556,10 @@ export async function handleStudentExtraRoute({ route, body, query, uid, owner, 
 
   // ── 9. PAYMENTS, TELEGRAM STARS INVOICE & AUTOPAY V24 ──
   if (route === '/api/payments/checkout' || route === '/api/v24/pay/config') {
-    const cfg = (await kv.get('elisha:v24_autopay_cfg').catch(() => null)) || {
-      upi_id: 'musaddik31370-1@oksbi',
-      upi_name: 'ELISHA Academy',
-      upi_enabled: true,
-      stars_enabled: true,
-      pass_price_inr: 49,
-      pass_price_stars: 35,
-      pass_duration_days: 30,
-      razorpay_enabled: false,
-    };
-    return { ok: true, ...cfg, config: cfg };
+    const cfg = await paymentConfig();
+    if (route.endsWith('/config')) return { ok: true, ...cfg, config: cfg };
+    const target = await checkout(query);
+    return target.error ? target : { ok: true, ...cfg, config: cfg, checkout: target };
   }
   if (route === '/api/payments/stars_invoice') {
     const title = String(body.item_title || 'ELISHA Scholar Pass').slice(0, 32);
@@ -463,16 +572,21 @@ export async function handleStudentExtraRoute({ route, body, query, uid, owner, 
         currency: 'XTR',
         prices: [{ label: title, amount: stars }],
       });
-      return { ok: true, invoice_url: invUrl };
+      return { ok: true, invoice_url: invUrl, stars, message: 'Invoice ready.' };
     } catch (e) {
       return { ok: false, error: e?.message || 'Stars invoice unavailable right now.' };
     }
   }
   if (route === '/api/payments/upi_submit' || route === '/api/v24/pay/create_order' || route === '/api/v24/pay/auto_confirm' || route === '/api/v24/pay/razorpay_verify') {
     const orders = (await kv.get('elisha:v24_pay_orders').catch(() => null)) || [];
-    const oid = String(body.order_id || `EL${Date.now().toString(36).toUpperCase()}`);
+    const oid = route !== '/api/v24/pay/create_order' && body.order_id
+      ? String(body.order_id) : ('ELP'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).toUpperCase();
+    const existing = orders.find(o => o.order_id === oid);
+    if (existing && existing.user_id !== uid) return { ok: false, error: 'Order not found.' };
     if (route === '/api/v24/pay/create_order') {
-      const amt = Math.max(1, Number(body.amount_inr || 49));
+      const target = await checkout(body, oid);
+      if (target.error) return target;
+      const amt = target.price_inr;
       const ord = {
         order_id: oid,
         id: oid,
@@ -481,15 +595,14 @@ export async function handleStudentExtraRoute({ route, body, query, uid, owner, 
         target_type: String(body.target_type || 'pass'),
         target_id: String(body.target_id || 'monthly'),
         item_title: String(body.item_title || 'ELISHA Scholar Pass'),
-        amount_inr: amt,
+        amount_inr: amt, payable_amount_inr: amt, created_ts: nowSec(), upi_link: target.upi_link,
         status: 'pending',
         utr_ref: '',
         created_at: getIstParts().prettyIst,
       };
       orders.unshift(ord);
-      await kv.set('elisha:v24_pay_orders', orders.slice(0, 100)).catch(() => {});
-      const upiLink = `upi://pay?pa=musaddik31370-1@oksbi&pn=ELISHA%20Academy&am=${amt}&cu=INR&tn=${oid}`;
-      return { ok: true, order: ord, order_id: oid, upi_link: upiLink, amount_inr: amt, status: 'pending' };
+      await kv.set('elisha:v24_pay_orders', orders.slice(0, 100));
+      return { ok: true, order: { ...ord, qr_data_url: target.qr_url }, order_id: oid, upi_link: target.upi_link, amount_inr: amt, status: 'pending' };
     }
     const utr = String(body.utr_ref || body.utr || 'Submitted').trim();
     const rec = {
@@ -505,6 +618,11 @@ export async function handleStudentExtraRoute({ route, body, query, uid, owner, 
       status: 'submitted',
       created_at: getIstParts().prettyIst,
     };
+    if (existing) {
+      if (existing.status !== 'pending') return { ok: true, order_id: oid, order: existing, status: existing.status };
+      Object.assign(rec, existing, { utr_ref: utr });
+      orders.splice(orders.indexOf(existing),1);
+    }
     orders.unshift(rec);
     await kv.set('elisha:v24_pay_orders', orders.slice(0, 100)).catch(() => {});
     await notifyOwnerDm(
@@ -520,29 +638,22 @@ export async function handleStudentExtraRoute({ route, body, query, uid, owner, 
         ]],
       }
     );
-    return { ok: true, order_id: oid, status: 'submitted', message: 'Payment submitted! Owner will verify & activate your Pass shortly.' };
+    return { ok: true, order_id: oid, status: rec.status, message: 'Payment submitted! Owner will verify & activate your Pass shortly.' };
   }
   if (route.startsWith('/api/v24/pay/status')) {
     const oid = route.split('/').pop();
     const orders = (await kv.get('elisha:v24_pay_orders').catch(() => null)) || [];
-    const found = orders.find((o) => String(o.order_id) === String(oid));
-    return { ok: true, order_id: oid, status: found?.status || 'pending', order: found || null };
+    const found = orders.find((o) => String(o.order_id) === String(oid) && (owner || o.user_id === uid));
+    return found ? { ok: true, order_id: oid, status: found.status, order: found } : { ok: false, error: 'Order not found.' };
   }
 
-  // ── 10. SESSION DETAILS, TEST RESULTS, PDF REPORTS & WEB AUTH / GMAIL STUBS ──
-  if (route.startsWith('/api/v28/practice/session')) {
-    const sid = route.split('/').pop();
-    const row = await db.select().from(miniappSessions).where(eq(miniappSessions.sessionId, String(sid))).get().catch(() => null);
-    let payload = {};
-    try { payload = JSON.parse(row?.payloadJson || '{}'); } catch {}
-    return { ok: true, session_id: sid, session: row || null, ...payload };
-  }
+  // ── 10. Test results and Telegram Mini App account ──
   if (route.startsWith('/api/tests/result')) {
     const attId = route.split('/').pop();
     const att = await kv.get(`elisha:cbt_att_detail:${uid}:${attId}`).catch(() => null);
-    return att ? { ok: true, ...(att.summary || {}), attempt: att, questions: att.questions || [] } : { ok: true, result: null };
+    return att ? { ok: true, ...(att.summary || {}), attempt: att, questions: att.questions || [] } : { ok: false, error: 'Attempt not found.' };
   }
-  if (route === '/api/v29/pdf/practice_report' || route === '/api/practice/send_pdf_dm' || route.startsWith('/api/practice/pdf_download') || route.startsWith('/api/pdf/file')) {
+  if (route.startsWith('/api/practice/pdf_download') || route.startsWith('/api/pdf/file')) {
     const title = String(body.title || 'Practice Session Report');
     const cor = Number(body.correct || 0);
     const wrg = Number(body.wrong || 0);
@@ -555,7 +666,7 @@ export async function handleStudentExtraRoute({ route, body, query, uid, owner, 
     return { ok: true, sent_dm: true, message: 'Summary report sent to your Telegram DM!' };
   }
   if (route.startsWith('/api/web_auth')) {
-    return { ok: true, authenticated: true, google_enabled: false, user: { user_id: uid, first_name: profile.firstName, username: profile.username } };
+    return { ok: true, authenticated: true, token: null, google_enabled: false, user: { user_id: uid, first_name: profile.firstName, username: profile.username } };
   }
   if (route.startsWith('/api/v49/gmail')) {
     return { ok: true, linked: false, email: '', message: 'Telegram Mini App auth is active (no Gmail linking needed).' };
