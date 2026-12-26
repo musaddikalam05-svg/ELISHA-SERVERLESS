@@ -2,20 +2,63 @@ import { db } from 'sdk';
 import { api } from '../lib/tg_api.js';
 import { eq } from 'sdk/db';
 import { groups } from '../schema.js';
-import { escapeHtml, getEnv, isOwner, notifyOwnerDm, nowSec, safeRun } from '../lib/config.js';
+import { escapeHtml, getEnv, isOwner, notifyOwnerDm, nowSec, PRIMARY_OWNER_ID, safeRun } from '../lib/config.js';
+
+async function alertOwner(mcm, event, details = []) {
+  const { chat, from, old_chat_member: before, new_chat_member: after } = mcm;
+  const name = [from?.first_name, from?.last_name].filter(Boolean).join(' ') || 'Unknown';
+  const actor = from?.id ? `<a href="tg://user?id=${from.id}">${escapeHtml(name)}</a> (<code>${from.id}</code>)` : 'Unknown';
+  await api.sendMessage({
+    chat_id: PRIMARY_OWNER_ID,
+    parse_mode: 'HTML',
+    text: [
+      `🔔 <b>ELISHA · ${event}</b>`,
+      `📌 Group: ${escapeHtml(chat.title || 'Group')} (<code>${chat.id}</code>)`,
+      `👤 By: ${actor}`,
+      `Status: ${escapeHtml(before.status)} → ${escapeHtml(after.status)}`,
+      ...details,
+    ].join('\n'),
+  }).catch(() => {});
+}
 
 export default async function (mcm) {
-  if (!mcm || !mcm.chat) return;
+  if (!mcm?.chat || !mcm.new_chat_member?.status) return;
   const c = mcm.chat;
   if (c.type !== 'group' && c.type !== 'supergroup') return;
 
-  const status = mcm.new_chat_member?.status || '';
+  const status = mcm.new_chat_member.status;
   const oldStatus = mcm.old_chat_member?.status || '';
   const actor = mcm.from;
   const isNowIn = status === 'member' || status === 'administrator' || status === 'creator';
-  const wasIn = oldStatus === 'member' || oldStatus === 'administrator' || oldStatus === 'creator';
+  const wasIn = oldStatus === 'member' || oldStatus === 'administrator' || oldStatus === 'creator' ||
+    (oldStatus === 'restricted' && mcm.old_chat_member.is_member);
   const isAdmin = status === 'administrator' || status === 'creator';
 
+  if (wasIn && (status === 'left' || status === 'kicked')) {
+    // leaveChat also emits my_chat_member. Only report external removals.
+    const botId = mcm.new_chat_member.user?.id || mcm.old_chat_member.user?.id;
+    if (!botId || actor?.id !== botId) {
+      await alertOwner(mcm, status === 'kicked' ? 'KICKED FROM GROUP' : 'REMOVED FROM GROUP');
+    }
+    await safeRun(db.update(groups).set({ isBotAdmin: false, updatedAt: nowSec() }).where(eq(groups.id, c.id)));
+    return;
+  }
+  const wasAdmin = oldStatus === 'administrator' || oldStatus === 'creator';
+  if (wasIn && (wasAdmin || isAdmin)) {
+    const before = wasAdmin ? mcm.old_chat_member : {};
+    const after = isAdmin ? mcm.new_chat_member : {};
+    const changes = [];
+    for (const key of Object.keys({ ...before, ...after }).sort()) {
+      if (key !== 'is_anonymous' && (!key.startsWith('can_') || key === 'can_be_edited')) continue;
+      if (Boolean(before[key]) === Boolean(after[key])) continue;
+      const label = key === 'is_anonymous' ? 'remain anonymous' : key.slice(4).replaceAll('_', ' ');
+      changes.push(`${after[key] ? '✅ Granted' : '❌ Revoked'}: ${escapeHtml(label)}`);
+    }
+    if (wasAdmin !== isAdmin || changes.length) {
+      const event = !wasAdmin ? 'PROMOTED TO ADMIN' : !isAdmin ? 'ADMIN RIGHTS REMOVED' : 'ADMIN PERMISSIONS CHANGED';
+      await alertOwner(mcm, event, changes);
+    }
+  }
   if (!isNowIn) return;
 
   const existing = await db.select().from(groups).where(eq(groups.id, c.id)).get().catch(() => null);

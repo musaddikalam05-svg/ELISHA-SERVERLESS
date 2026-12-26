@@ -1,4 +1,4 @@
-import { db, kv } from 'sdk';
+import { api as telegram, db, kv } from 'sdk';
 import { api } from './tg_api.js';
 import { eq } from 'sdk/db';
 import { users } from '../schema.js';
@@ -8,6 +8,7 @@ import {
   isOwner,
   nowSec,
   PRIMARY_OWNER_ID,
+  safeKvDel,
   safeSlice,
 } from './config.js';
 import { getJoinReqApprovers, removeJoinReqApprover } from './owner_tools.js';
@@ -49,6 +50,60 @@ async function getAllApproverRecipients() {
   return [...set].filter((x) => x > 0);
 }
 
+function istDateTime(date = new Date()) {
+  const { dayKey, prettyIst } = getIstParts(date);
+  const [day, time] = prettyIst.split(', ');
+  return { date: `${day} ${dayKey.slice(0, 4)}`, footer: `${day} · ${time}`, verified: `${day} ${dayKey.slice(0, 4)}, ${time}` };
+}
+
+function formatDossier({ chatId, chatTitle, members, user, fullName, username, bio, visits,
+  inv, invUrl, invName, invCreator, requests, joined, dmDelivered, dmMs, reqAgeMs, errDetail }) {
+  const count = (n) => Number(n).toLocaleString('en-US');
+  const size = Number.isInteger(members) ? ` · <b>${count(members)}</b> members` : '';
+  const header = `✦ <b>ELISHA · JOIN DOSSIER</b>\n<b>${escapeHtml(chatTitle || 'Group')}</b>${size}\n<i>Group ID:</i> <code>${chatId}</code>`;
+  const tag = username ? ` (@${escapeHtml(username)})` : '';
+  const traits = [`ID <code>${user.id}</code>`];
+  if (user.is_premium) traits.push('Premium');
+  if (user.is_bot) traits.push('Bot');
+  const lang = user.language_code?.trim();
+  if (lang) traits.push(escapeHtml(safeSlice(lang.toUpperCase(), 8)));
+  traits.push(visits > 1 ? `Repeat #${visits}` : 'First Visit');
+  const applicant = [
+    '<b>APPLICANT</b>',
+    `<a href="tg://user?id=${user.id}"><b>${escapeHtml(fullName)}</b></a>${tag}`,
+    traits.join(' · '),
+  ];
+  if (bio) applicant.push(`<i>Bio: ${escapeHtml(safeSlice(bio, 110))}</i>`);
+
+  const source = ['<b>INVITE SOURCE &amp; REACH</b>'];
+  if (inv) {
+    const label = invName || (inv.is_primary ? 'Primary Invite' : 'Custom Invite');
+    source.push(`Label: <b>${escapeHtml(safeSlice(label, 50))}</b>${inv.is_revoked ? ' · <i>Revoked</i>' : ''}`);
+    if (invUrl) source.push(`Link: <code>${escapeHtml(invUrl)}</code>`);
+    const creator = inv.creator;
+    if (creator?.id) {
+      const handle = creator.username ? `@${escapeHtml(creator.username.replace(/^@+/, ''))} · ` : '';
+      source.push(`Admin: <a href="tg://user?id=${creator.id}"><b>${escapeHtml(invCreator)}</b></a> (${handle}<code>${creator.id}</code>)`);
+    } else source.push('Admin: <i>Unknown</i>');
+  } else {
+    source.push('Label: <b>Direct / Public Group</b>', 'Admin: <i>No Invite Link Used</i>');
+  }
+  // Bot API has no MTProto invite usage. Show only approvals tracked here.
+  const cap = inv?.member_limit > 0 ? ` (cap ${count(inv.member_limit)})` : '';
+  const pending = inv?.pending_join_request_count;
+  const reach = [`<b>${count(joined)}</b> tracked joined${cap}`,
+    Number.isInteger(pending) && pending >= 0 ? `<b>${count(pending)}</b> waiting` : `<b>${count(requests)}</b> requests`];
+  if (inv?.expire_date > 0) reach.push(`exp ${istDateTime(new Date(inv.expire_date * 1000)).date}`);
+  source.push(`Reach: ${reach.join(' · ')}`);
+
+  const timing = [`<code>${dmMs}ms</code>`];
+  if (reqAgeMs != null) timing.push(`recv +${reqAgeMs >= 1000 ? (reqAgeMs / 1000).toFixed(1) + 's' : reqAgeMs + 'ms'}`);
+  const status = dmDelivered ? '✅ <b>Auto-DM:</b> Delivered' : '⚠️ <b>Auto-DM:</b> Failed';
+  const error = !dmDelivered && errDetail ? `\n<i>Error: ${escapeHtml(safeSlice(errDetail, 115))}</i>` : '';
+  return `${header}\n\n<blockquote>${applicant.join('\n')}</blockquote>\n<blockquote>${source.join('\n')}</blockquote>\n\n` +
+    `${status} · TG-Serverless (${timing.join(' · ')})${error}\n<i>${istDateTime().footer}</i>`;
+}
+
 // 1. LIVE JOIN-REQUEST TELEMETRY + DUAL-BLOCKQUOTE DOSSIER DISPATCHER
 export async function recordAndDispatchJoinRequest({
   req,
@@ -57,18 +112,21 @@ export async function recordAndDispatchJoinRequest({
   user,
   dmDelivered,
   dmMs = 0,
+  reqAgeMs = null,
   errDetail = '',
 }) {
   const cfg = await getJoinReqAutoDmCfg();
   const ts = nowSec();
   const dayKey = getIstParts().dayKey;
   const uid = Number(user?.id || 0);
+  // A repeat request must not inherit old decision buttons if the new dossier is muted or undeliverable.
+  await safeKvDel(JR_USER_TOK_KEY(chatId, uid));
   const fullName = [user?.first_name, user?.last_name].filter(Boolean).join(' ').trim() || `User ${uid}`;
-  const username = String(user?.username || '').trim();
+  const username = String(user?.username || '').trim().replace(/^@+/, '');
   const inv = req?.invite_link || null;
   const invUrl = String(inv?.invite_link || '').trim();
   const invName = String(inv?.name || '').trim();
-  const invCreator = inv?.creator ? ([inv.creator.first_name, inv.creator.last_name].filter(Boolean).join(' ').trim() || String(inv.creator.id)) : '';
+  const invCreator = inv?.creator ? ([inv.creator.first_name, inv.creator.last_name].filter(Boolean).join(' ').trim() || 'Admin') : '';
 
   const logs = (await kv.get(JR_LOGS_KEY).catch(() => null)) || [];
   logs.unshift({
@@ -95,6 +153,7 @@ export async function recordAndDispatchJoinRequest({
   agg.chats = [...chatSet].slice(0, 100);
   await kv.set(JR_AGG_KEY, agg).catch(() => {});
 
+  let requests, joined;
   if (invUrl) {
     const lmap = (await kv.get(JR_LINKSTATS_KEY).catch(() => null)) || {};
     const k = `${chatId}|${invUrl}`;
@@ -102,6 +161,8 @@ export async function recordAndDispatchJoinRequest({
     prev.total = Number(prev.total || 0) + 1;
     if (dmDelivered) prev.delivered = Number(prev.delivered || 0) + 1;
     prev.lastTs = ts;
+    requests = prev.total;
+    joined = prev.approved || 0;
     lmap[k] = prev;
     await kv.set(JR_LINKSTATS_KEY, lmap).catch(() => {});
   }
@@ -109,25 +170,18 @@ export async function recordAndDispatchJoinRequest({
   if (!cfg.notify_owner) return;
 
   const token = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  const istStr = getIstParts().prettyIst;
-  const unTag = username ? ` (@${escapeHtml(username)})` : '';
-  const invBlock = invUrl
-    ? `\n🔗 <b>Invite Link:</b> <code>${escapeHtml(invName || 'Direct Link')}</code>${invCreator ? ` · by <b>${escapeHtml(invCreator)}</b>` : ''}`
-    : '';
-  const dmBadge = dmDelivered
-    ? `⚡ <b>Delivered</b>${dmMs ? ` · <code>${dmMs}ms</code>` : ''}`
-    : `🚫 <b>DM Blocked / Unreachable</b>${errDetail ? ` (<i>${escapeHtml(safeSlice(errDetail, 50))}</i>)` : ''}`;
-
-  const cardText =
-    `🪪 <b>NEW JOIN REQUEST — ${escapeHtml(safeSlice(chatTitle || String(chatId), 32))}</b>\n` +
-    `📅 <code>${istStr}</code>\n\n` +
-    '<blockquote>' +
-    `👤 <b>Applicant:</b> <a href="tg://user?id=${uid}">${escapeHtml(fullName)}</a>${unTag}\n` +
-    `🆔 <b>User ID:</b> <code>${uid}</code>  ·  🏘 <b>Chat:</b> <code>${chatId}</code>${invBlock}` +
-    '</blockquote>\n\n' +
-    '<blockquote>' +
-    `📩 <b>Auto-DM Status:</b> ${dmBadge}` +
-    '</blockquote>';
+  const [members, visits] = await Promise.all([
+    api.getChatMemberCount({ chat_id: chatId }).catch(() => null),
+    kv.incr(`elisha:jr_visits:${chatId}:${uid}`, 1).catch(() => logs.filter((r) => r.chatId === chatId && r.uid === uid).length),
+  ]);
+  if (!invUrl) {
+    requests = await kv.incr(`elisha:jr_direct_requests:${chatId}`, 1).catch(() => logs.filter((r) => r.chatId === chatId && !r.invUrl).length);
+    joined = await kv.get(`elisha:jr_direct_approved:${chatId}`).catch(() => null) || 0;
+  }
+  const cardText = formatDossier({
+    chatId, chatTitle, members, user, fullName, username, bio: (req.bio || '').trim(), visits,
+    inv, invUrl, invName, invCreator, requests, joined, dmDelivered, dmMs, reqAgeMs, errDetail,
+  });
 
   const kb = {
     inline_keyboard: [
@@ -165,7 +219,7 @@ export async function recordAndDispatchJoinRequest({
       {
         token,
         chatId: Number(chatId),
-        chatTitle: safeSlice(chatTitle || String(chatId), 34),
+        chatTitle: chatTitle || String(chatId),
         userId: uid,
         fullName: safeSlice(fullName, 36),
         invUrl,
@@ -181,49 +235,61 @@ export async function recordAndDispatchJoinRequest({
 }
 
 
-export async function markDossierHumanVerified(chatId, userId, passed = true, firstName = 'User') {
+export async function markDossierHumanVerified(chatId, user, passed, chatTitle) {
+  const userId = user.id;
   const tok = await kv.get(JR_USER_TOK_KEY(chatId, userId)).catch(() => null);
-  if (!tok) return false;
-  const current = await kv.get(JR_CARD_KEY(tok)).catch(() => null);
-  if (!current) return false;
-  if (current.decided) return true;
-  const card = { ...current };
+  const current = tok && await kv.get(JR_CARD_KEY(tok)).catch(() => null);
+  if (current?.decided || current?.verificationText) return;
 
-  const badge = passed
-    ? `🟢 <b>HUMAN VERIFIED</b> · <code>${getIstParts().prettyIst}</code>`
-    : `🔴 <b>VERIFICATION FAILED (3/3)</b> · <code>${getIstParts().prettyIst}</code>`;
+  const name = escapeHtml([user.first_name, user.last_name].filter(Boolean).join(' ') || 'Member');
+  const member = `<a href="tg://user?id=${userId}">${name}</a>`;
+  const username = user.username ? `@${escapeHtml(user.username.replace(/^@+/, ''))}` : '';
+  const group = escapeHtml(current?.chatTitle || chatTitle || 'our community');
+  const verificationText = passed
+    ? '🛡 <b>Human Verification Completed</b>\n━━━━━━━━━━━━━━━━━━\n' +
+      `👤 <b>Member:</b> ${member}${username ? ` (${username})` : ''}\n` +
+      `🆔 <b>User ID:</b> <code>${userId}</code>\n🏛 <b>Group:</b> <b>${group}</b>\n` +
+      `🕒 <b>Verified:</b> <code>${istDateTime().verified}</code>\n\n` +
+      '<i>This member started the bot, passed Human Verification, and is waiting for your approval.</i>'
+    : '⚠️ <b>ELISHA · HUMAN CHECK NOT PASSED (0/3)</b>\n━━━━━━━━━━━━━━\n' +
+      `👤 <b>Applicant:</b> ${member} (${username || '<i>no username</i>'})\n` +
+      `🆔 <b>User ID:</b> <code>${userId}</code>\n🏘 <b>Group:</b> <b>${group}</b>\n\n` +
+      '<blockquote>All 3 verification attempts failed. Request was <b>NOT</b> auto-declined — please review manually.</blockquote>';
 
-  if (!card.baseText.includes('HUMAN VERIFIED') && !card.baseText.includes('VERIFICATION FAILED')) {
-    card.baseText = `${card.baseText}\n\n${badge}`;
+  // Both DMs share the same decision. Never recreate a missing or decided card.
+  const card = { ...current, verificationText };
+  const ttl = { ttl: 86400 * 3 };
+  if (current) {
+    const claim = await kv.compareAndSwap(JR_CARD_KEY(tok), current, card, ttl).catch(() => null);
+    if (!claim?.ok) return;
   }
-  // A late quiz result must never reopen a decision made from another DM.
-  const updated = await kv.compareAndSwap(JR_CARD_KEY(tok), current, card, { ttl: 86400 * 3 }).catch(() => null);
-  if (!updated?.ok) return Boolean(updated?.value?.decided);
-
-  const kb = {
-    inline_keyboard: [
-      [
-        { text: '✅ Accept', callback_data: `jradv:app:${tok}` },
-        { text: '❌ Reject', callback_data: `jradv:rej:${tok}` },
-      ],
-      [
-        { text: '🚫 Ban & Block', callback_data: `jradv:ban:${tok}` },
-        { text: '📈 Link Report', callback_data: `jradv:stats:${card.chatId}` },
-      ],
-    ],
-  };
-
-  for (const sm of card.sentMsgs || []) {
-    await api.editMessageText({
-      chat_id: sm.chatId,
-      message_id: sm.messageId,
-      text: card.baseText,
-      parse_mode: 'HTML',
-      reply_markup: kb,
-      disable_web_page_preview: true,
-    }).catch(() => {});
+  const buttons = passed && current ? { inline_keyboard: [[
+    { text: '✅ Approve', callback_data: `jradv:app:${tok}`, style: 'success' },
+    { text: '❌ Decline', callback_data: `jradv:rej:${tok}`, style: 'danger' },
+  ]] } : undefined;
+  const copies = [];
+  for (const rid of (await getAllApproverRecipients()).slice(0, 12)) {
+    // Preserve the Python divider and line breaks without the automatic quote formatter.
+    const params = { chat_id: rid, text: verificationText, parse_mode: 'HTML', disable_web_page_preview: true };
+    if (buttons) params.reply_markup = buttons;
+    const sent = await telegram.sendMessage(params).catch(async (err) => {
+      if (!buttons || err?.code !== 400) return null;
+      const plain = buttons.inline_keyboard[0].map(({ text, callback_data }) => ({ text, callback_data }));
+      return telegram.sendMessage({ ...params, reply_markup: { inline_keyboard: [plain] } }).catch(() => null);
+    });
+    if (buttons && sent?.message_id) copies.push({ chatId: rid, messageId: sent.message_id, verification: true });
   }
-  return true;
+  if (!copies.length) return;
+  const next = { ...card, sentMsgs: [...card.sentMsgs, ...copies] };
+  const bound = await kv.compareAndSwap(JR_CARD_KEY(tok), card, next, ttl).catch(() => null);
+  if (!bound?.ok) {
+    // A reviewer may have decided from the original dossier during delivery.
+    for (const sm of copies) {
+      await telegram.editMessageReplyMarkup({
+        chat_id: sm.chatId, message_id: sm.messageId, reply_markup: { inline_keyboard: [] },
+      }).catch(() => {});
+    }
+  }
 }
 
 // 2. JOIN-REQUEST AUTO-DM OWNER CONTROL PANEL (`/joinreqdm`, `jr_dm:*`)
@@ -554,6 +620,8 @@ export async function handleDeepP5JoinReqCallback(cq) {
             lmap[k].approved = Number(lmap[k].approved || 0) + 1;
             await kv.set(JR_LINKSTATS_KEY, lmap).catch(() => {});
           }
+        } else {
+          await kv.incr(`elisha:jr_direct_approved:${card.chatId}`, 1).catch(() => {});
         }
       } else if (act === 'rej') {
         await api.declineChatJoinRequest({ chat_id: card.chatId, user_id: card.userId });
@@ -578,15 +646,15 @@ export async function handleDeepP5JoinReqCallback(cq) {
 
     await api.answerCallbackQuery({ callback_query_id: cq.id, text: act === 'app' ? '✅ Approved & synced!' : act === 'ban' ? '🚫 Banned & synced!' : '❌ Rejected & synced!' }).catch(() => {});
 
-    const updatedText = `${card.baseText}\n\n${verdictLine}`;
     const decidedKb = { inline_keyboard: [[{ text: '📈 Link Report', callback_data: `jradv:stats:${card.chatId}` }]] };
     for (const sm of card.sentMsgs || []) {
-      await api.editMessageText({
+      const client = sm.verification ? telegram : api;
+      await client.editMessageText({
         chat_id: sm.chatId,
         message_id: sm.messageId,
-        text: updatedText,
+        text: `${sm.verification ? card.verificationText : card.baseText}\n\n${verdictLine}`,
         parse_mode: 'HTML',
-        reply_markup: decidedKb,
+        reply_markup: sm.verification ? { inline_keyboard: [] } : decidedKb,
         disable_web_page_preview: true,
       }).catch(() => {});
     }

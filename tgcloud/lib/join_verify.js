@@ -2,8 +2,7 @@ import { db, kv, tasks, cache } from 'sdk';
 import { api } from './tg_api.js';
 import { eq, and } from 'sdk/db';
 import { joinRequestPending } from '../schema.js';
-import { escapeHtml, getGroupSetting, notifyOwnerDm, nowSec, safeKvDel, safeRun, safeSlice } from './config.js';
-import { getJoinReqApprovers } from './owner_tools.js';
+import { escapeHtml, getGroupSetting, nowSec, safeKvDel, safeRun, safeSlice } from './config.js';
 import {
   getJoinReqAutoDmCfg,
   markDossierHumanVerified,
@@ -145,6 +144,7 @@ export async function handleJoinRequest(req) {
 
   const t0 = Date.now();
   let dmDelivered = false;
+  let dmMs;
   let errDetail = '';
   try {
     const sent = await api.sendMessage({
@@ -153,6 +153,7 @@ export async function handleJoinRequest(req) {
       parse_mode: 'HTML',
       reply_markup: { inline_keyboard: card.kb },
     });
+    dmMs = Math.max(1, Date.now() - t0);
     dmDelivered = Boolean(sent?.message_id);
     const dmMsgId = sent?.message_id || 0;
 
@@ -201,7 +202,8 @@ export async function handleJoinRequest(req) {
     chatTitle,
     user,
     dmDelivered,
-    dmMs: Math.max(1, Date.now() - t0),
+    dmMs: dmMs ?? Math.max(1, Date.now() - t0),
+    reqAgeMs: req.date ? Math.max(0, t0 - req.date * 1000) : null,
     errDetail,
   }).catch(() => {});
 }
@@ -273,7 +275,7 @@ export async function handleHvqCallback(cq) {
         text: buildFailedCard(),
         parse_mode: 'HTML',
       }).catch(() => {});
-      await markDossierHumanVerified(chatId, targetUid, false, firstName).catch(() => {});
+      await markDossierHumanVerified(chatId, cq.from, false, chatTitle).catch(() => {});
       return true;
     }
 
@@ -315,21 +317,6 @@ export async function handleHvqCallback(cq) {
     parse_mode: 'HTML',
   }).catch(() => {});
 
-  // Update the live Owner + Approvers Dossier Card with `🟢 HUMAN VERIFIED` badge!
-  const updatedDossier = await markDossierHumanVerified(chatId, targetUid, true, firstName).catch(() => false);
-  if (!updatedDossier) {
-    const fullName = [cq.from?.first_name, cq.from?.last_name].filter(Boolean).join(' ').trim() || firstName;
-    const un = cq.from?.username ? ` (@${escapeHtml(cq.from.username)})` : '';
-    const pingText =
-      '🟢 <b>HUMAN VERIFIED JOIN REQUEST</b>\n' +
-      `👤 <a href="tg://user?id=${targetUid}">${escapeHtml(fullName)}</a>${un} (<code>${targetUid}</code>)\n` +
-      `🏘 <b>Group:</b> ${escapeHtml(chatTitle)} (<code>${chatId}</code>)\n` +
-      '<i>Waiting for your manual Accept / Reject.</i>';
-    await notifyOwnerDm(pingText);
-    const approvers = await getJoinReqApprovers();
-    for (const aid of approvers.slice(0, 10)) {
-      await api.sendMessage({ chat_id: aid, text: pingText, parse_mode: 'HTML' }).catch(() => {});
-    }
-  }
+  await markDossierHumanVerified(chatId, cq.from, true, chatTitle).catch(() => {});
   return true;
 }
