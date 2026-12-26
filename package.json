@@ -1,9 +1,17 @@
 {
   "name": "elisha-serverless",
+  "version": "2.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "deploy": "tgcloud push",
+    "login": "tgcloud login",
     "status": "tgcloud status",
-    "run": "tgcloud run"
+    "push": "tgcloud push",
+    "migrate": "tgcloud migrate",
+    "tasks": "tgcloud tasks",
+    "webhook": "tgcloud webhook"
+  },
+  "devDependencies": {
+    "@tgcloud/cli": "latest"
   }
 }

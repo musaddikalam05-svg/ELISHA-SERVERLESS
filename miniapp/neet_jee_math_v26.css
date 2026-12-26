@@ -1,0 +1,220 @@
+/* ✨ELISHA ACADEMY v26.0 — NEET / JEE Track Toggle + Mathematics Practice Studio */
+
+/* Exact Reference Pill Toggle [ NEET | JEE ] (Matches 54739.jpg) */
+.v26-track-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--border) 62%, var(--card-2));
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+  flex-shrink: 0;
+}
+
+.v26-track-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.v26-track-btn:hover { color: var(--text); }
+.v26-track-btn.active {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+}
+html[data-theme="light"] .v26-track-btn.active {
+  background: #ffffff;
+  color: #0f172a;
+}
+.v26-track-btn.active[data-track="JEE"] {
+  color: #4f46e5;
+}
+html:not([data-theme="light"]) .v26-track-btn.active[data-track="JEE"] {
+  color: #38bdf8;
+}
+
+/* Mathematics Subject Card in Practice Grid (Matches Pastel Reference Cards) */
+.v26-math-card {
+  position: relative;
+  border-radius: 18px;
+  padding: 18px 18px 16px;
+  background: linear-gradient(145deg, color-mix(in srgb, #6366f1 10%, var(--card)) 0%, var(--card) 58%, color-mix(in srgb, #06b6d4 9%, var(--card)) 100%);
+  border: 1.5px solid color-mix(in srgb, #6366f1 24%, var(--border));
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  transition: transform 0.15s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  text-align: left;
+}
+html[data-theme="light"] .v26-math-card {
+  background: linear-gradient(145deg, #eef2ff 0%, #ffffff 55%, #ecfeff 100%);
+  border-color: rgba(99, 102, 241, 0.24);
+}
+.v26-math-card:hover {
+  transform: translateY(-2px);
+  border-color: #6366f1;
+  box-shadow: 0 10px 26px rgba(99, 102, 241, 0.14);
+}
+.v26-math-card:active { transform: scale(0.985); }
+
+.v26-math-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: rgba(99, 102, 241, 0.16);
+  color: #4f46e5;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  font-weight: 900;
+}
+html:not([data-theme="light"]) .v26-math-ico {
+  background: rgba(99, 102, 241, 0.24);
+  color: #818cf8;
+}
+.v26-math-title { font-size: 16.5px; font-weight: 800; color: var(--text); }
+.v26-math-meta { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+.v26-math-prog-bg {
+  width: 100%;
+  height: 5px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--border) 75%, transparent);
+  overflow: hidden;
+  margin-top: 6px;
+}
+.v26-math-prog-fg {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #6366f1, #06b6d4);
+  transition: width 0.35s ease;
+}
+
+.v26-jee-tag {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(79, 70, 229, 0.14);
+  color: #4f46e5;
+  border: 1px solid rgba(79, 70, 229, 0.3);
+}
+html:not([data-theme="light"]) .v26-jee-tag { color: #a5b4fc; }
+
+/* ============================================================================
+   MATHEMATICS FULL-SCREEN PRACTICE DRAWER / MODAL
+   ============================================================================ */
+#v26-math-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9400;
+  background: rgba(2, 6, 23, 0.64);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+#v26-math-modal.hidden { display: none !important; }
+
+.v26-math-box {
+  width: 100%;
+  max-width: 720px;
+  max-height: 90vh;
+  background: var(--card);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  border-radius: 22px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.v26-math-hdr {
+  padding: 16px 18px;
+  background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #0e7490 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.v26-math-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.v26-ch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: border-color 0.14s ease, transform 0.12s ease;
+}
+.v26-ch-row:hover { border-color: #6366f1; transform: translateX(2px); }
+
+.v26-q-opt {
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 13px;
+  border: 1.5px solid var(--border);
+  background: var(--card-2);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.v26-q-opt:hover:not(:disabled) { border-color: #6366f1; }
+.v26-q-opt.correct {
+  border-color: #10b981 !important;
+  background: rgba(16, 185, 129, 0.14) !important;
+  color: #047857;
+}
+html:not([data-theme="light"]) .v26-q-opt.correct { color: #34d399; }
+.v26-q-opt.wrong {
+  border-color: #ef4444 !important;
+  background: rgba(239, 68, 68, 0.14) !important;
+  color: #b91c1c;
+}
+html:not([data-theme="light"]) .v26-q-opt.wrong { color: #fca5a5; }
+
+.v26-exp-box {
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: color-mix(in srgb, #6366f1 10%, var(--card-2));
+  border: 1px solid color-mix(in srgb, #6366f1 32%, var(--border));
+  font-size: 13px;
+  line-height: 1.55;
+}

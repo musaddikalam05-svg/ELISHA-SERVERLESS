@@ -1,0 +1,202 @@
+/* ✨ELISHA ACADEMY v18.2 — Clean & Lightweight Checkout Modal + Colourful QR */
+
+.ck-modal-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ck-hero {
+  border-radius: 15px;
+  padding: 13px 14px;
+  background: linear-gradient(135deg, #062c2b 0%, #0d4a45 55%, #1e1b4b 100%);
+  color: #ffffff;
+  border: 1px solid rgba(250, 204, 21, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ck-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ck-secure-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.2);
+  color: #5eead4;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+.ck-close-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.ck-title {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #ffffff;
+}
+.ck-sub {
+  font-size: 11.5px;
+  line-height: 1.38;
+  color: rgba(226, 232, 240, 0.82);
+}
+.ck-price-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.ck-price-main {
+  font-size: 18px;
+  font-weight: 900;
+  color: #fde047;
+}
+
+.ck-stars-btn {
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  padding: 11px 14px;
+  background: linear-gradient(135deg, #4f46e5, #6366f1);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 13.5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ck-stars-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.ck-stars-tag {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.2);
+  color: #fde047;
+  font-size: 10px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.ck-or-div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.ck-or-div::before,
+.ck-or-div::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.ck-qr-stage {
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  text-align: center;
+}
+.ck-qr-frame {
+  padding: 3px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #10b981, #4f46e5, #7c3aed);
+}
+.ck-qr-inner {
+  background: #ffffff;
+  border-radius: 13px;
+  padding: 6px;
+  display: grid;
+  place-items: center;
+}
+.ck-qr-inner img {
+  width: 178px;
+  height: 178px;
+  display: block;
+  border-radius: 8px;
+}
+
+.ck-upi-apps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+.ck-app-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+}
+.ck-app-chip.gpay { border-color: rgba(59, 130, 246, 0.35); color: #3b82f6; }
+.ck-app-chip.phonepe { border-color: rgba(139, 92, 246, 0.4); color: #8b5cf6; }
+.ck-app-chip.paytm { border-color: rgba(14, 165, 233, 0.4); color: #0ea5e9; }
+.ck-app-chip.bhim { border-color: rgba(16, 185, 129, 0.4); color: #10b981; }
+
+.ck-utr-box {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  padding-top: 7px;
+  border-top: 1px dashed var(--border);
+}
+.ck-utr-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.ck-utr-btn {
+  border: 0;
+  border-radius: 10px;
+  padding: 9px 13px;
+  background: linear-gradient(135deg, #059669, #10b981);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ck-utr-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.ck-coupon-box {
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 8px 11px;
+  background: var(--card-2);
+}

@@ -1,0 +1,552 @@
+/* ✨ ELISHA ACADEMY v67.0 — Glossy 3D Floating-Orb Hero Carousel, Smooth Spring Motion & Bigger Elevated Topbar Name */
+
+/* ============================================================================
+   1. ELISHA TOPBAR USER NAME — BIGGER & SLIGHTLY HIGHER (Never sinks low!)
+   ============================================================================ */
+.topbar-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 11px !important;
+}
+.topbar-left > div:not(.avatar-sm) {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  transform: translateY(-2.5px) !important;
+}
+.greet-sub, #top-greet {
+  font-size: 11.8px !important;
+  line-height: 1.08 !important;
+  margin-bottom: 1px !important;
+  opacity: 0.84;
+}
+.greet-name, #top-name {
+  font-family: "Plus Jakarta Sans", "Outfit", sans-serif !important;
+  font-size: 19.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.02em !important;
+  max-width: 260px !important;
+  margin-top: -1px !important;
+}
+@media (max-width: 560px) {
+  .greet-name, #top-name {
+    font-size: 17.5px !important;
+    max-width: 170px !important;
+  }
+}
+/* Crisp Sidebar Brand Title slight lift */
+.brand-title, #brand-title {
+  font-size: 15.2px !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.02em !important;
+  transform: translateY(-1px);
+}
+
+/* ============================================================================
+   2. SMOOTH SPRING VIEW & CARD ENTRANCE ANIMATIONS (video_1.mp4 fluidity)
+   ============================================================================ */
+@keyframes h67SlideUp {
+  0%   { opacity: 0; transform: translateY(12px) scale(0.99); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.view-root > * {
+  animation: h67SlideUp 0.30s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.grid-home .stack > *:nth-child(1) { animation: h67SlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.00s both; }
+.grid-home .stack > *:nth-child(2) { animation: h67SlideUp 0.30s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both; }
+.grid-home .stack > *:nth-child(3) { animation: h67SlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.10s both; }
+.grid-home .stack > *:nth-child(4) { animation: h67SlideUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both; }
+.grid-home .stack > *:nth-child(5) { animation: h67SlideUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both; }
+
+/* ============================================================================
+   3. BIG GLOSSY 3D FLOATING-ORB HERO CAROUSEL CARD (video_1.mp4 & video_2.mp4!)
+   ============================================================================ */
+@keyframes h67OrbFloatA {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(-7px, -9px, 0) scale(1.035); }
+}
+@keyframes h67OrbFloatB {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(6px, -11px, 0) scale(1.06); }
+}
+@keyframes h67OrbFloatC {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50%      { transform: translate3d(-5px, 8px, 0); }
+}
+@keyframes h67SlideFade {
+  0%   { opacity: 0; transform: translateX(14px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+.h67-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  min-height: 242px;
+  padding: 28px 26px 38px;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
+  transition: background 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (max-width: 560px) {
+  .h67-hero {
+    min-height: 214px;
+    padding: 22px 20px 34px;
+    border-radius: 22px;
+  }
+}
+
+/* Vibrant Slide Gradients (Exact video_1.mp4 & video_2.mp4 palettes!) */
+.h67-hero[data-slide="0"] {
+  background: linear-gradient(135deg, #ff6b6b 0%, #f43f5e 48%, #e11d48 100%);
+  box-shadow: 0 16px 38px rgba(244, 63, 94, 0.28);
+}
+.h67-hero[data-slide="1"] {
+  background: linear-gradient(135deg, #059669 0%, #10b981 52%, #14b8a6 100%);
+  box-shadow: 0 16px 38px rgba(16, 185, 129, 0.26);
+}
+.h67-hero[data-slide="2"] {
+  background: linear-gradient(135deg, #047857 0%, #0d9488 54%, #0284c7 100%);
+  box-shadow: 0 16px 38px rgba(13, 148, 136, 0.26);
+}
+
+/* Soft ambient top-left sheen */
+.h67-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 12% 8%, rgba(255, 255, 255, 0.22) 0%, transparent 52%);
+  pointer-events: none;
+}
+
+/* 3D GLOSSY TRANSLUCENT FLOATING ORBS / BALLS */
+.h67-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+}
+/* Large top-right luminous translucent sphere */
+.h67-orb-1 {
+  width: 146px; height: 146px;
+  right: 26px; top: -30px;
+  background: radial-gradient(circle at 32% 28%,
+    rgba(255, 255, 255, 0.56) 0%,
+    rgba(255, 255, 255, 0.22) 34%,
+    rgba(255, 255, 255, 0.06) 68%,
+    rgba(255, 255, 255, 0.01) 100%);
+  box-shadow: inset -8px -10px 22px rgba(0, 0, 0, 0.10), inset 6px 6px 16px rgba(255, 255, 255, 0.30);
+  animation: h67OrbFloatA 7.5s ease-in-out infinite;
+}
+/* Crisp 3D pearl/glass ball bottom-right (exact ball look from video_1.mp4!) */
+.h67-orb-2 {
+  width: 68px; height: 68px;
+  right: 22px; bottom: 18px;
+  background: radial-gradient(circle at 30% 26%,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(255, 255, 255, 0.44) 28%,
+    rgba(255, 255, 255, 0.14) 64%,
+    rgba(255, 255, 255, 0.03) 100%);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14), inset -4px -6px 12px rgba(0, 0, 0, 0.10), inset 3px 3px 9px rgba(255, 255, 255, 0.55);
+  animation: h67OrbFloatB 5.8s ease-in-out infinite;
+}
+/* Subtle floating mid-right soft ball */
+.h67-orb-3 {
+  width: 36px; height: 36px;
+  right: 118px; bottom: 52px;
+  background: radial-gradient(circle at 32% 30%,
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(255, 255, 255, 0.20) 50%,
+    rgba(255, 255, 255, 0.02) 100%);
+  animation: h67OrbFloatC 6.6s ease-in-out infinite;
+}
+@media (max-width: 560px) {
+  .h67-orb-1 { width: 116px; height: 116px; right: 12px; top: -24px; }
+  .h67-orb-2 { width: 54px; height: 54px; right: 16px; bottom: 16px; }
+  .h67-orb-3 { width: 28px; height: 28px; right: 86px; bottom: 42px; }
+}
+
+/* Slide Content */
+.h67-content {
+  position: relative;
+  z-index: 2;
+  max-width: 74%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  animation: h67SlideFade 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (max-width: 560px) {
+  .h67-content { max-width: 82%; gap: 7px; }
+}
+
+.h67-kicker {
+  display: inline-flex; align-items: center;
+  padding: 5px 12px; border-radius: 999px;
+  background: #ffffff; color: #0f172a;
+  font-size: 11px; font-weight: 900; letter-spacing: 0.055em; text-transform: uppercase;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+}
+.h67-hero[data-slide="0"] .h67-kicker { color: #e11d48; }
+.h67-hero[data-slide="1"] .h67-kicker { color: #059669; }
+.h67-hero[data-slide="2"] .h67-kicker { color: #0f766e; }
+
+.h67-title {
+  margin: 0;
+  font-family: "Plus Jakarta Sans", "Outfit", sans-serif;
+  font-size: 30px; font-weight: 800; letter-spacing: -0.028em; line-height: 1.12;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.10);
+}
+@media (max-width: 560px) {
+  .h67-title { font-size: 24px; }
+}
+
+.h67-sub {
+  font-size: 14px; font-weight: 500; line-height: 1.44;
+  color: rgba(255, 255, 255, 0.92);
+}
+@media (max-width: 560px) {
+  .h67-sub { font-size: 13px; }
+}
+
+.h67-cta {
+  margin-top: 6px;
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 10px 10px 10px 18px; border-radius: 999px; border: 0;
+  background: #ffffff; color: #0f172a;
+  font-family: "Plus Jakarta Sans", "Outfit", sans-serif;
+  font-size: 13.5px; font-weight: 800; cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+}
+.h67-hero[data-slide="0"] .h67-cta { color: #e11d48; }
+.h67-hero[data-slide="1"] .h67-cta { color: #059669; }
+.h67-hero[data-slide="2"] .h67-cta { color: #0f766e; }
+.h67-cta:hover { transform: translateY(-1.5px) scale(1.02); box-shadow: 0 12px 26px rgba(0, 0, 0, 0.18); }
+.h67-cta:active { transform: scale(0.97); }
+
+.h67-cta-ico {
+  width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center; color: #ffffff;
+}
+.h67-hero[data-slide="0"] .h67-cta-ico { background: #f43f5e; }
+.h67-hero[data-slide="1"] .h67-cta-ico { background: #10b981; }
+.h67-hero[data-slide="2"] .h67-cta-ico { background: #0d9488; }
+.h67-cta-ico svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Bottom-Center Carousel Dots */
+.h67-dots {
+  position: absolute;
+  left: 50%; bottom: 13px;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex; align-items: center; gap: 6px;
+}
+.h67-dot {
+  width: 6px; height: 6px; padding: 0; border: 0; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.42); cursor: pointer;
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+}
+.h67-dot.active {
+  width: 24px;
+  background: #ffffff;
+}
+
+/* ============================================================================
+   4. v67.1 HOME GRID COLUMN LOCK + SLEEK RECTANGULAR CARDS (FIXES SQUARE CARDS!)
+   ============================================================================ */
+@media (min-width: 720px) {
+  .grid-home {
+    grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr) !important;
+    gap: 16px !important;
+    align-items: start !important;
+  }
+}
+.grid-home > *,
+.grid-home .stack {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+/* Sleek Wide Rectangular Hero Banner (Exact video_1.mp4 & video_2.mp4 proportion!) */
+.h67-hero {
+  min-height: 204px !important;
+  padding: 24px 26px 34px !important;
+  border-radius: 22px !important;
+}
+@media (max-width: 560px) {
+  .h67-hero {
+    min-height: 186px !important;
+    padding: 20px 18px 32px !important;
+  }
+}
+
+/* Home Jump-In Cards -> Crisp 2-Column Horizontal Rectangles (Never tall squares!) */
+.jump-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+.jump-card {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  padding: 13px 15px !important;
+  min-height: 68px !important;
+  border-radius: 16px !important;
+  gap: 12px !important;
+}
+.jump-card > .row-between {
+  width: auto !important;
+  flex-shrink: 0;
+  gap: 6px;
+}
+.jump-card > div:last-child {
+  min-width: 0;
+  flex: 1;
+}
+
+/* Practice Subject Cards (59266.jpg -> video_1.mp4 00:02 & 00:28) -> Clean Wide Rectangles! */
+.v31-subj-card {
+  min-height: 118px !important;
+  padding: 15px 16px 13px !important;
+  gap: 10px !important;
+  border-radius: 18px !important;
+}
+
+/* Prep Vault Hub 2-Col Bento Cards -> Clean Landscape Rectangles! */
+.pv57-bento-card {
+  min-height: 112px !important;
+  padding: 15px 16px 14px !important;
+  gap: 10px !important;
+  border-radius: 18px !important;
+}
+.pv57-bento-card.span-2 {
+  min-height: 94px !important;
+}
+
+/* Mock Test Cards -> Crisp Landscape Rectangles! */
+.cbt63-card {
+  min-height: 0 !important;
+  padding: 16px 18px 15px !important;
+}
+
+/* ============================================================================
+   5. v67.2 TOP EMPTY GAP FIX (Balanced — Clears × Close Without Huge Void!)
+   ============================================================================ */
+html.tg-is-fullscreen .app-shell,
+.app-shell {
+  padding-top: 0 !important;
+}
+html.tg-is-fullscreen .topbar {
+  padding-top: calc(max(var(--elisha-fs-top, 52px), 44px) - 8px) !important;
+  padding-bottom: 10px !important;
+  min-height: 0 !important;
+}
+html.tg-is-fullscreen .sidebar {
+  padding-top: calc(max(var(--elisha-fs-top, 52px), 44px) - 6px) !important;
+}
+html:not(.tg-is-fullscreen) .topbar {
+  padding-top: max(10px, calc(var(--tg-safe-top, 0px) * 0.55 + 6px)) !important;
+  padding-bottom: 10px !important;
+}
+html:not(.tg-is-fullscreen) .sidebar {
+  padding-top: max(18px, calc(var(--tg-safe-top, 0px) * 0.55 + 10px)) !important;
+}
+.brand-row {
+  padding: 2px 6px 14px !important;
+}
+.view-root {
+  padding-top: 10px !important;
+}
+
+/* ============================================================================
+   6. HIDE REDUNDANT LEGACY BLUE STUDY STORE CARD ON HOME (Store is in Hero Slide 2!)
+   ============================================================================ */
+#v29-home-store-hero,
+.v29-store-hero {
+  display: none !important;
+}
+
+/* ============================================================================
+   7. TODAY'S GOAL VIBRANT CARD — FLOWING AURORA WAVES + SPARKLES (NO BALLS!)
+   ============================================================================ */
+@keyframes h67WaveGlideA {
+  0%   { transform: translate3d(0, 0, 0); }
+  50%  { transform: translate3d(-12%, 4px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+@keyframes h67WaveGlideB {
+  0%   { transform: translate3d(-8%, 0, 0); }
+  50%  { transform: translate3d(4%, -5px, 0); }
+  100% { transform: translate3d(-8%, 0, 0); }
+}
+@keyframes h67BeamSweep {
+  0%   { transform: translateX(-125%) skewX(-22deg); opacity: 0; }
+  25%  { opacity: 0.22; }
+  60%  { opacity: 0.12; }
+  100% { transform: translateX(225%) skewX(-22deg); opacity: 0; }
+}
+@keyframes h67StarTwinkle {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(0.85) rotate(0deg); opacity: 0.45; }
+  50%      { transform: translate3d(0, -6px, 0) scale(1.18) rotate(22deg); opacity: 0.95; }
+}
+
+.grid-home .card-hero,
+.grid-home .card.v29-goal-polish {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 22px !important;
+  padding: 22px 22px 20px !important;
+  border: 1px solid rgba(255, 255, 255, 0.20) !important;
+  background: linear-gradient(135deg, #3730a3 0%, #4f46e5 44%, #2563eb 78%, #0284c7 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 16px 38px rgba(79, 70, 229, 0.28) !important;
+}
+.grid-home .card-hero > *:not(.h67-goal-fx) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Flowing Waves + Shimmer Beam + Geometric 4-Point Stars Container (ZERO balls!) */
+.h67-goal-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.h67-goal-beam {
+  position: absolute;
+  top: -20%; bottom: -20%; left: 0;
+  width: 44%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.24) 50%, transparent 100%);
+  animation: h67BeamSweep 6.8s ease-in-out infinite;
+}
+.h67-goal-wave {
+  position: absolute;
+  left: -10%;
+  width: 132%;
+  height: auto;
+  pointer-events: none;
+}
+.h67-goal-wave.w1 {
+  bottom: -10px;
+  opacity: 0.20;
+  animation: h67WaveGlideA 8.5s ease-in-out infinite;
+}
+.h67-goal-wave.w2 {
+  bottom: -18px;
+  opacity: 0.14;
+  animation: h67WaveGlideB 11s ease-in-out infinite;
+}
+.h67-goal-star {
+  position: absolute;
+  color: rgba(255, 255, 255, 0.85);
+  animation: h67StarTwinkle 4.4s ease-in-out infinite;
+}
+.h67-goal-star.s1 { right: 26px; top: 58px; width: 18px; height: 18px; animation-delay: 0s; }
+.h67-goal-star.s2 { right: 64px; top: 28px; width: 12px; height: 12px; animation-delay: 1.4s; }
+.h67-goal-star.s3 { right: 18px; top: 108px; width: 11px; height: 11px; animation-delay: 2.6s; }
+
+/* High-Contrast Typography, Ring, Bubbles & Edit Pill on Vibrant Goal Card */
+.grid-home .card-hero .section-title,
+.grid-home .card-hero .ring-num {
+  color: #ffffff !important;
+}
+.grid-home .card-hero .section-title {
+  font-size: 20px !important;
+  letter-spacing: -0.02em;
+}
+.grid-home .card-hero .muted,
+.grid-home .card-hero .ring-sub {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+.grid-home .card-hero .ring-bg {
+  stroke: rgba(255, 255, 255, 0.22) !important;
+}
+.grid-home .card-hero .ring-fg {
+  stroke: #5eead4 !important;
+  filter: drop-shadow(0 0 6px rgba(94, 234, 212, 0.55));
+}
+.grid-home .card-hero #edit-goal-btn {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border: 1px solid rgba(255, 255, 255, 0.34) !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
+  padding: 5px 13px !important;
+  font-weight: 800 !important;
+  backdrop-filter: blur(6px);
+}
+.grid-home .card-hero #edit-goal-btn:hover {
+  background: rgba(255, 255, 255, 0.28) !important;
+}
+.grid-home .card-hero .bubble {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.26) !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+.grid-home .card-hero .bubble.done,
+.grid-home .card-hero .bubble.active,
+.grid-home .card-hero .bubble.today {
+  background: #ffffff !important;
+  color: #4338ca !important;
+  border-color: #ffffff !important;
+  font-weight: 900 !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+}
+
+/* ============================================================================
+   8. CONTINUE PRACTICE BUTTON — BIG WIDE & LONG STADIUM-RECTANGLE (PILL!)
+   ============================================================================ */
+.grid-home .card-hero .row-wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 9px !important;
+  margin-top: 6px !important;
+}
+.grid-home .card-hero #home-continue-btn {
+  width: 100% !important;
+  min-height: 54px !important;
+  padding: 14px 26px !important;
+  border-radius: 999px !important;
+  border: 0 !important;
+  background: #ffffff !important;
+  color: #3730a3 !important;
+  font-family: "Plus Jakarta Sans", "Outfit", sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em !important;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease !important;
+}
+.grid-home .card-hero #home-continue-btn:hover {
+  transform: translateY(-1.5px) scale(1.01) !important;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.28) !important;
+}
+.grid-home .card-hero #home-continue-btn:active {
+  transform: scale(0.98) !important;
+}
+.grid-home .card-hero #home-ai-plan-btn {
+  width: 100% !important;
+  min-height: 42px !important;
+  padding: 9px 18px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.32) !important;
+  color: #ffffff !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  backdrop-filter: blur(6px);
+}
+.grid-home .card-hero #home-ai-plan-btn:hover {
+  background: rgba(255, 255, 255, 0.24) !important;
+}

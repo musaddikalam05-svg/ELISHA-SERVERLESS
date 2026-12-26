@@ -1,0 +1,667 @@
+/* ✨ELISHA ACADEMY v29.1 — Silk Matte Studio Finishing (Zero Plastic Sheen · Crisp Pastel Cards · 2-Col Mock Tests · 3-Col Practice Grid) */
+
+/* ============================================================================
+   1) CLEAN EDITORIAL TYPOGRAPHY & CANVAS PALETTE
+   ============================================================================ */
+:root {
+  --v29-font-ui: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --v29-font-display: "Plus Jakarta Sans", "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
+  --v29-font-btn: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --v29-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --v29-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --v29-surface: #ffffff;
+  --v29-canvas: #f5f6fa;
+  --v29-line: rgba(15, 23, 42, 0.065);
+  --v29-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.035);
+  --v29-shadow-md: 0 6px 22px rgba(15, 23, 42, 0.075);
+}
+
+html[data-v29-font="outfit"] {
+  --v29-font-display: "Outfit", "Plus Jakarta Sans", sans-serif;
+  --v29-font-btn: "Outfit", "Plus Jakarta Sans", sans-serif;
+}
+html[data-v29-font="poppins"] {
+  --v29-font-ui: "Poppins", -apple-system, BlinkMacSystemFont, sans-serif;
+  --v29-font-display: "Poppins", sans-serif;
+  --v29-font-btn: "Poppins", sans-serif;
+}
+html[data-v29-font="space"] {
+  --v29-font-display: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+  --v29-font-btn: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+}
+
+html[data-theme="light"] body,
+html[data-theme="light"] {
+  background-color: #f5f6fa !important;
+}
+
+body {
+  font-family: var(--v29-font-ui) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, .page-title, .section-title, .v28-cfg-title, .cbt-dash-title {
+  font-family: var(--v29-font-display) !important;
+  letter-spacing: -0.025em;
+}
+
+/* ============================================================================
+   2) SILK MATTE BUTTON SYSTEM (100% ZERO PLASTIC SHEEN, ZERO HEAVY BEVELS!)
+   ============================================================================ */
+/* Explicitly kill ANY old glossy ::before plastic glare */
+.btn-primary::before,
+.v28-start-btn::before,
+.v28-continue-btn::before,
+.v24-ap-btn::before,
+.v20-act-main::before,
+.v23-submit::before,
+.v22-btn-primary::before,
+.v27-btn::before,
+#v24-help-fab::before,
+.v29-sph-btn::before {
+  display: none !important;
+  content: none !important;
+}
+
+/* Primary Matte Gradient Buttons (Refined 14px radius matching 54771.jpg "Continue practice ->") */
+button.btn,
+.btn,
+.btn-primary,
+.btn-soft,
+.btn-ghost,
+.v28-start-btn,
+.v28-continue-btn,
+.v24-ap-btn,
+.v20-act-main,
+.v23-submit,
+.v22-btn-primary,
+.v22-btn-ghost,
+.v22-btn-danger,
+.v27-btn,
+.v29-sph-btn {
+  font-family: var(--v29-font-btn) !important;
+  border-radius: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.005em !important;
+  transition:
+    transform 0.16s var(--v29-ease),
+    box-shadow 0.18s var(--v29-ease),
+    background 0.16s ease,
+    border-color 0.16s ease,
+    opacity 0.16s ease !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-primary,
+.v28-start-btn,
+.v28-continue-btn,
+.v23-submit,
+.v22-btn-primary {
+  background: linear-gradient(90deg, #6366f1 0%, #3b82f6 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 6px 18px -4px rgba(79, 70, 229, 0.30) !important;
+}
+
+.btn-primary:hover:not(:disabled),
+.v28-start-btn:hover:not(:disabled),
+.v28-continue-btn:hover:not(:disabled),
+.v23-submit:hover:not(:disabled) {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 8px 22px -4px rgba(79, 70, 229, 0.38) !important;
+  filter: brightness(1.03);
+}
+
+.btn-primary:active:not(:disabled),
+.v28-start-btn:active:not(:disabled),
+.v28-continue-btn:active:not(:disabled),
+.v23-submit:active:not(:disabled),
+.btn-soft:active:not(:disabled),
+.btn-ghost:active:not(:disabled),
+.v29-sph-btn:active:not(:disabled) {
+  transform: scale(0.985) !important;
+}
+
+/* Clean Matte Secondary / Soft Buttons (Matching "AI Planner & Timer", "Edit", "History") */
+html[data-theme="light"] .btn-soft {
+  background: #f1f3f9 !important;
+  color: #334155 !important;
+  border: 1px solid rgba(15, 23, 42, 0.06) !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] .btn-soft:hover:not(:disabled) {
+  background: #e7ebf5 !important;
+  color: #0f172a !important;
+  transform: translateY(-1px) !important;
+}
+html[data-theme="light"] .btn-ghost {
+  background: #ffffff !important;
+  color: #475569 !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+}
+html[data-theme="light"] .btn-ghost:hover:not(:disabled) {
+  background: #f8fafc !important;
+  border-color: rgba(99, 102, 241, 0.25) !important;
+  color: #1e293b !important;
+}
+
+/* Small Filter Pills & Segmented Controls keep crisp pill geometry */
+.pill,
+.tab-pill,
+.cbt-flt-pill,
+.v28-mpill,
+.v28-stab,
+.v20-seg-btn,
+.v26-track-btn {
+  font-family: var(--v29-font-btn) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+
+/* ============================================================================
+   3) SIDEBAR REFINEMENT (MATCHING 54771.jpg FLOATING MATTE CARD SIDEBAR)
+   ============================================================================ */
+html[data-theme="light"] aside,
+html[data-theme="light"] .sidebar {
+  background: #ffffff !important;
+  border-right: 1px solid rgba(15, 23, 42, 0.06) !important;
+  box-shadow: 2px 0 18px rgba(15, 23, 42, 0.03) !important;
+}
+
+aside button,
+.sidebar button,
+.nav-item {
+  font-family: var(--v29-font-btn) !important;
+  border-radius: 12px !important;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+html[data-theme="light"] aside button.active,
+html[data-theme="light"] .sidebar button.active,
+html[data-theme="light"] .nav-item.active {
+  background: linear-gradient(90deg, rgba(99, 102, 241, 0.12) 0%, rgba(99, 102, 241, 0.05) 100%) !important;
+  color: #4f46e5 !important;
+  border: 1px solid rgba(99, 102, 241, 0.16) !important;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.07) !important;
+}
+
+/* ============================================================================
+   4) FIX #v24-help-fab OVERLAP! (STRICTLY BOTTOM-RIGHT, CLEAN MATTE CHIP)
+   ============================================================================ */
+#v24-help-fab {
+  position: fixed !important;
+  right: 18px !important;
+  left: auto !important;
+  bottom: 18px !important;
+  z-index: 620 !important;
+  border-radius: 999px !important;
+  padding: 9px 15px !important;
+  font-family: var(--v29-font-btn) !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  background: #ffffff !important;
+  color: #3730a3 !important;
+  border: 1px solid rgba(99, 102, 241, 0.24) !important;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.10), 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+  transition: transform 0.16s var(--v29-ease), box-shadow 0.16s ease !important;
+}
+html:not([data-theme="light"]) #v24-help-fab {
+  background: #1e293b !important;
+  color: #e0e7ff !important;
+  border-color: rgba(129, 140, 248, 0.35) !important;
+}
+#v24-help-fab:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 10px 26px rgba(79, 70, 229, 0.18) !important;
+}
+@media (max-width: 760px) {
+  html:not(.elisha-web-mode) #v24-help-fab {
+    bottom: 74px !important;
+    right: 14px !important;
+  }
+}
+
+/* ============================================================================
+   5) CRISP PURE-WHITE MATTE CARDS & WHISPER ELEVATION (54771–54775)
+   ============================================================================ */
+html[data-theme="light"] .card {
+  background: #ffffff !important;
+  border: 1px solid var(--v29-line) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--v29-shadow-sm) !important;
+}
+
+/* Subtle Soft Lavender Ambient Wash on Home Goal Card */
+.v29-goal-polish {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 92% 18%, rgba(129, 140, 248, 0.12) 0%, rgba(255, 255, 255, 0) 52%), #ffffff !important;
+}
+html:not([data-theme="light"]) .v29-goal-polish {
+  background: radial-gradient(circle at 92% 18%, rgba(99, 102, 241, 0.16) 0%, transparent 52%), var(--card) !important;
+}
+
+/* Clean Study Store Showcase Banner on Home (Matches 54771.jpg!) */
+.v29-store-hero {
+  position: relative;
+  border-radius: 22px;
+  padding: 20px 22px;
+  background: linear-gradient(125deg, #5b4fe9 0%, #4272f5 62%, #3b82f6 100%);
+  color: #ffffff;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: 0 10px 26px -6px rgba(79, 70, 229, 0.34);
+  cursor: pointer;
+  transition: transform 0.18s var(--v29-ease), box-shadow 0.18s ease;
+}
+.v29-store-hero:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px -6px rgba(79, 70, 229, 0.42);
+}
+.v29-store-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: relative;
+  z-index: 2;
+}
+.v29-store-ico-sq {
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.v29-store-pill-tag {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #4f46e5;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.v29-store-cta {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px 7px 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #3730a3;
+  font-size: 12.5px;
+  font-weight: 800;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+}
+.v29-store-cta-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #4f46e5;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+}
+.v29-store-books-svg {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  opacity: 0.34;
+}
+@media (max-width: 520px) {
+  .v29-store-books-svg { display: none; }
+  .v29-store-hero { padding: 16px; }
+}
+
+/* ============================================================================
+   6) PRACTICE PAGE — EXACT 3-COL PASTEL CORNER WASH CARDS (54772.jpg & 54773.jpg)
+   ============================================================================ */
+.v29-pastel-card {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 20px !important;
+  border: 1px solid var(--v29-line) !important;
+  box-shadow: var(--v29-shadow-sm) !important;
+  transition: transform 0.18s var(--v29-ease), box-shadow 0.18s ease, border-color 0.18s ease !important;
+}
+.v29-pastel-card:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: var(--v29-shadow-md) !important;
+}
+
+html[data-theme="light"] .v29-pastel-card.p-phy  { background: radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.15) 0%, #ffffff 54%) !important; }
+html[data-theme="light"] .v29-pastel-card.p-chem { background: radial-gradient(circle at 0% 0%, rgba(245, 158, 11, 0.15) 0%, #ffffff 54%) !important; }
+html[data-theme="light"] .v29-pastel-card.p-bot  { background: radial-gradient(circle at 0% 0%, rgba(16, 185, 129, 0.16) 0%, #ffffff 54%) !important; }
+html[data-theme="light"] .v29-pastel-card.p-zoo  { background: radial-gradient(circle at 0% 0%, rgba(244, 63, 94, 0.14) 0%, #ffffff 54%) !important; }
+html[data-theme="light"] .v29-pastel-card.p-math { background: radial-gradient(circle at 0% 0%, rgba(139, 92, 246, 0.15) 0%, #ffffff 54%) !important; }
+html[data-theme="light"] .v29-pastel-card.p-mix  { background: radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.15) 0%, #ffffff 54%) !important; }
+
+/* Upgrade v26 Mathematics card & Custom Mix grid tile to match 54773.jpg seamlessly */
+.v26-math-card,
+.v29-custom-mix-tile {
+  border-radius: 20px !important;
+  padding: 18px 18px 16px !important;
+  border: 1px solid var(--v29-line) !important;
+  box-shadow: var(--v29-shadow-sm) !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+  min-height: 152px;
+  transition: transform 0.18s var(--v29-ease), box-shadow 0.18s ease !important;
+}
+html[data-theme="light"] .v26-math-card {
+  background: radial-gradient(circle at 0% 0%, rgba(139, 92, 246, 0.16) 0%, #ffffff 55%) !important;
+}
+html[data-theme="light"] .v29-custom-mix-tile {
+  background: radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.15) 0%, #ffffff 55%) !important;
+}
+html:not([data-theme="light"]) .v29-custom-mix-tile {
+  background: radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.22) 0%, var(--card) 58%) !important;
+}
+.v29-custom-mix-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--v29-shadow-md) !important;
+}
+.v29-tile-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(99, 102, 241, 0.14);
+  color: #4f46e5;
+  display: grid;
+  place-items: center;
+}
+html:not([data-theme="light"]) .v29-tile-ico {
+  background: rgba(129, 140, 248, 0.2);
+  color: #a5b4fc;
+}
+
+/* Hide the old separate bulky Build a mix top banner once our sleek Custom Mix grid card is mounted! */
+.v28-mix-banner.v29-hidden-by-tile {
+  display: none !important;
+}
+
+/* ============================================================================
+   7) MOCK TESTS PAGE — CLEAN 2-COLUMN PASTEL CARDS (EXACT 54774.jpg FINISHING!)
+   ============================================================================ */
+.cbt-card-list {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)) !important;
+  gap: 14px !important;
+}
+@media (max-width: 680px) {
+  .cbt-card-list { grid-template-columns: 1fr !important; }
+}
+
+.cbt-test-card {
+  position: relative !important;
+  border-radius: 20px !important;
+  padding: 18px 20px 15px !important;
+  border: 1px solid rgba(15, 23, 42, 0.065) !important;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04) !important;
+  background: radial-gradient(circle at 92% 10%, rgba(129, 140, 248, 0.14) 0%, #ffffff 48%) !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+}
+.cbt-test-card:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.075) !important;
+  border-color: rgba(99, 102, 241, 0.24) !important;
+}
+
+.cbt-test-card .cbt-card-right {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+.cbt-test-card .cbt-circle-icon {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 50% !important;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.18) !important;
+}
+.cbt-test-card .cbt-circle-lbl {
+  font-size: 11px !important;
+  font-weight: 800 !important;
+}
+
+/* Colored Pastel Subject Dot Pills injected into every Mock Test card (54774.jpg) */
+.v29-mock-dots {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+.v29-mdot {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.v29-mdot::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.v29-mdot.phy  { background: #eff6ff; color: #2563eb; }
+.v29-mdot.phy::before  { background: #3b82f6; }
+.v29-mdot.chem { background: #fffbeb; color: #b45309; }
+.v29-mdot.chem::before { background: #f59e0b; }
+.v29-mdot.bot  { background: #ecfdf5; color: #047857; }
+.v29-mdot.bot::before  { background: #10b981; }
+.v29-mdot.zoo  { background: #fff1f2; color: #be123c; }
+.v29-mdot.zoo::before  { background: #f43f5e; }
+.v29-mdot.math { background: #f5f3ff; color: #6d28d9; }
+.v29-mdot.math::before { background: #8b5cf6; }
+
+.cbt-links-row {
+  padding-top: 10px;
+  border-top: 1px solid rgba(15, 23, 42, 0.06);
+  margin-top: 4px !important;
+}
+
+/* ============================================================================
+   8) SMOOTH 60FPS ANIMATIONS (SUBTLE, REFINED, ZERO GIMMICK)
+   ============================================================================ */
+#view-root > * {
+  animation: v29SoftFade 0.24s var(--v29-ease) both;
+}
+@keyframes v29SoftFade {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.v29-q-slide-in {
+  animation: v29QSlide 0.24s var(--v29-ease) both;
+}
+@keyframes v29QSlide {
+  from { opacity: 0; transform: translateX(12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.v28-opt-btn,
+.v26-q-opt {
+  border-radius: 14px !important;
+  transition: transform 0.15s var(--v29-ease), border-color 0.15s ease, background 0.15s ease !important;
+}
+.v28-opt-btn:hover:not(:disabled),
+.v26-q-opt:hover:not(:disabled) {
+  transform: translateX(3px);
+}
+.v28-opt-btn.correct,
+.v26-q-opt.correct {
+  animation: v29CorrectSubtle 0.30s var(--v29-ease) both;
+}
+.v28-opt-btn.wrong,
+.v26-q-opt.wrong {
+  animation: v29WrongSubtle 0.28s ease both;
+}
+@keyframes v29CorrectSubtle {
+  0% { transform: scale(0.985); }
+  55% { transform: scale(1.012); }
+  100% { transform: scale(1); }
+}
+@keyframes v29WrongSubtle {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  60% { transform: translateX(4px); }
+}
+
+/* ============================================================================
+   9) CLEAN MATTE DIALOGS (← Back | ✕ Cancel | ✓ Yes, Confirm) & PDF DM BOX
+   ============================================================================ */
+#v29-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10800;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.v29-dialog-card {
+  width: 100%;
+  max-width: 410px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 24px 22px 20px;
+  box-shadow: 0 22px 54px rgba(15, 23, 42, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 11px;
+  animation: v29SoftFade 0.20s var(--v29-ease) both;
+}
+
+.v29-dialog-orb {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  background: rgba(99, 102, 241, 0.12);
+  color: #4f46e5;
+}
+.v29-dialog-orb.danger { background: rgba(244, 63, 94, 0.12); color: #e11d48; }
+.v29-dialog-orb.success { background: rgba(16, 185, 129, 0.12); color: #059669; }
+
+.v29-dialog-title { margin: 0; font-size: 18px; font-weight: 800; }
+.v29-dialog-msg { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+
+.v29-dialog-actions {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.v29-sph-btn {
+  padding: 10px 16px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 96px;
+  border: none;
+}
+.v29-sph-btn.back {
+  background: #f1f3f9;
+  color: #334155;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+html:not([data-theme="light"]) .v29-sph-btn.back { background: #1e293b; color: #e2e8f0; border-color: rgba(148,163,184,0.2); }
+.v29-sph-btn.cancel {
+  background: rgba(244, 63, 94, 0.10);
+  color: #e11d48;
+  border: 1px solid rgba(244, 63, 94, 0.24);
+}
+html:not([data-theme="light"]) .v29-sph-btn.cancel { color: #fda4af; }
+.v29-sph-btn.confirm,
+.v29-sph-btn.primary {
+  background: linear-gradient(90deg, #6366f1 0%, #3b82f6 100%);
+  color: #ffffff;
+  box-shadow: 0 5px 16px -4px rgba(79, 70, 229, 0.34);
+}
+.v29-sph-btn.success {
+  background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  box-shadow: 0 5px 16px -4px rgba(16, 185, 129, 0.34);
+}
+.v29-sph-btn.danger {
+  background: linear-gradient(90deg, #f43f5e 0%, #dc2626 100%);
+  color: #ffffff;
+  box-shadow: 0 5px 16px -4px rgba(220, 38, 38, 0.32);
+}
+
+.v29-modal-nav-footer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.v29-font-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; width: 100%; }
+.v29-font-tile {
+  border: 1.5px solid var(--border); background: var(--card-2); color: var(--text);
+  border-radius: 14px; padding: 11px 12px; text-align: left; cursor: pointer;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.v29-font-tile.active { border-color: #6366f1; background: color-mix(in srgb, #6366f1 10%, var(--card)); }
+
+.v29-pdf-dm-panel {
+  width: 100%;
+  border-radius: 18px;
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  box-shadow: var(--v29-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+.v29-pdf-btn-row { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

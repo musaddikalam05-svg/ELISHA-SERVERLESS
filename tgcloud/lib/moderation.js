@@ -1,0 +1,419 @@
+import { db, cache, kv } from 'sdk';
+import { api } from './tg_api.js';
+import { eq, and } from 'sdk/db';
+import {
+  totalSilenceSettings,
+  chupLocks,
+  bioLinkSettings,
+  memberStickerSettings,
+  memberStickerUsers,
+  bannedStickers,
+  approvedMembers,
+  bannedWords,
+  wordTriggers,
+  groupWarnings,
+  nightModeTopics,
+  quietModeSettings,
+} from '../schema.js';
+import {
+  escapeHtml,
+  getGroupSettingsMap,
+  getIstParts,
+  isChatAdmin,
+  isOwner,
+  notifyOwnerDm,
+  nowSec,
+  safeRun,
+  sendTempReply,
+} from './config.js';
+import { hydrateAdvSettings } from './settings_ui.js';
+import { workerResolveEntity } from './worker_client.js';
+import { getMemberApprovePerms } from './approve_perms.js';
+import { isMemberStickerBlocked } from './phase6_studios.js';
+import { getQuietNotifCaption } from './phase9_studios.js';
+import { shouldDeleteByStickerModes } from './phase12_studios.js';
+import { sendBannedWordModAlert, sendBioLinkModAlert } from './deep_p6_guard_vault.js';
+
+const LINK_RE = /(?:https?:\/\/|t\.me\/|telegram\.me\/|www\.|@[a-zA-Z0-9_]{4,})/i;
+const ADULT_RE = /\b(?:porn|xxx|xvideos|xnxx|pornhub|onlyfans|nudes?|sexchat|chut|lund|bobs|vagene)\b/i;
+
+export async function isApprovedMember(chatId, userId) {
+  const row = await db
+    .select()
+    .from(approvedMembers)
+    .where(and(eq(approvedMembers.chatId, chatId), eq(approvedMembers.userId, userId)))
+    .get().catch(() => null);
+  return Boolean(row);
+}
+
+export async function checkGroupMessageGuards(msg) {
+  const chatId = msg.chat.id;
+  const userId = msg.from?.id;
+  const threadId = msg.message_thread_id || 0;
+  const adv = hydrateAdvSettings(await getGroupSettingsMap(chatId));
+
+  // Service message auto-delete rules
+  if (adv.delete_joined && Array.isArray(msg.new_chat_members) && msg.new_chat_members.length) {
+    await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+  }
+  if (adv.delete_left && msg.left_chat_member) {
+    await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+  }
+  if (adv.delete_pinned && msg.pinned_message) {
+    await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+  }
+
+  // Channel auto-posts / sender_chat guard
+  if (msg.sender_chat && msg.sender_chat.id !== chatId) {
+    if (adv.block_channel_posts || (adv.remove_channel_autoposts && msg.is_automatic_forward)) {
+      await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+      return true;
+    }
+  }
+
+  if (!userId) return false;
+  const rawText = (msg.text || msg.caption || '').trim();
+  if (/^\/kickme(?:@\w+)?$/i.test(rawText)) return false;
+
+  if (await isOwner(userId)) return false;
+  const admin = await isChatAdmin(chatId, userId);
+  const approved = admin || (await isApprovedMember(chatId, userId));
+
+  // 1. Per-user /chup lock
+  const chup = await db
+    .select()
+    .from(chupLocks)
+    .where(and(eq(chupLocks.chatId, chatId), eq(chupLocks.userId, userId)))
+    .get().catch(() => null);
+  if (chup && (chup.untilTs === 0 || chup.untilTs > nowSec())) {
+    await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+    return true;
+  }
+
+  // 1b. Personal Mute (`/personalmute`) enforcement across groups (with timed expiry!)
+  const pMutes = await kv.get('elisha:personal_mutes').catch(() => null);
+  const pmRec = pMutes && pMutes[`${chatId}:${userId}`];
+  if (pmRec && (!pmRec.untilTs || pmRec.untilTs === 0 || pmRec.untilTs > nowSec())) {
+    await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+    return true;
+  }
+
+  // 1c. STICKER SILENCE v91 + Topic-Scoped Sticker Delete Mode (runs even for admins if admins_only / all!)
+  if (await shouldDeleteByStickerModes(msg, { admin, approved })) {
+    await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+    return true;
+  }
+
+  // Enforce Total Silence & Emergency Mute even for approved members UNLESS their specific toggle is ON!
+  if (!admin) {
+    const isExemptTopic = threadId > 0 && String((await getGroupSettingsMap(chatId))[`exempt_topic_${threadId}`] || '') === '1';
+    const appPerms = approved ? await getMemberApprovePerms(chatId, userId) : null;
+    if (!isExemptTopic && adv.emergency_mute && !appPerms?.emergency_mute) {
+      await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+      return true;
+    }
+    if (!isExemptTopic && !appPerms?.total_silence) {
+      const tsRow = await db.select().from(totalSilenceSettings).where(eq(totalSilenceSettings.chatId, chatId)).get().catch(() => null);
+      if (tsRow && tsRow.enabled) {
+        await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+        return true;
+      }
+    }
+    // Live Night Mode & Class Mode IST window enforcement (all msgs/stickers/media — from nightmode.py & mute_media_guard.py!)
+    if (!isExemptTopic) {
+      const qm = await db.select().from(quietModeSettings).where(eq(quietModeSettings.chatId, chatId)).get().catch(() => null);
+      if (qm && (qm.nightEnabled || qm.dayEnabled)) {
+        const curMin = getIstParts().minuteOfDay;
+        const inNight = Boolean(qm.nightEnabled && isMinuteInWindow(curMin, qm.nightStartMinute, qm.nightEndMinute));
+        const inDay = Boolean(qm.dayEnabled && isMinuteInWindow(curMin, qm.dayStartMinute, qm.dayEndMinute));
+        if ((inNight && !appPerms?.night_mode) || (inDay && !appPerms?.class_mode)) {
+          await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+          return true;
+        }
+      }
+    }
+  }
+
+  if (!approved) {
+    if (adv.lock_general_topic && threadId === 0) {
+      await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+      return true;
+    }
+
+    // 3. Delete /commands if enabled
+    if (adv.delete_commands && rawText.startsWith('/')) {
+      await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+      return true;
+    }
+
+    // 4. Need @username & No links in Name
+    if (adv.need_username && !msg.from?.username) {
+      await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+      return true;
+    }
+    const fullName = `${msg.from?.first_name || ''} ${msg.from?.last_name || ''}`;
+    if (adv.no_name_links && LINK_RE.test(fullName)) {
+      await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+      return true;
+    }
+
+    // 5. Granular Media Rules
+    if (
+      (!adv.media_photo && msg.photo) ||
+      (!adv.media_video && msg.video) ||
+      (!adv.media_voice && msg.voice) ||
+      (!adv.media_audio && msg.audio) ||
+      (!adv.media_document && msg.document) ||
+      ((!adv.media_sticker || (await isMemberStickerBlocked(chatId, userId))) && msg.sticker) ||
+      (!adv.media_gif && msg.animation) ||
+      (!adv.media_round_video && msg.video_note) ||
+      (!adv.media_contact && msg.contact) ||
+      (!adv.media_location && msg.location) ||
+      (!adv.media_poll && msg.poll)
+    ) {
+      await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+      return true;
+    }
+
+    // 6. Forwards
+    if (!adv.forwards_allowed && (msg.forward_origin || msg.forward_from || msg.forward_from_chat)) {
+      await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+      return true;
+    }
+
+    // 7. Length, Mentions, Hashtags, Alphabets, Adult Text
+    if (rawText) {
+      if ((adv.max_length > 0 && rawText.length > adv.max_length) || (adv.min_length > 0 && rawText.length < adv.min_length)) {
+        await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+        return true;
+      }
+      if (adv.max_mentions > 0 && (rawText.match(/@[a-zA-Z0-9_]{3,}/g) || []).length > adv.max_mentions) {
+        await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+        return true;
+      }
+      if (adv.max_hashtags > 0 && (rawText.match(/#[a-zA-Z0-9_]+/g) || []).length > adv.max_hashtags) {
+        await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+        return true;
+      }
+      if (
+        (!adv.alpha_arabic && /[\u0600-\u06FF]/.test(rawText)) ||
+        (!adv.alpha_cyrillic && /[\u0400-\u04FF]/.test(rawText)) ||
+        (!adv.alpha_cjk && /[\u4E00-\u9FFF\u3040-\u30FF]/.test(rawText)) ||
+        (!adv.alpha_korean && /[\uAC00-\uD7AF]/.test(rawText)) ||
+        (!adv.alpha_devanagari && /[\u0900-\u097F]/.test(rawText))
+      ) {
+        await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+        return true;
+      }
+      if (adv.adult_filter && ADULT_RE.test(rawText)) {
+        await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+        return true;
+      }
+      if (adv.block_links && LINK_RE.test(rawText)) {
+        const lowLink = rawText.toLowerCase();
+        const allowedByType =
+          (adv.link_allow_youtube && /(?:youtube\.com|youtu\.be)/i.test(lowLink)) ||
+          (adv.link_allow_tg_group && /t\.me\/(?!.*bot)/i.test(lowLink)) ||
+          (adv.link_allow_tg_bot && /t\.me\/[a-z0-9_]*bot/i.test(lowLink)) ||
+          (adv.link_allow_instagram && /instagram\.com/i.test(lowLink)) ||
+          (adv.link_allow_whatsapp && /(?:whatsapp\.com|wa\.me)/i.test(lowLink)) ||
+          (adv.link_allow_facebook && /(?:facebook\.com|fb\.com)/i.test(lowLink)) ||
+          (adv.link_allow_twitter && /(?:twitter\.com|x\.com)/i.test(lowLink)) ||
+          (adv.link_allow_discord && /(?:discord\.gg|discord\.com)/i.test(lowLink)) ||
+          (adv.link_allow_tiktok && /(?:tiktok\.com|snapchat\.com)/i.test(lowLink)) ||
+          adv.link_allow_other;
+        if (!allowedByType) {
+          await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+          return true;
+        }
+      }
+    }
+
+    // 8. Anti-Flood
+    const fl = Number(adv.flood_limit || 0);
+    if (fl >= 3) {
+      const fk = `flood:${chatId}:${userId}`;
+      const cnt = Number((await cache.incr(fk, 1, { ttl: 8 }).catch(() => 1)) || 1);
+      if (cnt > fl) {
+        await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+        if (cnt === fl + 1) {
+          await api.restrictChatMember({
+            chat_id: chatId,
+            user_id: userId,
+            until_date: nowSec() + 180,
+            permissions: { can_send_messages: false },
+          }).catch(() => {});
+          await sendTempReply(chatId, `🌊 <b>Anti-Flood:</b> ${escapeHtml(msg.from.first_name || 'Member')} muted for 3m.`, { threadId, deleteAfterSec: 12 });
+        }
+        return true;
+      }
+    }
+
+    // 9. Banned Stickers + Sticker Pass
+    if (msg.sticker || msg.animation) {
+      if (msg.sticker) {
+        const setName = String(msg.sticker.set_name || '');
+        const uniq = String(msg.sticker.file_unique_id || '');
+        const banned = await db.select().from(bannedStickers).where(eq(bannedStickers.chatId, chatId)).all().catch(() => []);
+        if (banned.some((b) => (setName && b.setOrId === setName) || (uniq && b.setOrId === uniq))) {
+          await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+          return true;
+        }
+      }
+      const sp = await db.select().from(memberStickerSettings).where(eq(memberStickerSettings.chatId, chatId)).get().catch(() => null);
+      if (sp && sp.enabled) {
+        const holder = await db.select().from(memberStickerUsers).where(and(eq(memberStickerUsers.chatId, chatId), eq(memberStickerUsers.userId, userId))).get().catch(() => null);
+        if (!holder) {
+          await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+          if (await cache.add(`sp_warn:${chatId}:${userId}`, 1, { ttl: 120 }).catch(() => false)) {
+            await sendTempReply(
+              chatId,
+              `🎟 <b>Sticker Pass Required!</b>\n${escapeHtml(msg.from.first_name || 'Member')}, Daily All-Day Quiz mein <b>20+ correct (60%+ accuracy)</b> score karke Sticker Pass unlock karo ✨`,
+              { threadId, deleteAfterSec: 12 }
+            );
+          }
+          return true;
+        }
+      }
+    }
+
+    // 10. Banned Words
+    if (rawText) {
+      const bwords = await db.select().from(bannedWords).where(eq(bannedWords.chatId, chatId)).all().catch(() => []);
+      const low = rawText.toLowerCase();
+      for (const bw of bwords) {
+        if (bw.word && low.includes(bw.word.toLowerCase())) {
+          await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+          if (await cache.add(`bw_alert:${chatId}:${userId}`, 1, { ttl: 30 }).catch(() => false)) {
+            await sendBannedWordModAlert({ chatId, threadId: msg.message_thread_id || 0, user: msg.from, matchedWord: bw.word, rawText }).catch(() => {});
+          }
+          return true;
+        }
+      }
+    }
+
+    // 11. Bio-Link Pro (cached Railway Telethon bio lookup)
+    const bioRow = await db.select().from(bioLinkSettings).where(eq(bioLinkSettings.chatId, chatId)).get().catch(() => null);
+    if (bioRow && bioRow.enabled) {
+      const ck = `bio_link_flag:${userId}`;
+      let flagged = await cache.get(ck).catch(() => null);
+      if (flagged === null) {
+        const res = await workerResolveEntity(userId, true);
+        if (res && res.ok) {
+          flagged = LINK_RE.test(String(res.bio || '')) ? 'yes' : 'no';
+          await cache.set(ck, flagged, { ttl: 1800 }).catch(() => {});
+        }
+      }
+      if (flagged === 'yes') {
+        await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+        if (await cache.add(`bio_warn:${chatId}:${userId}`, 1, { ttl: 180 }).catch(() => false)) {
+          await sendBioLinkModAlert({ chatId, threadId: msg.message_thread_id || 0, user: msg.from, detectedType: 'restricted bio link', muted: false }).catch(() => {});
+        }
+        return true;
+      }
+    }
+  }
+
+  // 12. @admin call
+  if (adv.admin_call && /(?:^|\s)@admin\b/i.test(rawText)) {
+    if (await cache.add(`admin_call:${chatId}`, 1, { ttl: 60 }).catch(() => false)) {
+      await notifyOwnerDm(`🚨 <b>@admin Alert</b> in <b>${escapeHtml(msg.chat.title || String(chatId))}</b>\nBy: ${escapeHtml(msg.from.first_name || 'User')} (<code>${userId}</code>)\nMsg: ${escapeHtml(rawText.slice(0, 200))}`);
+      await sendTempReply(chatId, '🚨 Admins have been alerted!', { replyTo: msg.message_id, threadId, deleteAfterSec: 12 });
+    }
+  }
+
+  // 13. Word Triggers
+  if (rawText && !rawText.startsWith('/')) {
+    const trig = await db
+      .select()
+      .from(wordTriggers)
+      .where(and(eq(wordTriggers.chatId, chatId), eq(wordTriggers.triggerWord, rawText.toLowerCase())))
+      .get().catch(() => null);
+    if (trig && trig.replyValue) {
+      try {
+        if (trig.replyType === 'sticker') {
+          await api.sendSticker({ chat_id: chatId, sticker: trig.replyValue, reply_to_message_id: msg.message_id, ...(threadId ? { message_thread_id: threadId } : {}) });
+        } else {
+          await api.sendMessage({ chat_id: chatId, text: trig.replyValue, parse_mode: 'HTML', reply_to_message_id: msg.message_id, ...(threadId ? { message_thread_id: threadId } : {}) });
+        }
+      } catch {
+        // ignore
+      }
+    }
+  }
+  return false;
+}
+
+export async function addWarning(chatId, userId, reason = 'Rule violation') {
+  const cur = await db
+    .select()
+    .from(groupWarnings)
+    .where(and(eq(groupWarnings.chatId, chatId), eq(groupWarnings.userId, userId)))
+    .get().catch(() => null);
+  const next = (cur?.count || 0) + 1;
+  await safeRun(
+    db
+      .insert(groupWarnings)
+      .values({ chatId, userId, count: next, lastReason: reason, updatedAt: nowSec() })
+      .onConflictDoUpdate({
+        target: [groupWarnings.chatId, groupWarnings.userId],
+        set: { count: next, lastReason: reason, updatedAt: nowSec() },
+      })
+  );
+  return next;
+}
+
+function isMinuteInWindow(nowMin, startMin, endMin) {
+  if (startMin === endMin) return false;
+  if (startMin < endMin) return nowMin >= startMin && nowMin < endMin;
+  return nowMin >= startMin || nowMin < endMin;
+}
+
+export async function tickScheduledModes() {
+  const { minuteOfDay } = getIstParts();
+
+  const nmRows = await db.select().from(nightModeTopics).all().catch(() => []);
+  for (const r of nmRows) {
+    if (!r.enabled && !r.dayEnabled) continue;
+    const inNight = r.enabled && isMinuteInWindow(minuteOfDay, r.nightStartMinute, r.nightEndMinute);
+    const inDay = r.dayEnabled && isMinuteInWindow(minuteOfDay, r.dayStartMinute, r.dayEndMinute);
+    const desired = inNight ? 'night_closed' : inDay ? 'day_closed' : 'open';
+    if (desired === r.lastState) continue;
+    try {
+      if (r.threadId > 0) {
+        if (desired === 'open') await api.reopenForumTopic({ chat_id: r.chatId, message_thread_id: r.threadId });
+        else await api.closeForumTopic({ chat_id: r.chatId, message_thread_id: r.threadId });
+      } else {
+        await api.setChatPermissions({
+          chat_id: r.chatId,
+          permissions: { can_send_messages: desired === 'open', can_send_photos: desired === 'open', can_send_videos: desired === 'open', can_send_other_messages: desired === 'open' },
+        });
+      }
+      await safeRun(db.update(nightModeTopics).set({ lastState: desired, updatedAt: nowSec() }).where(and(eq(nightModeTopics.chatId, r.chatId), eq(nightModeTopics.threadId, r.threadId))));
+    } catch {
+      // ignore
+    }
+  }
+
+  const qmRows = await db.select().from(quietModeSettings).all().catch(() => []);
+  for (const q of qmRows) {
+    if (!q.dayEnabled && !q.nightEnabled) continue;
+    const inNight = q.nightEnabled && isMinuteInWindow(minuteOfDay, q.nightStartMinute, q.nightEndMinute);
+    const inDay = q.dayEnabled && isMinuteInWindow(minuteOfDay, q.dayStartMinute, q.dayEndMinute);
+    const desired = inNight || inDay ? 'quiet' : 'open';
+    if (desired === q.lastState) continue;
+    try {
+      await api.setChatPermissions({
+        chat_id: q.chatId,
+        permissions: { can_send_messages: desired === 'open', can_send_photos: desired === 'open', can_send_videos: desired === 'open', can_send_other_messages: desired === 'open' },
+      });
+      if (desired === 'quiet') {
+        const cap = await getQuietNotifCaption(q.chatId, inNight ? 'night' : 'day');
+        await api.sendMessage({ chat_id: q.chatId, text: cap, parse_mode: 'HTML' }).catch(() => {});
+      }
+      await safeRun(db.update(quietModeSettings).set({ lastState: desired, updatedAt: nowSec() }).where(eq(quietModeSettings.chatId, q.chatId)));
+    } catch {
+      // ignore
+    }
+  }
+}

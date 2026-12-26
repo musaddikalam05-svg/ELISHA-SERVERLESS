@@ -1,0 +1,128 @@
+/* ✨ELISHA ACADEMY v34.0 — Owner Studio Chat History & 2-User PNG Card Console */
+
+.v34-ch-studio {
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, #6366f1 24%, var(--border));
+  border-radius: 20px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+}
+
+.v34-ch-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.v34-ch-search-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.v34-chip-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.v34-chip {
+  border: 1px solid var(--border);
+  background: var(--card-2);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.v34-chip:hover { border-color: #6366f1; }
+.v34-chip.active {
+  background: linear-gradient(90deg, #6366f1, #3b82f6);
+  border-color: transparent;
+  color: #ffffff;
+}
+.v34-chip.danger {
+  background: rgba(244, 63, 94, 0.10);
+  border-color: rgba(244, 63, 94, 0.30);
+  color: #e11d48;
+}
+html:not([data-theme="light"]) .v34-chip.danger { color: #fda4af; }
+.v34-chip.danger:hover { background: #e11d48; color: #ffffff; }
+
+.v34-png-stage {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #0b1120;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px;
+  gap: 10px;
+}
+.v34-png-stage img {
+  max-width: 100%;
+  max-height: 540px;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.v34-msg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 4px 2px;
+}
+
+.v34-msg-bub {
+  max-width: 86%;
+  padding: 10px 13px;
+  border-radius: 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+}
+.v34-msg-bub.right {
+  align-self: flex-end;
+  background: color-mix(in srgb, #4f46e5 13%, var(--card-2));
+  border: 1px solid color-mix(in srgb, #4f46e5 32%, var(--border));
+  border-bottom-right-radius: 4px;
+}
+.v34-msg-bub.left {
+  align-self: flex-start;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+
+.v34-rep-quote {
+  padding: 5px 9px;
+  border-radius: 9px;
+  border-left: 3px solid #6366f1;
+  background: color-mix(in srgb, #6366f1 8%, var(--card));
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.v34-msg-del {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.v34-msg-del:hover { color: #e11d48; }

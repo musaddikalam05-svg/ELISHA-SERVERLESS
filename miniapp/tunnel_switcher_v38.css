@@ -1,0 +1,37 @@
+/* ✨ELISHA ACADEMY v38.0 — Instant Tunnel Switcher (Custom Domain <-> Cloudflare Quick Tunnel) */
+
+.v38-tbox {
+  border-radius: 16px;
+  padding: 13px 14px;
+  background: var(--card-2, #f1f5f9);
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.10));
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.v38-tbadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+}
+.v38-tbadge.connected {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+.v38-tbadge.disconnected {
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+}
+html:not([data-theme="light"]) .v38-tbadge.connected { color: #34d399; }
+html:not([data-theme="light"]) .v38-tbadge.disconnected { color: #fbbf24; }
+
+.v38-tbtn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

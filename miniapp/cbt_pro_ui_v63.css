@@ -1,0 +1,176 @@
+/* ✨ ELISHA ACADEMY v63.0 — Silk-Matte NEET Mock Tests Dashboard Redesign
+   Matches ELISHA Practice & Prep Vault Silk-Matte aesthetic across all 5 themes (dark, light, midnight, amoled, paper).
+   Zero changes to the live NTA CBT exam runner portal.
+*/
+
+.cbt-dash-shell {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 42px;
+}
+
+.cbt63-ico {
+  width: 15px; height: 15px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.cbt63-ico svg {
+  width: 100%; height: 100%; stroke: currentColor; fill: none;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+
+.cbt63-top {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.cbt63-title {
+  margin: 0; font-family: "Plus Jakarta Sans", "Outfit", sans-serif;
+  font-size: 26px; font-weight: 800; letter-spacing: -0.028em; color: var(--text); line-height: 1.15;
+}
+.cbt63-sub {
+  margin-top: 4px; font-size: 13.5px; font-weight: 500; color: var(--muted);
+}
+
+.cbt63-filters {
+  display: flex; align-items: center; gap: 7px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none;
+}
+.cbt63-filters::-webkit-scrollbar { display: none; }
+.cbt63-flt {
+  flex-shrink: 0; padding: 8px 14px; border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.09); background: #ffffff; color: var(--muted);
+  font-size: 12.5px; font-weight: 700; cursor: pointer;
+  transition: all 0.16s ease;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .cbt63-flt {
+  background: var(--card); border-color: var(--border);
+}
+.cbt63-flt.active {
+  background: #2563eb; border-color: #2563eb; color: #ffffff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.26);
+}
+
+.cbt63-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+}
+@media (max-width: 720px) {
+  .cbt63-grid { grid-template-columns: 1fr !important; gap: 12px !important; }
+}
+
+.cbt63-card {
+  position: relative;
+  overflow: hidden;
+  padding: 20px 20px 18px !important;
+  border-radius: 20px !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  background: radial-gradient(circle at 0% 0%, var(--t-wash, rgba(59, 130, 246, 0.12)) 0%, #ffffff 54%) !important;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.035) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .cbt63-card {
+  border-color: var(--border) !important;
+  background: radial-gradient(circle at 0% 0%, var(--t-wash-d, rgba(59, 130, 246, 0.20)) 0%, var(--card) 58%) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24) !important;
+}
+.cbt63-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(59, 130, 246, 0.36) !important;
+  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.10) !important;
+}
+.cbt63-card.is-done { --t-wash: rgba(16, 185, 129, 0.12); --t-wash-d: rgba(16, 185, 129, 0.20); }
+.cbt63-card.is-paid { --t-wash: rgba(245, 158, 11, 0.13); --t-wash-d: rgba(245, 158, 11, 0.20); }
+.cbt63-card.is-locked { --t-wash: rgba(100, 116, 139, 0.12); --t-wash-d: rgba(100, 116, 139, 0.18); }
+
+.cbt63-badges {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.cbt63-badge-grp { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cbt63-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.02em;
+}
+.cbt63-pill.live { background: rgba(16, 185, 129, 0.13); color: #059669; }
+.cbt63-pill.done { background: rgba(99, 102, 241, 0.13); color: #4f46e5; }
+.cbt63-pill.free { background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.28); }
+.cbt63-pill.pass { background: rgba(245, 158, 11, 0.14); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.32); }
+.cbt63-pill.paid { background: rgba(236, 72, 153, 0.12); color: #be185d; border: 1px solid rgba(236, 72, 153, 0.30); }
+.cbt63-pill.lock { background: rgba(100, 116, 139, 0.14); color: #475569; border: 1px solid rgba(100, 116, 139, 0.28); }
+.cbt63-pill.score { background: rgba(59, 130, 246, 0.12); color: #2563eb; }
+html:not([data-theme="light"]):not([data-theme="paper"]) .cbt63-pill.live,
+html:not([data-theme="light"]):not([data-theme="paper"]) .cbt63-pill.free  { color: #34d399; }
+html:not([data-theme="light"]):not([data-theme="paper"]) .cbt63-pill.done  { color: #a5b4fc; }
+html:not([data-theme="light"]):not([data-theme="paper"]) .cbt63-pill.pass  { color: #fbbf24; }
+html:not([data-theme="light"]):not([data-theme="paper"]) .cbt63-pill.paid  { color: #f9a8d4; }
+html:not([data-theme="light"]):not([data-theme="paper"]) .cbt63-pill.lock  { color: #cbd5e1; }
+html:not([data-theme="light"]):not([data-theme="paper"]) .cbt63-pill.score { color: #93c5fd; }
+
+.cbt63-dot-live {
+  width: 7px; height: 7px; border-radius: 50%; background: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.24);
+}
+
+.cbt63-name {
+  font-family: "Plus Jakarta Sans", "Outfit", sans-serif;
+  font-size: 18.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); line-height: 1.24;
+}
+.cbt63-batch {
+  font-size: 12.5px; font-weight: 600; color: var(--muted); margin-top: 3px;
+}
+
+.cbt63-specs {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.cbt63-spec {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 10px; border-radius: 10px;
+  background: var(--card-2); border: 1px solid var(--border);
+  font-size: 12px; font-weight: 700; color: var(--text);
+}
+.cbt63-spec.muted { color: var(--muted); font-weight: 600; }
+
+.cbt63-subjs {
+  display: flex; align-items: center; gap: 11px; flex-wrap: wrap;
+  font-size: 12px; font-weight: 600; color: var(--muted);
+}
+.cbt63-sdot { display: inline-flex; align-items: center; gap: 5px; }
+.cbt63-sdot i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+.cbt63-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding-top: 12px; border-top: 1px solid rgba(15, 23, 42, 0.065);
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .cbt63-foot { border-top-color: var(--border); }
+.cbt63-foot-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cbt63-sec-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 8px 12px; border-radius: 11px;
+  border: 1px solid rgba(15, 23, 42, 0.10); background: var(--card-2); color: var(--text);
+  font-size: 12.2px; font-weight: 700; cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .cbt63-sec-btn { border-color: var(--border); }
+.cbt63-sec-btn:hover { border-color: #3b82f6; color: #2563eb; }
+html:not([data-theme="light"]):not([data-theme="paper"]) .cbt63-sec-btn:hover { color: #93c5fd; }
+.cbt63-sec-btn.del { color: #dc2626; border-color: rgba(239, 68, 68, 0.30); }
+html:not([data-theme="light"]):not([data-theme="paper"]) .cbt63-sec-btn.del { color: #fda4af; }
+
+.cbt63-cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 10px 18px; border-radius: 12px; border: 0;
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+  color: #ffffff; font-size: 13px; font-weight: 800; cursor: pointer;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.26);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.cbt63-cta:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(37, 99, 235, 0.34); }
+.cbt63-cta:active { transform: scale(0.97); }
+.cbt63-cta.reattempt { background: linear-gradient(135deg, #059669 0%, #10b981 100%); box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25); }
+.cbt63-cta.pass      { background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%); box-shadow: 0 6px 16px rgba(245, 158, 11, 0.28); }
+.cbt63-cta.paid      { background: linear-gradient(135deg, #db2777 0%, #7c3aed 100%); box-shadow: 0 6px 16px rgba(219, 39, 119, 0.26); }
+.cbt63-cta.locked    { background: var(--card-2); color: var(--muted); border: 1px solid var(--border); box-shadow: none; cursor: not-allowed; }

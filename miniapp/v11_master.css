@@ -1,0 +1,161 @@
+/* ELISHA Academy Pro v11.0 — 2-Side Match Columns UI, Number Count Animations & Bot Command Center */
+
+/* === 2-SIDE COLUMN-I / COLUMN-II MATCH TABLE (Ref: 54479.png) === */
+.match-cols-wrap {
+  margin-top: 10px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+  background: var(--card-2);
+}
+.match-cols-head {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: linear-gradient(135deg, #062c2b 0%, #0f4c45 100%);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.match-cols-head > div {
+  padding: 8px 12px;
+}
+.match-cols-head > div:first-child {
+  border-right: 1px solid rgba(255, 255, 255, 0.16);
+}
+.match-cols-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--border);
+  background: var(--card);
+}
+.match-cols-row:nth-child(even) {
+  background: var(--card-2);
+}
+.match-col-cell {
+  padding: 9px 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+}
+.match-col-cell:first-child {
+  border-right: 1px solid var(--border);
+}
+.match-col-tag {
+  min-width: 24px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 6px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 900;
+  flex-shrink: 0;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.match-col-tag.c2 {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.opt-match-pairs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.opt-match-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 700;
+}
+.opt-match-arrow {
+  color: var(--primary);
+  font-weight: 900;
+}
+
+/* === SMOOTH NUMBER & SCORE TICK ANIMATION (Zero-Lag GPU) === */
+@keyframes numBump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+.num-bump {
+  animation: numBump 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* === OWNER BOT COMMAND CENTER UI === */
+.bc-subnav {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.bc-subnav::-webkit-scrollbar { display: none; }
+.bc-subbtn {
+  flex-shrink: 0;
+  border: 1.5px solid var(--border);
+  background: var(--card-2);
+  color: var(--muted);
+  padding: 7px 13px;
+  border-radius: 11px;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.bc-subbtn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.bc-key-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+}
+.bc-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.bc-dot.healthy { background: #10b981; box-shadow: 0 0 8px rgba(16,185,129,0.5); }
+.bc-dot.rate_limited, .bc-dot.warn { background: #f59e0b; }
+.bc-dot.invalid, .bc-dot.error { background: #ef4444; }
+.bc-dot.configured { background: #6366f1; }
+
+
+/* ELISHA v12.0 — Monospace Mission Control Readout Box */
+.bc-pre {
+  margin: 0;
+  padding: 12px 13px;
+  border-radius: 13px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text);
+  overflow-x: auto;
+}

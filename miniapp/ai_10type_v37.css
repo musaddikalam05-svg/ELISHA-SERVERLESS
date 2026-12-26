@@ -1,0 +1,73 @@
+/* ✨ELISHA ACADEMY v37.0 — Owner Studio 10-Type × L1–L4 AI Question Generator Console */
+
+.v37-gen-card {
+  background: var(--card);
+  border: 1.5px solid color-mix(in srgb, #6366f1 28%, var(--border));
+  border-radius: 20px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+}
+
+.v37-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 560px) {
+  .v37-grid-2 { grid-template-columns: 1fr; }
+}
+
+.v37-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.v37-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.v37-preview-box {
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+/* Line-by-line Given / Find / Concept / Step 1..N / Answer Styling (All Screens!) */
+.v37-step-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  line-height: 1.56;
+  padding: 3px 0;
+}
+.v37-step-tag {
+  flex-shrink: 0;
+  display: inline-block;
+  padding: 1.5px 8px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+.v37-step-tag.given   { background: rgba(59, 130, 246, 0.13); color: #2563eb; }
+.v37-step-tag.find    { background: rgba(139, 92, 246, 0.13); color: #7c3aed; }
+.v37-step-tag.concept { background: rgba(245, 158, 11, 0.14); color: #b45309; }
+.v37-step-tag.step    { background: rgba(99, 102, 241, 0.12); color: #4f46e5; }
+.v37-step-tag.answer  { background: rgba(16, 185, 129, 0.16); color: #047857; }
+html:not([data-theme="light"]) .v37-step-tag.given   { color: #60a5fa; }
+html:not([data-theme="light"]) .v37-step-tag.find    { color: #a78bfa; }
+html:not([data-theme="light"]) .v37-step-tag.concept { color: #fbbf24; }
+html:not([data-theme="light"]) .v37-step-tag.step    { color: #a5b4fc; }
+html:not([data-theme="light"]) .v37-step-tag.answer  { color: #34d399; }

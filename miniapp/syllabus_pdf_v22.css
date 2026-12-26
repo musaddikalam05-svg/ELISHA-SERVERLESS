@@ -1,0 +1,172 @@
+/* ✨ELISHA ACADEMY v22.1 — Owner-Only Smart AI Syllabus PDF / Image / Text -> NTA Mock Test Studio */
+
+.v22-pdf-studio {
+  background: linear-gradient(145deg, #0b1120 0%, #17153b 55%, #0f2c4c 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.38);
+  border-radius: 20px;
+  padding: 18px;
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 14px 34px rgba(2, 6, 23, 0.25);
+  position: relative;
+  overflow: hidden;
+}
+.v22-pdf-studio::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 8% 0%, rgba(6, 182, 212, 0.16), transparent 45%),
+    radial-gradient(circle at 92% 100%, rgba(168, 85, 247, 0.16), transparent 45%);
+  pointer-events: none;
+}
+.v22-pdf-studio > * { position: relative; z-index: 1; }
+
+.v22-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.v22-title { font-size: 16.5px; font-weight: 900; color: #ffffff; display: flex; align-items: center; gap: 7px; }
+.v22-pill-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.v22-owner-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+  background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.45); color: #fbbf24;
+}
+.v22-ai-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+  background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.45); color: #34d399;
+}
+.v22-ai-pill.local {
+  background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;
+}
+
+.v22-mode-tabs {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.v22-mtab {
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.72);
+  color: #cbd5e1;
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.v22-mtab.active {
+  background: linear-gradient(135deg, #06b6d4, #4f46e5);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.v22-dropzone {
+  border: 2px dashed rgba(56, 189, 248, 0.55);
+  border-radius: 16px;
+  padding: 20px 16px;
+  background: rgba(15, 23, 42, 0.62);
+  text-align: center;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.v22-dropzone:hover, .v22-dropzone.dragover {
+  border-color: #38bdf8;
+  background: rgba(6, 182, 212, 0.14);
+}
+
+.v22-paste-box {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.v22-paste-ta {
+  width: 100%;
+  min-height: 118px;
+  resize: vertical;
+  border-radius: 13px;
+  border: 1.5px solid rgba(56, 189, 248, 0.35);
+  background: rgba(2, 6, 23, 0.72);
+  color: #f8fafc;
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 11px 13px;
+  font-family: inherit;
+  outline: none;
+}
+.v22-paste-ta:focus { border-color: #38bdf8; }
+
+.v22-opts-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px 14px;
+  padding: 10px 13px;
+  border-radius: 13px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  font-size: 12.5px;
+  color: #e2e8f0;
+}
+.v22-chk-lbl { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; cursor: pointer; }
+.v22-chk-lbl input { width: 15px; height: 15px; accent-color: #06b6d4; }
+.v22-mini-inp {
+  width: 76px; padding: 4px 8px; border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.35); background: rgba(2, 6, 23, 0.75);
+  color: #ffffff; font-size: 12.5px; font-weight: 800; outline: none;
+}
+
+.v22-results-list { display: flex; flex-direction: column; gap: 10px; }
+.v22-parsed-card {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1.5px solid rgba(148, 163, 184, 0.24);
+  border-radius: 15px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.v22-parsed-card.done { border-color: rgba(16, 185, 129, 0.55); background: rgba(6, 78, 59, 0.24); }
+.v22-field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.v22-field-inp {
+  width: 100%; padding: 7px 10px; border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.3); background: rgba(2, 6, 23, 0.65);
+  color: #ffffff; font-size: 12.5px; font-weight: 700; outline: none;
+}
+.v22-subj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+.v22-subj-box {
+  background: rgba(2, 6, 23, 0.55); border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 11px; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px;
+}
+.v22-subj-ta {
+  width: 100%; min-height: 54px; resize: vertical; border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.25); background: rgba(15, 23, 42, 0.75);
+  color: #f1f5f9; font-size: 12px; line-height: 1.45; padding: 6px 8px; font-family: inherit; outline: none;
+}
+
+.v22-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+.v22-badge.ok { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+.v22-badge.info { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+.v22-badge.ai { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.42); }
+.v22-badge.warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+
+.v22-btn-primary {
+  border: none; border-radius: 11px; padding: 9px 15px; font-size: 13px; font-weight: 800;
+  color: #ffffff; background: linear-gradient(135deg, #06b6d4, #4f46e5); cursor: pointer;
+  box-shadow: 0 6px 16px rgba(6, 182, 212, 0.3);
+}
+.v22-btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+.v22-btn-ghost {
+  border: 1px solid rgba(148, 163, 184, 0.32); border-radius: 10px; padding: 7px 12px;
+  font-size: 12px; font-weight: 800; color: #e2e8f0; background: rgba(255, 255, 255, 0.06); cursor: pointer;
+}
+.v22-btn-danger {
+  border: 1px solid rgba(244, 63, 94, 0.45); border-radius: 9px; padding: 5px 9px;
+  font-size: 11.5px; font-weight: 800; color: #fb7185; background: rgba(244, 63, 94, 0.14); cursor: pointer;
+}
+.v22-btn-danger:hover { background: #e11d48; color: #ffffff; }

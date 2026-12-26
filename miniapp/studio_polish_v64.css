@@ -1,0 +1,354 @@
+/* ✨ ELISHA ACADEMY v64.0 — Complete Silk-Matte Studio Polish
+   Unifies Topbar, Home, Recent Activity, Profile & Sidebar to match the crisp NRTS Mock Tests & Prep Vault aesthetic.
+   Zero emojis in UI chrome · Pure monochrome Lucide SVGs · Full 5-theme support (dark, light, midnight, amoled, paper).
+*/
+
+/* Hide duplicate extra "Share Link" item in sidebar (Topbar Link icon & Owner Studio still open the full Link modal!) */
+#side-owner-link-btn { display: none !important; }
+
+/* Extra bottom breathing room so floating Help & Support button never covers bottom cards */
+.view-root { padding-bottom: 88px !important; }
+
+/* Shared Monochrome SVG helper */
+.v64-ico {
+  width: 15px; height: 15px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.v64-ico svg {
+  width: 100%; height: 100%; stroke: currentColor; fill: none;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.v64-ico-lg { width: 18px; height: 18px; }
+.v64-ico-sm { width: 13.5px; height: 13.5px; }
+
+/* ============================================================================
+   1. UNIFIED SILK-MATTE TOPBAR CONTROLS (Link, PRO, Aa, Theme, Points, Bell, Fullscreen)
+   ============================================================================ */
+.topbar-right {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+/* Uniform 34px height, crisp hairline border & clean matching pills */
+.topbar-right .pill-btn,
+.topbar-right .points-pill,
+.topbar-right .v53-bell-btn,
+.topbar-right .fs-toggle-btn {
+  height: 34px !important;
+  min-height: 34px !important;
+  border-radius: 11px !important;
+  border: 1px solid rgba(15, 23, 42, 0.095) !important;
+  background: #ffffff !important;
+  color: #334155 !important;
+  font-family: "Plus Jakarta Sans", "Outfit", sans-serif !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  padding: 0 11px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03) !important;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, color 0.16s ease !important;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .topbar-right .pill-btn,
+html:not([data-theme="light"]):not([data-theme="paper"]) .topbar-right .points-pill,
+html:not([data-theme="light"]):not([data-theme="paper"]) .topbar-right .v53-bell-btn,
+html:not([data-theme="light"]):not([data-theme="paper"]) .topbar-right .fs-toggle-btn {
+  background: var(--card) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+}
+
+/* Square 34x34 icon buttons (Aa, Theme, Bell, Fullscreen) */
+#top-zoom-btn,
+#top-theme-btn,
+#v53-bell-topbar,
+#top-fs-btn {
+  width: 34px !important;
+  min-width: 34px !important;
+  padding: 0 !important;
+}
+
+/* Subtle distinct semantic accents without thick clashing outlines */
+#top-owner-link-btn {
+  color: #2563eb !important;
+  background: rgba(37, 99, 235, 0.07) !important;
+  border-color: rgba(37, 99, 235, 0.20) !important;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) #top-owner-link-btn {
+  color: #93c5fd !important;
+  background: rgba(59, 130, 246, 0.14) !important;
+  border-color: rgba(96, 165, 250, 0.28) !important;
+}
+#top-pay-btn {
+  color: #4f46e5 !important;
+  background: rgba(79, 70, 229, 0.08) !important;
+  border-color: rgba(79, 70, 229, 0.22) !important;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) #top-pay-btn {
+  color: #c4b5fd !important;
+  background: rgba(139, 92, 246, 0.16) !important;
+  border-color: rgba(167, 139, 250, 0.30) !important;
+}
+.topbar-right .points-pill {
+  color: #b45309 !important;
+  background: rgba(245, 158, 11, 0.11) !important;
+  border-color: rgba(245, 158, 11, 0.26) !important;
+  font-family: "JetBrains Mono", "Plus Jakarta Sans", monospace !important;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .topbar-right .points-pill {
+  color: #fbbf24 !important;
+  background: rgba(245, 158, 11, 0.16) !important;
+  border-color: rgba(245, 158, 11, 0.32) !important;
+}
+#top-fs-btn.is-full {
+  color: #4f46e5 !important;
+  background: rgba(99, 102, 241, 0.12) !important;
+  border-color: rgba(99, 102, 241, 0.30) !important;
+}
+.topbar-right .pill-btn:hover,
+.topbar-right .v53-bell-btn:hover,
+.topbar-right .fs-toggle-btn:hover {
+  border-color: rgba(59, 130, 246, 0.45) !important;
+  transform: translateY(-1px);
+}
+
+/* Sidebar footer buttons clean alignment */
+.side-footer .btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+}
+
+/* ============================================================================
+   2. HOME SCREEN COMPLETE SILK-MATTE INTERFACE REDESIGN (Matches NRTS Mock Tests!)
+   ============================================================================ */
+.grid-home {
+  gap: 16px !important;
+}
+.grid-home .card {
+  border-radius: 20px !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.032) !important;
+  padding: 20px !important;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .grid-home .card {
+  border-color: var(--border) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22) !important;
+}
+
+/* Today's Goal Hero Card */
+.grid-home .card-hero {
+  background: radial-gradient(circle at 0% 0%, rgba(79, 70, 229, 0.11) 0%, #ffffff 55%) !important;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .grid-home .card-hero {
+  background: radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.22) 0%, var(--card) 58%) !important;
+}
+#home-continue-btn {
+  border-radius: 13px !important;
+  padding: 12px 18px !important;
+  font-weight: 800 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+}
+#home-ai-plan-btn {
+  border-radius: 13px !important;
+  padding: 12px 15px !important;
+  font-weight: 700 !important;
+  border: 1px solid rgba(15, 23, 42, 0.09) !important;
+  background: var(--card-2) !important;
+  color: var(--text) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) #home-ai-plan-btn { border-color: var(--border) !important; }
+
+/* 3 Home KPI Boxes with Subtle Corner Pastel Washes */
+.grid-home .grid-3 { gap: 11px !important; }
+.grid-home .grid-3 .stat-box {
+  border-radius: 18px !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  padding: 15px 16px !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.025) !important;
+}
+html[data-theme="light"] .grid-home .grid-3 .stat-box:nth-child(1) { background: radial-gradient(circle at 0% 0%, rgba(245, 158, 11, 0.13) 0%, #ffffff 58%) !important; }
+html[data-theme="light"] .grid-home .grid-3 .stat-box:nth-child(2) { background: radial-gradient(circle at 0% 0%, rgba(16, 185, 129, 0.13) 0%, #ffffff 58%) !important; }
+html[data-theme="light"] .grid-home .grid-3 .stat-box:nth-child(3) { background: radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.13) 0%, #ffffff 58%) !important; }
+html:not([data-theme="light"]):not([data-theme="paper"]) .grid-home .grid-3 .stat-box {
+  border-color: var(--border) !important;
+  background: var(--card) !important;
+}
+
+/* Home Level Tier Badge Icon */
+.v64-lvl-badge {
+  width: 40px; height: 40px; border-radius: 13px; flex-shrink: 0;
+  background: rgba(245, 158, 11, 0.14); color: #d97706;
+  display: grid; place-items: center;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .v64-lvl-badge {
+  background: rgba(245, 158, 11, 0.20); color: #fbbf24;
+}
+
+/* Jump In Bento Grid — Subtle Corner Pastel Washes Matching NRTS Mock Tests! */
+.jump-card {
+  border-radius: 18px !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  padding: 16px !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.028) !important;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease !important;
+}
+html[data-theme="light"] #jump-practice      { background: radial-gradient(circle at 0% 0%, rgba(79, 70, 229, 0.11) 0%, #ffffff 56%) !important; }
+html[data-theme="light"] #jump-tests         { background: radial-gradient(circle at 0% 0%, rgba(245, 158, 11, 0.12) 0%, #ffffff 56%) !important; }
+html[data-theme="light"] #jump-flash         { background: radial-gradient(circle at 0% 0%, rgba(16, 185, 129, 0.12) 0%, #ffffff 56%) !important; }
+html[data-theme="light"] #jump-mistakes      { background: radial-gradient(circle at 0% 0%, rgba(244, 63, 94, 0.11) 0%, #ffffff 56%) !important; }
+html[data-theme="light"] #jump-lib           { background: radial-gradient(circle at 0% 0%, rgba(14, 165, 233, 0.12) 0%, #ffffff 56%) !important; }
+html[data-theme="light"] #home-planner-banner{ background: radial-gradient(circle at 0% 0%, rgba(168, 85, 247, 0.12) 0%, #ffffff 56%) !important; }
+
+/* ============================================================================
+   3. RECENT ACTIVITY COMPLETE SILK-MATTE REDESIGN (Kills Ugly Thick Curved Borders!)
+   ============================================================================ */
+.ra-card {
+  gap: 13px !important;
+}
+.ra-tabs {
+  background: rgba(15, 23, 42, 0.05) !important;
+  border: 1px solid rgba(15, 23, 42, 0.05) !important;
+  border-radius: 13px !important;
+  padding: 4px !important;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .ra-tabs {
+  background: var(--card-2) !important;
+  border-color: var(--border) !important;
+}
+.ra-tab-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  border-radius: 9px !important;
+  padding: 8px 10px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+}
+
+/* Clean Hairline Activity Rows — NO ugly thick distorted left border! */
+.ra-sess-row {
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  border-left: 1px solid rgba(15, 23, 42, 0.08) !important;
+  border-radius: 15px !important;
+  padding: 13px 14px 11px !important;
+  background: #ffffff !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.025) !important;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .ra-sess-row {
+  background: var(--card-2) !important;
+  border-color: var(--border) !important;
+  border-left-color: var(--border) !important;
+}
+.ra-sess-row:hover {
+  transform: translateY(-1px) !important;
+  border-color: rgba(59, 130, 246, 0.35) !important;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.07) !important;
+}
+.ra-sess-ch {
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  color: var(--text) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+}
+.ra-mini-bar {
+  height: 4px !important;
+  margin-top: 9px !important;
+  border-radius: 99px !important;
+  background: rgba(15, 23, 42, 0.065) !important;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .ra-mini-bar {
+  background: rgba(148, 163, 184, 0.15) !important;
+}
+.ra-score-pill {
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+}
+.ra-q-row {
+  border-radius: 14px !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  background: #ffffff !important;
+  padding: 12px 13px !important;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .ra-q-row {
+  background: var(--card-2) !important;
+  border-color: var(--border) !important;
+}
+
+/* ============================================================================
+   4. PROFILE SCREEN SILK-MATTE REDESIGN (Pure Lucide SVGs, Soft Washes, Clean Hierarchy)
+   ============================================================================ */
+.p185-hero {
+  border-radius: 22px !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  background: radial-gradient(circle at 0% 0%, rgba(79, 70, 229, 0.11) 0%, #ffffff 52%) !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04) !important;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .p185-hero {
+  border-color: var(--border) !important;
+  background: radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.22) 0%, var(--card) 56%) !important;
+}
+.p185-lvl-pill,
+.p185-pass-pill,
+.v49-edit-pill,
+.v51-font-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  height: 30px !important;
+  padding: 0 11px !important;
+  border-radius: 999px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+.p185-kpi-box {
+  border-radius: 16px !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  background: #ffffff !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.025) !important;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .p185-kpi-box {
+  background: var(--card-2) !important;
+  border-color: var(--border) !important;
+}
+.p185-kpi-ico {
+  width: 38px !important; height: 38px !important; border-radius: 12px !important;
+  display: grid !important; place-items: center !important; flex-shrink: 0 !important;
+  font-size: 16px !important;
+}
+.v64-pkpi-1 { background: rgba(245, 158, 11, 0.14) !important; color: #d97706 !important; }
+.v64-pkpi-2 { background: rgba(59, 130, 246, 0.13) !important; color: #2563eb !important; }
+.v64-pkpi-3 { background: rgba(139, 92, 246, 0.13) !important; color: #7c3aed !important; }
+.v64-pkpi-4 { background: rgba(16, 185, 129, 0.13) !important; color: #059669 !important; }
+html:not([data-theme="light"]):not([data-theme="paper"]) .v64-pkpi-1 { color: #fbbf24 !important; }
+html:not([data-theme="light"]):not([data-theme="paper"]) .v64-pkpi-2 { color: #93c5fd !important; }
+html:not([data-theme="light"]):not([data-theme="paper"]) .v64-pkpi-3 { color: #c4b5fd !important; }
+html:not([data-theme="light"]):not([data-theme="paper"]) .v64-pkpi-4 { color: #34d399 !important; }
+
+.v49-web-card {
+  border-radius: 20px !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  background: radial-gradient(circle at 0% 0%, rgba(16, 185, 129, 0.09) 0%, #ffffff 55%) !important;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.03) !important;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .v49-web-card {
+  border-color: var(--border) !important;
+  background: radial-gradient(circle at 0% 0%, rgba(16, 185, 129, 0.16) 0%, var(--card) 58%) !important;
+}

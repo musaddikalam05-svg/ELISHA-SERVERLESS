@@ -1,0 +1,286 @@
+import { db, kv } from 'sdk';
+import { api } from './tg_api.js';
+import { eq, and, desc } from 'sdk/db';
+import {
+  quizPollMappings,
+  quizScores,
+  allDayQuizConfigs,
+  memberStickerUsers,
+  memberStickerSettings,
+  users,
+} from '../schema.js';
+import { escapeHtml, getIstParts, nowSec, safeRun, safeSlice } from './config.js';
+
+const OPT_MAP = { A: 0, B: 1, C: 2, D: 3 };
+
+export async function getQbSummary() {
+  const rows = await db.all(
+    'SELECT subject, COUNT(*) as cnt FROM question_bank GROUP BY subject ORDER BY cnt DESC LIMIT 25'
+  );
+  const totalRow = await db.get('SELECT COUNT(*) as total FROM question_bank');
+  return { total: Number(totalRow?.total || 0), bySubject: rows || [] };
+}
+
+export async function pickRandomQuestion({ subject = '', chapter = '', examType = '' } = {}) {
+  if (subject && chapter) {
+    const row = await db.get(
+      'SELECT * FROM question_bank WHERE LOWER(subject) LIKE :sub AND LOWER(chapter) LIKE :ch ORDER BY RANDOM() LIMIT 1',
+      { ':sub': `%${subject.toLowerCase()}%`, ':ch': `%${chapter.toLowerCase()}%` }
+    );
+    if (row) return row;
+  }
+  if (subject) {
+    const row = await db.get(
+      'SELECT * FROM question_bank WHERE LOWER(subject) LIKE :sub ORDER BY RANDOM() LIMIT 1',
+      { ':sub': `%${subject.toLowerCase()}%` }
+    );
+    if (row) return row;
+  }
+  if (examType) {
+    const row = await db.get(
+      'SELECT * FROM question_bank WHERE LOWER(exam_type) = :ex ORDER BY RANDOM() LIMIT 1',
+      { ':ex': examType.toLowerCase() }
+    );
+    if (row) return row;
+  }
+  return await db.get('SELECT * FROM question_bank ORDER BY RANDOM() LIMIT 1');
+}
+
+export async function sendQuestionPoll(chatId, q, { threadId = 0, configId = 0, prefixTag = '' } = {}) {
+  if (!q) return null;
+  const qText = safeSlice(`${prefixTag ? prefixTag + ' ' : ''}[${q.subject || 'Quiz'}] ${q.question_text || q.questionText || ''}`.trim(), 295);
+  const opts = [
+    safeSlice(q.option_a ?? q.optionA ?? 'A', 98) || 'A',
+    safeSlice(q.option_b ?? q.optionB ?? 'B', 98) || 'B',
+    safeSlice(q.option_c ?? q.optionC ?? 'C', 98) || 'C',
+    safeSlice(q.option_d ?? q.optionD ?? 'D', 98) || 'D',
+  ];
+  const corrLetter = String(q.correct_option ?? q.correctOption ?? 'A').trim().toUpperCase();
+  const correctIndex = OPT_MAP[corrLetter] ?? 0;
+  const explanation = safeSlice(String(q.explanation || '').trim(), 195);
+
+  const params = {
+    chat_id: chatId,
+    question: qText,
+    options: opts.map((text) => ({ text })),
+    type: 'quiz',
+    correct_option_id: correctIndex,
+    is_anonymous: false,
+  };
+  if (explanation) params.explanation = explanation;
+  if (threadId > 0) params.message_thread_id = threadId;
+
+  const sent = await api.sendPoll(params);
+  if (sent && sent.poll && sent.poll.id) {
+    await safeRun(
+      db
+      .insert(quizPollMappings)
+      .values({
+        pollId: sent.poll.id,
+        chatId,
+        questionId: Number(q.id || 0),
+        correctIndex,
+        configId: Number(configId || 0),
+        createdAt: nowSec(),
+      })
+      .onConflictDoUpdate({
+        target: quizPollMappings.pollId,
+        set: { chatId, questionId: Number(q.id || 0), correctIndex, configId: Number(configId || 0) },
+      })
+    );
+  }
+  return sent;
+}
+
+export async function recordPollAnswer(pollAnswer) {
+  const pollId = pollAnswer?.poll_id;
+  const user = pollAnswer?.user;
+  const chosen = Array.isArray(pollAnswer?.option_ids) ? pollAnswer.option_ids[0] : -1;
+  if (!pollId || !user || !user.id) return;
+
+  const mapping = await db
+    .select()
+    .from(quizPollMappings)
+    .where(eq(quizPollMappings.pollId, pollId))
+    .get().catch(() => null);
+  if (!mapping) return;
+
+  const isCorrect = Number(chosen) === Number(mapping.correctIndex);
+  const deltaPts = isCorrect ? 4 : -1;
+  const { dayKey } = getIstParts();
+  const uid = Number(user.id);
+  await kv.set(`elisha:poll_ans:${pollId}:${uid}`, { chosen: Number(chosen), ts: nowSec() }, { ttl: 86400 * 2 }).catch(() => {});
+  const cid = Number(mapping.chatId);
+  const fname = safeSlice(user.first_name || 'Student', 64) || 'Student';
+
+  const cur = await db
+    .select()
+    .from(quizScores)
+    .where(and(eq(quizScores.chatId, cid), eq(quizScores.userId, uid), eq(quizScores.dayKey, dayKey)))
+    .get().catch(() => null);
+
+  const nextCorrect = (cur?.correct || 0) + (isCorrect ? 1 : 0);
+  const nextAttempts = (cur?.attempts || 0) + 1;
+  const nextPoints = (cur?.points || 0) + deltaPts;
+
+  await safeRun(
+    db
+    .insert(quizScores)
+    .values({
+      chatId: cid,
+      userId: uid,
+      dayKey,
+      firstName: fname,
+      correct: nextCorrect,
+      attempts: nextAttempts,
+      points: nextPoints,
+    })
+    .onConflictDoUpdate({
+      target: [quizScores.chatId, quizScores.userId, quizScores.dayKey],
+      set: { firstName: fname, correct: nextCorrect, attempts: nextAttempts, points: nextPoints },
+    })
+  );
+
+  await safeRun(
+    db.run(
+    `INSERT INTO users (id, username, first_name, last_name, points, correct_count, attempt_count, updated_at)
+     VALUES (:id, :un, :fn, :ln, :pts, :cc, 1, :ts)
+     ON CONFLICT(id) DO UPDATE SET
+       username = excluded.username,
+       first_name = excluded.first_name,
+       points = users.points + :pts,
+       correct_count = users.correct_count + :cc,
+       attempt_count = users.attempt_count + 1,
+       updated_at = :ts`,
+    {
+      ':id': uid,
+      ':un': String(user.username || ''),
+      ':fn': fname,
+      ':ln': String(user.last_name || ''),
+      ':pts': deltaPts,
+      ':cc': isCorrect ? 1 : 0,
+      ':ts': nowSec(),
+    }
+  )
+  );
+
+  // Auto-unlock Sticker Pass: 20+ correct with >= 60% accuracy
+  const acc = nextAttempts > 0 ? (nextCorrect / nextAttempts) * 100 : 0;
+  if (nextCorrect >= 20 && acc >= 60) {
+    const spOn = await db
+      .select()
+      .from(memberStickerSettings)
+      .where(eq(memberStickerSettings.chatId, cid))
+      .get().catch(() => null);
+    if (spOn && spOn.enabled) {
+      await safeRun(
+        db
+        .insert(memberStickerUsers)
+        .values({
+          chatId: cid,
+          userId: uid,
+          username: String(user.username || ''),
+          displayName: fname,
+          updatedAt: nowSec(),
+        })
+        .onConflictDoUpdate({
+          target: [memberStickerUsers.chatId, memberStickerUsers.userId],
+          set: { displayName: fname, updatedAt: nowSec() },
+        })
+      );
+    }
+  }
+}
+
+export async function renderLeaderboard(chatId, dayKeyOverride = null) {
+  const { dayKey } = getIstParts();
+  const dk = dayKeyOverride || dayKey;
+  const rows = await db
+    .select()
+    .from(quizScores)
+    .where(and(eq(quizScores.chatId, chatId), eq(quizScores.dayKey, dk)))
+    .orderBy(desc(quizScores.points), desc(quizScores.correct))
+    .limit(15)
+    .all();
+
+  if (!rows.length) {
+    return `🏆 <b>DAILY QUIZ LEADERBOARD (${dk})</b>\n\nAbhi tak kisi ne poll attempt nahi kiya. <code>/quiz</code> se start karo!`;
+  }
+  const medals = ['🥇', '🥈', '🥉'];
+  const lines = rows.map((r, i) => {
+    const acc = r.attempts > 0 ? Math.round((r.correct / r.attempts) * 100) : 0;
+    const tag = medals[i] || `${i + 1}.`;
+    return `${tag} <b>${escapeHtml(r.firstName || 'Student')}</b> — <code>${r.points} pts</code> (${r.correct}/${r.attempts} · ${acc}%)`;
+  });
+  return `🏆 <b>ELISHA DAILY LEADERBOARD (${dk})</b>\n━━━━━━━━━━━━━━━━━━\n${lines.join('\n')}`;
+}
+
+export async function renderRichestBoard() {
+  const rows = await db
+    .select()
+    .from(users)
+    .orderBy(desc(users.points))
+    .limit(15)
+    .all().catch(() => []);
+  const medals = ['👑', '🥈', '🥉'];
+  const lines = rows.map((u, i) => `${medals[i] || `${i + 1}.`} <b>${escapeHtml(u.firstName || 'Student')}</b> — <code>${u.points} pts</code>`);
+  return `💎 <b>ELISHA RICHEST / TOP RANKERS</b>\n━━━━━━━━━━━━━━━━━━\n${lines.join('\n') || 'No records yet.'}`;
+}
+
+export async function tickAllDayQuizzes() {
+  const now = nowSec();
+  const activeCfgs = await db
+    .select()
+    .from(allDayQuizConfigs)
+    .where(eq(allDayQuizConfigs.active, true))
+    .all().catch(() => []);
+
+  for (const cfg of activeCfgs) {
+    const gap = Math.max(2, Number(cfg.intervalMinutes || 15)) * 60;
+    if (now - Number(cfg.lastSentTs || 0) < gap) continue;
+
+    let q = null;
+    let qIds = [];
+    try {
+      qIds = JSON.parse(cfg.questionIdsJson || '[]');
+    } catch {
+      qIds = [];
+    }
+    const idx = Number(cfg.nextIndex || 0);
+    if (Array.isArray(qIds) && idx < qIds.length) {
+      q = await db.get('SELECT * FROM question_bank WHERE id = :id', { ':id': Number(qIds[idx]) });
+    }
+    if (!q) {
+      let subs = [];
+      try {
+        subs = JSON.parse(cfg.subjectsJson || '[]');
+      } catch {
+        subs = [];
+      }
+      const subPick = subs.length ? subs[idx % subs.length] : '';
+      q = await pickRandomQuestion({ subject: subPick });
+    }
+    if (!q) continue;
+
+    try {
+      const sent = await sendQuestionPoll(cfg.chatId, q, {
+        threadId: cfg.threadId || 0,
+        configId: cfg.id,
+        prefixTag: `Q#${idx + 1}`,
+      });
+      await safeRun(
+        db
+        .update(allDayQuizConfigs)
+        .set({
+          nextIndex: idx + 1,
+          currentPollId: sent?.poll?.id || '',
+          lastSentTs: now,
+          status: 'running',
+        })
+        .where(eq(allDayQuizConfigs.id, cfg.id))
+      );
+    } catch {
+      // ignore
+    }
+  }
+}
