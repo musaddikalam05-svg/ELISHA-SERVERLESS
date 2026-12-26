@@ -292,10 +292,10 @@ async function getJcCfg(chatId) {
     join_delay: 180,
     mode: 'click',
     welcome_dm_enabled: false,
-    auto_approve_welcome_dm: false,
     max_attempts: 3,
   };
-  return saved && typeof saved === 'object' ? { ...def, ...saved } : def;
+  // Old panels could persist this flag. Never let saved state enable approval.
+  return { ...def, ...(saved && typeof saved === 'object' ? saved : {}), auto_approve_welcome_dm: false };
 }
 
 export async function renderExactJoinCaptchaPanel(chatId, title = 'Group') {
@@ -309,6 +309,7 @@ export async function renderExactJoinCaptchaPanel(chatId, title = 'Group') {
     '━━━━━━━━━━━━━━━━━━\n' +
     `▸ <b>Challenge Mode:</b> <code>${mode.toUpperCase()}</code>  ·  <b>Delay:</b> <code>${cfg.join_delay}s</code>\n` +
     `▸ <b>Max Attempts:</b> <code>${cfg.max_attempts}</code>  ·  <b>Welcome DM:</b> ${cfg.welcome_dm_enabled ? '🟢 ON' : '⚪ OFF'}\n\n` +
+    '🔒 <b>Join requests require manual approval.</b>\n' +
     '<i>New members are muted until they pass the verification button/challenge.</i>';
 
   return {
@@ -329,7 +330,6 @@ export async function renderExactJoinCaptchaPanel(chatId, title = 'Group') {
           { text: `${dot(mode === 'math')} TOGGLEJOINMATH`, callback_data: `jc:${chatId}:mode:math` },
           { text: `${dot(cfg.welcome_dm_enabled)} WELCOME DM`, callback_data: `jc:${chatId}:toggle:welcome_dm_enabled` },
         ],
-        [{ text: `${dot(cfg.auto_approve_welcome_dm)} AUTO-APPROVE + WELCOME DM`, callback_data: `jc:${chatId}:toggle:auto_approve_welcome_dm` }],
         [
           { text: '◀️ Back to Anti-Spam', callback_data: `settings_antispam:${chatId}` },
           { text: '🏠 Dashboard', callback_data: `settings_group:${chatId}` },
@@ -652,7 +652,9 @@ export async function handleUiCloneP6ModCallback(cq) {
       return true;
     }
     const cfg = await getJcCfg(cid);
-    if (act === 'toggle' && parts[3]) {
+    if (act === 'toggle' && !['captcha_enabled', 'join_req_captcha', 'welcome_dm_enabled'].includes(parts[3])) {
+      await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Join requests require manual approval.', show_alert: true }).catch(() => {});
+    } else if (act === 'toggle') {
       const k = parts[3];
       cfg[k] = !Boolean(cfg[k]);
       if (k === 'captcha_enabled') await setGroupSetting(cid, 'join_captcha_enabled', cfg[k] ? '1' : '0');

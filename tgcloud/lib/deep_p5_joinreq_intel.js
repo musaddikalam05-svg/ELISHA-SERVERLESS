@@ -184,8 +184,10 @@ export async function recordAndDispatchJoinRequest({
 export async function markDossierHumanVerified(chatId, userId, passed = true, firstName = 'User') {
   const tok = await kv.get(JR_USER_TOK_KEY(chatId, userId)).catch(() => null);
   if (!tok) return false;
-  const card = await kv.get(JR_CARD_KEY(tok)).catch(() => null);
-  if (!card || card.decided) return false;
+  const current = await kv.get(JR_CARD_KEY(tok)).catch(() => null);
+  if (!current) return false;
+  if (current.decided) return true;
+  const card = { ...current };
 
   const badge = passed
     ? `🟢 <b>HUMAN VERIFIED</b> · <code>${getIstParts().prettyIst}</code>`
@@ -194,7 +196,9 @@ export async function markDossierHumanVerified(chatId, userId, passed = true, fi
   if (!card.baseText.includes('HUMAN VERIFIED') && !card.baseText.includes('VERIFICATION FAILED')) {
     card.baseText = `${card.baseText}\n\n${badge}`;
   }
-  await kv.set(JR_CARD_KEY(tok), card, { ttl: 86400 * 3 }).catch(() => {});
+  // A late quiz result must never reopen a decision made from another DM.
+  const updated = await kv.compareAndSwap(JR_CARD_KEY(tok), current, card, { ttl: 86400 * 3 }).catch(() => null);
+  if (!updated?.ok) return Boolean(updated?.value?.decided);
 
   const kb = {
     inline_keyboard: [
@@ -501,9 +505,17 @@ export async function handleDeepP5JoinReqCallback(cq) {
       return true;
     }
     const tok = parts[2] || '';
+    if (parts.length !== 3 || !tok || !['app', 'rej', 'ban'].includes(act) || cq.from.is_bot) {
+      await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Invalid join-request action.', show_alert: true }).catch(() => {});
+      return true;
+    }
     const card = await kv.get(JR_CARD_KEY(tok)).catch(() => null);
-    if (!card) {
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'This join-request card has expired.', show_alert: true }).catch(() => {});
+    const msg = cq.message;
+    const sentToReviewer = msg?.chat?.type === 'private' && msg.chat.id === uid &&
+      card?.sentMsgs?.some((sm) => sm.chatId === uid && sm.messageId === msg.message_id);
+    if (!sentToReviewer || card.token !== tok ||
+        (await kv.get(JR_USER_TOK_KEY(card.chatId, card.userId)).catch(() => null)) !== tok) {
+      await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Use your latest join-request DM.', show_alert: true }).catch(() => {});
       return true;
     }
     if (card.decided) {
@@ -512,6 +524,13 @@ export async function handleDeepP5JoinReqCallback(cq) {
     }
 
     const actorName = safeSlice(cq.from?.first_name || `User ${uid}`, 28);
+    // Only one explicit reviewer decision may reach Telegram across all copies of this card.
+    const decision = { ...card, decided: true, decidedBy: actorName };
+    const claim = await kv.compareAndSwap(JR_CARD_KEY(tok), card, decision, { ttl: 86400 }).catch(() => null);
+    if (!claim?.ok) {
+      await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Could not confirm this decision. Check the latest card.', show_alert: true }).catch(() => {});
+      return true;
+    }
     let verdictLine = '';
     try {
       if (act === 'app') {
@@ -550,13 +569,13 @@ export async function handleDeepP5JoinReqCallback(cq) {
         verdictLine = `🚫 <b>Banned &amp; Blocked</b> by <b>${escapeHtml(actorName)}</b> · <code>${getIstParts().prettyIst}</code>`;
       }
     } catch (e) {
+      if (!verdictLine) {
+        await kv.compareAndSwap(JR_CARD_KEY(tok), decision, card, { ttl: 86400 * 3 }).catch(() => {});
+      }
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: `⚠️ ${safeSlice(e?.message || 'Telegram error', 120)}`, show_alert: true }).catch(() => {});
       return true;
     }
 
-    card.decided = true;
-    card.decidedBy = actorName;
-    await kv.set(JR_CARD_KEY(tok), card, { ttl: 86400 }).catch(() => {});
     await api.answerCallbackQuery({ callback_query_id: cq.id, text: act === 'app' ? '✅ Approved & synced!' : act === 'ban' ? '🚫 Banned & synced!' : '❌ Rejected & synced!' }).catch(() => {});
 
     const updatedText = `${card.baseText}\n\n${verdictLine}`;
@@ -582,13 +601,17 @@ export async function handleDeepP5JoinReqCallback(cq) {
         await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Authorized approvers only!', show_alert: true }).catch(() => {});
         return true;
       }
+      // Legacy approval buttons contain only IDs and cannot identify the current request.
+      if (act === 'app') {
+        await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Use Accept on your latest join-request DM.', show_alert: true }).catch(() => {});
+        return true;
+      }
       const cid = Number(parts[2] || 0);
       const tid = Number(parts[3] || 0);
       if (cid && tid) {
-        if (act === 'app') await api.approveChatJoinRequest({ chat_id: cid, user_id: tid }).catch(() => {});
-        else await api.declineChatJoinRequest({ chat_id: cid, user_id: tid }).catch(() => {});
-        await api.answerCallbackQuery({ callback_query_id: cq.id, text: act === 'app' ? '✅ Approved!' : '❌ Declined!' }).catch(() => {});
-        await edit({ text: `${act === 'app' ? '✅ Approved' : '❌ Declined'} user <code>${tid}</code> for group <code>${cid}</code>.` });
+        await api.declineChatJoinRequest({ chat_id: cid, user_id: tid }).catch(() => {});
+        await api.answerCallbackQuery({ callback_query_id: cq.id, text: '❌ Declined!' }).catch(() => {});
+        await edit({ text: `❌ Declined user <code>${tid}</code> for group <code>${cid}</code>.` });
       }
       return true;
     }
