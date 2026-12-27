@@ -1,3 +1,4 @@
+import { logProLaunch, recentProLaunches, countProLaunches } from './menu_telemetry.js';
 import { db, kv } from 'sdk';
 import { api } from './tg_api.js';
 import { eq } from 'sdk/db';
@@ -22,7 +23,6 @@ import { collectLiveMenuSnapshot } from './menu_pro.js';
 const AI_DRAFT_KEY = (uid) => `elisha:mpro_ai_draft:${uid}`;
 const POLL_DRAFT_KEY = (uid) => `elisha:mpro_poll_draft:${uid}`;
 const MPRO_WIZ_KEY = (uid) => `elisha:mpro_wiz:${uid}`;
-const MPRO_RUNS_KEY = 'elisha:mpro_launch_history';
 
 const AI_SUBJECTS = ['Physics', 'Chemistry', 'Biology', 'Botany', 'Zoology', 'Mixed NEET'];
 const AI_COUNTS = [5, 10, 15, 20];
@@ -52,16 +52,10 @@ async function getPollDraft(uid) {
     : { timer: 0, anonymous: false, multiple: false, auto_pin: false, items: [] };
 }
 
-async function logProLaunch(kind, title, targetTitle, sent, total) {
-  const arr = (await kv.get(MPRO_RUNS_KEY).catch(() => null)) || [];
-  arr.unshift({ kind, title: safeSlice(title, 48), targetTitle: safeSlice(targetTitle, 32), sent, total, ts: nowSec() });
-  await kv.set(MPRO_RUNS_KEY, arr.slice(0, 20)).catch(() => {});
-}
-
 // ── 1. 🔎 LIVE TELEMETRY & ANALYTICS (`mpro:intel`, `mpro:groups`, `mpro:runs`) ──
 export async function renderExactIntelScreen() {
   const snap = await collectLiveMenuSnapshot();
-  const runs = (await kv.get(MPRO_RUNS_KEY).catch(() => null)) || [];
+  const launchCount = await countProLaunches();
 
   const text =
     '🔎 <b>ELISHA LIVE TELEMETRY &amp; ANALYTICS</b>\n' +
@@ -69,7 +63,7 @@ export async function renderExactIntelScreen() {
     '<b>🎓 Quiz &amp; Exam Engine</b>\n' +
     `• Saved Quizzes: <code>${snap.quizzesSaved}</code>  |  Questions DB: <code>${snap.qbTotal.toLocaleString('en-IN')}</code>\n` +
     `• Live Runs: <code>${snap.runsActive}</code>  |  Scheduled: <code>${snap.runsScheduled}</code>\n` +
-    `• Pro Studio Launches: <code>${runs.length}</code>\n\n` +
+    `• Pro Studio Launches: <code>${launchCount}</code>\n\n` +
     '<b>👥 Audience &amp; Growth</b>\n' +
     `• Approved Groups: <code>${snap.approvedGroupsCount}</code> (Total tracked: <code>${snap.totalGroupsCount}</code>)\n` +
     `• Scholars DM List: <code>${snap.scholarsDmCount.toLocaleString('en-IN')}</code>\n` +
@@ -85,7 +79,7 @@ export async function renderExactIntelScreen() {
       inline_keyboard: [
         [
           { text: `🏘️ Approved Groups (${snap.approvedGroupsCount})`, callback_data: 'mpro:groups' },
-          { text: `🗂️ Launch History (${runs.length})`, callback_data: 'mpro:runs' },
+          { text: `🗂️ Launch History (${launchCount})`, callback_data: 'mpro:runs' },
         ],
         [
           { text: '🔄 Refresh Telemetry', callback_data: 'mpro:intel' },
@@ -123,14 +117,14 @@ export async function renderExactGroupsDirectory() {
 }
 
 export async function renderExactRunsHistory() {
-  const rec = (await kv.get(MPRO_RUNS_KEY).catch(() => null)) || [];
+  const rec = await recentProLaunches(10);
   const lines = ['🗂️ <b>PRO QUIZ &amp; POLL LAUNCH HISTORY</b>', '━━━━━━━━━━━━━━━━━━'];
   if (!rec.length) {
     lines.push('<i>No Pro Studio launches yet — create one in AI Quiz Studio or Poll Studio!</i>');
   } else {
     for (const r of rec.slice(0, 10)) {
       const badge = r.kind === 'ai_quiz' ? '⚡ AI Quiz' : '📊 Poll';
-      lines.push(`• ${badge}: <b>${escapeHtml(r.title)}</b>\n   └ ${escapeHtml(r.targetTitle || '')} · <code>${r.sent}/${r.total}</code>`);
+      lines.push(`• ${badge}: <b>${escapeHtml(r.title)}</b>\n   └ ${escapeHtml(r.target_title || '')} · <code>${r.sent_items}/${r.total_items}</code>`);
     }
   }
   return {
@@ -544,7 +538,7 @@ export async function handleUiCloneP3MenuCallback(cq) {
       }
     }
     const gRow = await db.select().from(groups).where(eq(groups.id, cid)).get().catch(() => null);
-    await logProLaunch(kind === 'ai' ? 'ai_quiz' : 'poll', kind === 'ai' ? `${d.subject}: ${d.topic || 'NEET'}` : items[0].question, gRow?.title || String(cid), sent, items.length);
+    await logProLaunch(kind === 'ai' ? 'ai_quiz' : 'poll', kind === 'ai' ? `${d.subject}: ${d.topic || 'NEET'}` : items[0].question, cid, gRow?.title || String(cid), items.length, sent, uid);
     await edit({
       text: `✅ <b>Launched ${sent}/${items.length} Poll(s)</b> into <b>${escapeHtml(gRow?.title || String(cid))}</b>!`,
       reply_markup: { inline_keyboard: [[{ text: '🏠 Main Menu', callback_data: 'mpro:home' }]] },

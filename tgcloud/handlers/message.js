@@ -1,3 +1,4 @@
+import { deliverDripStartDeepLink } from '../lib/drip_explanation.js';
 import { recordPrivateStart, sendStartWelcome, buildYptStartReply, notifyYptRegistration, notifyPrivateStart } from '../lib/start_ui.js';
 import { botAccessCommand } from '../lib/bot_access.js';
 import { isPowerEnabled, handlePowerCommand } from '../lib/power.js';
@@ -509,7 +510,9 @@ export default async function (msg) {
     if (cmd === 'start') {
       if (!isPrivate) return;
       await recordPrivateStart(msg.from);
-      const payload = arg.split(/\s+/)[0]?.toLowerCase() || '';
+      const startPayload = arg.split(/\s+/)[0] || '';
+      if (await deliverDripStartDeepLink(msg, startPayload)) return;
+      const payload = startPayload.toLowerCase();
 
       if (payload.startsWith('dmfwd_') && payload.length > 7) {
         await deliverDmForwardDeepLink(msg, payload.slice(6));

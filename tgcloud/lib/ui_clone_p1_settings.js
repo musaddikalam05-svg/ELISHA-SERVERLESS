@@ -1,3 +1,4 @@
+import { enforceToggleLock, enforceParentLock, NO_ACCESS_ALERT } from './settings_rbac.js';
 import { db, kv } from 'sdk';
 import { api } from './tg_api.js';
 import { eq } from 'sdk/db';
@@ -668,7 +669,7 @@ export async function handleUiCloneP1SettingsCallback(cq) {
   const prefix = parts[0];
   const cid = Number(parts[1] || 0);
   if (!cid || !(await canManageGroupSettings(cid, uid))) {
-    await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Admin with Change Group Info required!', show_alert: true }).catch(() => {});
+    await api.answerCallbackQuery({ callback_query_id: cq.id, text: NO_ACCESS_ALERT, show_alert: true }).catch(() => {});
     return true;
   }
 
@@ -691,14 +692,17 @@ export async function handleUiCloneP1SettingsCallback(cq) {
   }
   if (prefix === 'bw_settings') {
     const act = parts[2] || 'open';
+    if (['punish', 'dur'].includes(act) && !await enforceParentLock(cq, cid, 'antispam:words', 'Profanity Filter')) return true;
     const raw = await getGroupSettingsMap(cid);
     const adv = hydrateAdvSettings(raw);
     if (act === 'toggle') {
       const nxt = !Boolean(adv.banned_words_enabled);
+      if (!await enforceToggleLock(cq, cid, 'antispam:words', 'Profanity Filter', nxt)) return true;
       await setGroupSetting(cid, 'banned_words_enabled', nxt ? '1' : '0');
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Profanity Filter ${nxt ? 'ON 🟢' : 'OFF 🔴'}` }).catch(() => {});
     } else if (act === 'ai') {
       const nxt = !parseBoolSetting(raw.bw_ai_detect, true);
+      if (!await enforceToggleLock(cq, cid, 'antispam:bw_ai', 'AI Profanity Detect', nxt)) return true;
       await setGroupSetting(cid, 'bw_ai_detect', nxt ? '1' : '0');
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: `🤖 Disguised Words ${nxt ? 'ON 🟢' : 'OFF 🔴'}` }).catch(() => {});
     } else if (act === 'punish') {
@@ -719,10 +723,12 @@ export async function handleUiCloneP1SettingsCallback(cq) {
   }
   if (prefix === 'flood_settings') {
     const act = parts[2] || 'open';
+    if (['punish', 'limit'].includes(act) && !await enforceParentLock(cq, cid, 'antispam:flood', 'Flood Protection')) return true;
     const raw = await getGroupSettingsMap(cid);
     const curLim = Number(hydrateAdvSettings(raw).flood_limit || 0);
     if (act === 'toggle') {
       const nxt = curLim >= 2 ? 0 : Number(raw.flood_previous_limit || 5);
+      if (!await enforceToggleLock(cq, cid, 'antispam:flood', 'Flood Protection', Boolean(nxt))) return true;
       if (curLim >= 2) await setGroupSetting(cid, 'flood_previous_limit', String(curLim));
       await setGroupSetting(cid, 'flood_limit', String(nxt));
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Flood Protection ${nxt ? 'ON 🟢' : 'OFF 🔴'}` }).catch(() => {});
@@ -744,10 +750,12 @@ export async function handleUiCloneP1SettingsCallback(cq) {
   }
   if (prefix === 'link_settings') {
     const act = parts[2] || 'open';
+    if (['punish', 'scam'].includes(act) && !await enforceParentLock(cq, cid, 'antispam:links', 'Link Restrictions')) return true;
     const raw = await getGroupSettingsMap(cid);
     const adv = hydrateAdvSettings(raw);
     if (act === 'toggle') {
       const nxt = !Boolean(adv.block_links);
+      if (!await enforceToggleLock(cq, cid, 'antispam:links', 'Link Restrictions', nxt)) return true;
       await setGroupSetting(cid, 'block_links', nxt ? '1' : '0');
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Link Restrictions ${nxt ? 'ON 🟢' : 'OFF 🔴'}` }).catch(() => {});
     } else if (act === 'punish' || act === 'scam') {
@@ -764,10 +772,12 @@ export async function handleUiCloneP1SettingsCallback(cq) {
   }
   if (prefix === 'qr_settings') {
     const act = parts[2] || 'open';
+    if (['punish'].includes(act) && !await enforceParentLock(cq, cid, 'antispam:qr', 'QR Code Blocker')) return true;
     const raw = await getGroupSettingsMap(cid);
     const adv = hydrateAdvSettings(raw);
     if (act === 'toggle') {
       const nxt = !Boolean(adv.block_qr);
+      if (!await enforceToggleLock(cq, cid, 'antispam:qr', 'QR Code Blocker', nxt)) return true;
       await setGroupSetting(cid, 'block_qr', nxt ? '1' : '0');
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: `QR Code Blocker ${nxt ? 'ON 🟢' : 'OFF 🔴'}` }).catch(() => {});
     } else if (act === 'punish') {

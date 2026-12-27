@@ -153,3 +153,12 @@ await verify('Python root dispatch keeps give silent and acknowledges inert anno
  const source=readFileSync('tgcloud/handlers/message.js','utf8');
  assert(!source.includes("['qbstats', 'aibank', 'livequestions']"));
 });
+await verify('QR callback records Owner lock and rejects lower-role mutation before persistence',async()=>{
+ await setGroupSetting(group,'block_qr','0');
+ await click('qr_settings:'+group+':toggle');
+ assert.equal((await getGroupSettingsMap(group)).block_qr,'1');
+ logs.length=0;
+ await click('qr_settings:'+group+':toggle',student);
+ assert.equal((await getGroupSettingsMap(group)).block_qr,'1');
+ assert(logs.some(l=>l.m==='answerCallbackQuery'&&l.p.show_alert));
+});

@@ -160,4 +160,25 @@ await verify('Welcome graphemes, disabled animation and YPT result branches',asy
  assert.match(start.buildYptStartReply({},false,'https://test'),/Already Registered/);
  assert.match(start.buildYptStartReply({},null,'https://test'),/temporarily unavailable/);
 });
+const telemetry=await import(entry('lib/menu_telemetry'));
+await verify('Pro launch telemetry exact fields, truncation, durable count and newest-first reads',async()=>{
+ for(let i=0;i<25;i++)await telemetry.logProLaunch('poll','Q'.repeat(130),gid,'G'.repeat(90),3,2,owner);
+ assert.equal(await telemetry.countProLaunches(),25);
+ const rows=await telemetry.recentProLaunches();assert.equal(rows.length,8);assert.equal(rows[0].id,25);
+ assert.equal(rows[0].title.length,120);assert.equal(rows[0].target_title.length,80);
+ assert.equal(rows[0].created_by,owner);assert.equal(rows[0].target_chat_id,gid);assert.equal(rows[0].sent_items,2);assert.equal(rows[0].total_items,3);
+ assert(rows[0].ts>0);assert.equal((await telemetry.recentProLaunches(30)).length,25);
+});
+const drip=await import(entry('lib/drip_explanation'));
+await verify('Drip start seam exact answer authorization, private routing, cached delivery and unavailable fallback',async()=>{
+ const msg={from:{id:42},chat:{id:42,type:'private'}};
+ assert.equal(await drip.deliverDripStartDeepLink(msg,'unknown'),false);
+ assert.equal(await drip.deliverDripStartDeepLink({...msg,chat:{id:gid,type:'supergroup'}},'dripexp_ABC'),true);
+ await drip.deliverDripStartDeepLink(msg,'dripexp_ABC');assert.match(apiCalls.at(-1).p.text,/answer that exact Drip Practice poll/);
+ native.prepare('INSERT INTO drip_poll_answers(poll_id,user_id,is_correct,points) VALUES (?,?,?,?)').run('ABC',42,1,1);
+ await drip.deliverDripStartDeepLink(msg,'dripexp_ABC');assert.match(apiCalls.at(-1).p.text,/couldn.t generate/);
+ native.prepare('INSERT INTO drip_poll_tracking(poll_id,chat_id,question_text,correct_option,explanation) VALUES (?,?,?,?,?)').run('ABC',gid,'A&B?','A','[DRIP_AI_V8] '+ 'Detailed explanation. '.repeat(5));
+ await drip.deliverDripStartDeepLink(msg,'dripexp_ABC');assert.equal(apiCalls.at(-1).p.text,'✅ Your Drip Practice explanation has been sent above.');
+ assert(apiCalls.at(-2).p.text.includes('A&amp;B?'));
+});
 console.log(`${passed} Phase 2 groups passed (${ui.help.length} source-derived help views, ${ui.buttons.length} button cases, ${ui.quotes.length} quotes).`);
