@@ -303,6 +303,8 @@ export default async function (msg) {
     return;
   }
 
+  if (!isPrivate && await checkGroupMessageGuards(msg)) return;
+
   await upsertUserAndGroup(msg);
 
   // Record group/topic message if Topic Auto-Delete is ON (File #124)
@@ -364,8 +366,7 @@ export default async function (msg) {
 
   // Group Guards
   if (!isPrivate) {
-    const blocked = await checkGroupMessageGuards(msg);
-    if (blocked || await handleGroupEngagement(msg)) return;
+    if (await handleGroupEngagement(msg)) return;
   }
 
   // Consume Owner Send-Message / DM-Reply wizard (supports text, photo, video, sticker!)

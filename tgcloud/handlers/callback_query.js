@@ -550,6 +550,24 @@ export default async function (cq) {
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Admin only!', show_alert: true }).catch(() => {});
       return;
     }
+    if (['pun','dur'].includes(act)) {
+      const key = parts[3];
+      if (!Object.hasOwn(hydrateAdvSettings({}), key)) {
+        await api.answerCallbackQuery({callback_query_id:cq.id,text:'Unknown restriction.',show_alert:true});
+        return;
+      }
+      const raw = await getGroupSettingsMap(cid);
+      const choices = act === 'pun' ? ['delete','warn','kick','mute','ban','off'] : [10,30,60,360,720,1440];
+      const storeKey = (act === 'pun' ? 'pun_' : 'dur_') + key;
+      const current = act === 'pun' ? raw[storeKey] || 'delete' : Number(raw[storeKey] || 30);
+      const next = choices[(choices.indexOf(current)+1)%choices.length];
+      await setGroupSetting(cid,storeKey,String(next));
+      await api.answerCallbackQuery({callback_query_id:cq.id,text:String(next)});
+      const page = key.startsWith('media_')?'media':key.startsWith('alpha_')?'alpha':key.startsWith('adult_')?'adult':key==='forwards_allowed'?'forwards':key==='lock_general_topic'?'topic':key.includes('channel')?'channel':'checks';
+      const card = await renderMoreSettingsPage(cid,page);
+      await safeEdit(cq,card.text,card.reply_markup);
+      return;
+    }
     if (act === 'page') {
       await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
       const v = await renderMoreSettingsPage(cid, parts[3] || 'home');
@@ -591,6 +609,7 @@ export default async function (cq) {
       await setAdvSettingsWizard(uid, { chatId: cid, field });
       await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
       const prompts = {
+        must_join_channel: 'Send required channel @username or numeric ID. Send 0 to clear.',
         add_words: '🚫 Send banned words separated by commas or new lines (e.g. <code>spam, scam, abuse</code>):',
         add_command: '✈️ Send custom command in format <code>cmdname | reply text</code>:',
         add_magic: '🎭 Send trigger in format <code>keyword | reply text</code>:',

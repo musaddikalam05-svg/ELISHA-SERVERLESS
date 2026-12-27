@@ -499,7 +499,7 @@ export async function renderSettingsSubPanel(section, chatId) {
 }
 
 // ── 100% COMPLETE 20-PANEL `🎮 More Settings` (Exact Parity with advanced_group_settings.py!) ──
-export async function renderMoreSettingsPage(chatId, page = 'home') {
+async function renderMoreSettingsBase(chatId, page = 'home') {
   const [g, advRaw, bl, bwRows, bsRows, wtRows, apRows, customCmds] = await Promise.all([
     db.select().from(groups).where(eq(groups.id, chatId)).get().catch(() => null),
     getGroupSettingsMap(chatId),
@@ -659,6 +659,7 @@ export async function renderMoreSettingsPage(chatId, page = 'home') {
           [{ text: `Delete Joined Msgs: ${ONOFF(v.delete_joined)}`, callback_data: `adv:${chatId}:tog:delete_joined:delete` }],
           [{ text: `Delete Left Msgs: ${ONOFF(v.delete_left)}`, callback_data: `adv:${chatId}:tog:delete_left:delete` }],
           [{ text: `Delete Pinned Notices: ${ONOFF(v.delete_pinned)}`, callback_data: `adv:${chatId}:tog:delete_pinned:delete` }],
+          [{ text: `Delete Title/Photo Notices: ${ONOFF(v.delete_chat_photo)}`, callback_data: `adv:${chatId}:tog:delete_chat_photo:delete` }],
           [{ text: `Delete /Commands: ${ONOFF(v.delete_commands)}`, callback_data: `adv:${chatId}:tog:delete_commands:delete` }],
           backHome,
         ],
@@ -689,6 +690,8 @@ export async function renderMoreSettingsPage(chatId, page = 'home') {
           [{ text: `🧬 BIO LINK DETECTOR: ${ONOFF(bioOn)}`, callback_data: `el:tog:biolink:${chatId}:checks` }],
           [{ text: '🎛 BIO / CHAT LINK TYPES (Allow/Ban)', callback_data: `ltr:open:bio:${chatId}` }],
           [{ text: `NEED @USERNAME: ${ONOFF(v.need_username)}`, callback_data: `adv:${chatId}:tog:need_username:checks` }],
+          [{ text: `NEED PROFILE PHOTO: ${ONOFF(v.need_photo)}`, callback_data: `adv:${chatId}:tog:need_photo:checks` }],
+          [{ text: '📣 MUST JOIN CHANNEL: ' + (v.must_join_channel || 'NOT SET'), callback_data: `adv:${chatId}:input:must_join_channel` }],
           [{ text: `NO LINKS IN NAME: ${ONOFF(v.no_name_links)}`, callback_data: `adv:${chatId}:tog:no_name_links:checks` }],
           [{ text: `🛡️ BLOCK ADDING BOTS: ${ONOFF(v.block_adding_bots)}`, callback_data: `adv:${chatId}:tog:block_adding_bots:checks` }],
           backHome,
@@ -896,8 +899,9 @@ export async function tryConsumeAdvSettingsWizard(msg) {
   const raw = (msg.text || '').trim();
   if (!raw || raw.startsWith('/')) return false;
 
-  await clearAdvSettingsWizard(uid);
   const cid = Number(wiz.chatId);
+  if (!await canManageGroupSettings(cid, uid)) { await clearAdvSettingsWizard(uid); return true; }
+  await clearAdvSettingsWizard(uid);
 
   if (wiz.field === 'add_words') {
     const words = raw.split(/[\n,]+/).map((w) => w.trim().toLowerCase()).filter(Boolean);
@@ -942,13 +946,17 @@ export async function tryConsumeAdvSettingsWizard(msg) {
     return true;
   }
 
-  if (wiz.field === 'log_channel') {
-    await setGroupSetting(cid, 'log_channel', raw);
-    const v = await renderMoreSettingsPage(cid, 'log');
-    await api.sendMessage({ chat_id: msg.chat.id, text: `✅ Log Channel set to <code>${escapeHtml(raw)}</code>!\n\n${v.text}`, parse_mode: 'HTML', reply_markup: v.reply_markup }).catch(() => {});
+  if (['log_channel','must_join_channel'].includes(wiz.field)) {
+    if (raw !== '0' && !(wiz.field === 'log_channel' ? /^-?\d+$/.test(raw) : /^(?:-?\d+|@[a-zA-Z][a-zA-Z0-9_]{4,})$/.test(raw))) {
+      await setAdvSettingsWizard(uid,wiz);
+      await api.sendMessage({chat_id:msg.chat.id,text:'Send a valid channel ID'+(wiz.field==='must_join_channel'?' or @username':'')+'. Send 0 to clear.'});
+      return true;
+    }
+    await setGroupSetting(cid,wiz.field,raw==='0'?'':raw);
+    const card=await renderMoreSettingsPage(cid,wiz.field==='log_channel'?'log':'checks');
+    await api.sendMessage({chat_id:msg.chat.id,text:card.text,parse_mode:'HTML',reply_markup:card.reply_markup});
     return true;
   }
-
   if (wiz.field === 'leave_text') {
     await setGroupSetting(cid, 'leave_text', raw);
     const v = await renderSettingsSubPanel('leave', cid);
@@ -967,4 +975,23 @@ export async function lookupCustomGroupCommand(chatId, cmdName) {
 
 export async function freeAllChupLockedUsers(chatId) {
   await safeRun(db.delete(chupLocks).where(eq(chupLocks.chatId, chatId)));
+}
+
+// Each restriction keeps its action and duration in the same per-group store.
+export async function renderMoreSettingsPage(chatId, page = 'home') {
+  const card = await renderMoreSettingsBase(chatId, page);
+  const raw = await getGroupSettingsMap(chatId);
+  const buttons = card.reply_markup.inline_keyboard.flat();
+  for (const b of buttons) {
+    const parts = (b.callback_data || '').split(':');
+    if (parts[2] !== 'tog' || !/^(media_|alpha_|adult_|forwards_allowed|need_|no_name_links|block_channel_posts|remove_channel_autoposts|lock_general_topic)/.test(parts[3])) continue;
+    const k = parts[3];
+    const action = raw['pun_' + k] || 'delete';
+    const minutes = Number(raw['dur_' + k] || 30);
+    card.reply_markup.inline_keyboard.splice(-1, 0, [
+      {text: k.replace(/_/g,' ') + ' · ' + action, callback_data: 'adv:' + chatId + ':pun:' + k},
+      {text: minutes + 'm', callback_data: 'adv:' + chatId + ':dur:' + k},
+    ]);
+  }
+  return card;
 }
