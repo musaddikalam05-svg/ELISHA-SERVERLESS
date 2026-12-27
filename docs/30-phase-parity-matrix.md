@@ -883,3 +883,9 @@ Reference: read-only origin/python-ref. Writable branch: main in ELISHA-SERVERLE
 Verification: 14 Phase 2 groups, 8 Phase 1 groups, 12 Settings runtime groups (including newly added Advanced/Chatty member no-mutation tests), both modified JS syntax checks and git diff --check passed. Existing source-derived 71 help/163 button/66 quote cases retained.
 
 Overall lock-gate wiring remains TODO: Advanced block-detail callback family (block:CODE), complete delegated Group AI controls and remaining pending-command/input audit are incomplete. No claim of 100% closure. Downstream body parity remains in Phase 3+ rows. No telemetry, start-link or studio edits; no deploy or live migration. python-ref was not modified.
+
+## Phase 2B-3c gate checkpoint
+
+`advanced_block_gate.js` applies the source block-detail authorization matrix to bview/btog/bpen/bex/brm/brogue before downstream dispatch. Titles were extracted from origin/python-ref advanced_group_settings.py:_ADV_BLOCK_ITEMS, with block:CODE ownership keys and the shared NO_ACCESS_ALERT. View checks roles without requiring lock ownership; toggles enforce ownership; penalty/exemption/removal/rogue-mode edits enforce parent locks. This layer does not implement missing downstream block UI/body behavior. Advanced pending inputs now use fresh-role canApplySettingsInput rather than a cached role check.
+
+Verification: 15 Phase 2 groups, 8 Phase 1 groups, 12 Settings runtime groups, three runtime JS syntax checks and git diff --check pass. Added gate tests exercise Owner/admin/member and locked-parent behavior. Overall gate wiring remains TODO because exhaustive delegated-control/input coverage has not been established; no fake DONE label. No telemetry, start-link or studio edits. python-ref unchanged; no deployment/live migration.

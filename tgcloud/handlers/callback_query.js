@@ -1,3 +1,4 @@
+import { allowAdvancedBlockCallback } from '../lib/advanced_block_gate.js';
 import { enforceToggleLock, advToggleIsTurningOn } from '../lib/settings_rbac.js';
 import { isSettingsCallback, extractSettingsGroupId, getSettingsActorRole, getAccessibleSettingsGroups, NO_ACCESS_ALERT } from '../lib/settings_rbac.js';
 import { GroupRepository } from '../lib/core_repositories.js';
@@ -149,6 +150,7 @@ export default async function (cq) {
   const owner = await isOwner(uid);
 
   if (await isSilentlyBlocked(uid)) return;
+  if (!await allowAdvancedBlockCallback(cq)) return;
   if (await botAccessCallback(cq)) return;
   if (isSettingsCallback(data) && !owner) {
     const gid = extractSettingsGroupId(data);

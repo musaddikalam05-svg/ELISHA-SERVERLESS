@@ -1,3 +1,4 @@
+import { canApplySettingsInput } from './settings_rbac.js';
 import { db, kv } from 'sdk';
 import { api } from './tg_api.js';
 import { eq, and } from 'sdk/db';
@@ -900,7 +901,7 @@ export async function tryConsumeAdvSettingsWizard(msg) {
   if (!raw || raw.startsWith('/')) return false;
 
   const cid = Number(wiz.chatId);
-  if (!await canManageGroupSettings(cid, uid)) { await clearAdvSettingsWizard(uid); return true; }
+  if (!await canApplySettingsInput(cid, uid)) { await clearAdvSettingsWizard(uid); return true; }
   await clearAdvSettingsWizard(uid);
 
   if (wiz.field === 'add_words') {

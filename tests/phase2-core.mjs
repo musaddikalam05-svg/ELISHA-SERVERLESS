@@ -202,4 +202,22 @@ await verify('Night/Class/Emergency/Silence parent locks and pending-input revoc
  assert.equal(await rbac.canApplySettingsInput(gid,33),false);
  memberships.set(`${gid}:33`,{status:'administrator',can_change_info:true});
 });
+const blockGate=await import(entry('lib/advanced_block_gate'));
+await verify('Advanced block/detail owner/admin/member and locked-parent gate matrix',async()=>{
+ rbac.clearSettingsRoleCache();
+ const code='block_bots', key='block:'+code;
+ for(const action of ['bview','btog','bpen','bex','brm','brogue']){
+  assert.equal(await blockGate.allowAdvancedBlockCallback(cq(`adv:${gid}:${action}:${code}:1`,42)),false);
+ }
+ assert.equal(await blockGate.allowAdvancedBlockCallback(cq(`adv:${gid}:btog:${code}:1`)),true);
+ for(const action of ['btog','bpen','bex','brm','brogue']){
+  await rbac.recordSettingEnabled(gid,key,'Block adding bots',owner,'bot_owner','Owner');
+  assert.equal(await blockGate.allowAdvancedBlockCallback(cq(`adv:${gid}:${action}:${code}:0`,33)),false);
+  assert.equal(await blockGate.allowAdvancedBlockCallback(cq(`adv:${gid}:${action}:${code}:0`)),true);
+ }
+ await rbac.clearSettingLock(gid,key);
+ assert.equal(await blockGate.allowAdvancedBlockCallback(cq(`adv:${gid}:btog:${code}:1`,33)),true);
+ assert.equal((await rbac.getSettingLock(gid,key)).locked_by_id,33);
+ await rbac.clearSettingLock(gid,key);
+});
 console.log(`${passed} Phase 2 groups passed (${ui.help.length} source-derived help views, ${ui.buttons.length} button cases, ${ui.quotes.length} quotes).`);
