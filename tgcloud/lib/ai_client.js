@@ -113,7 +113,7 @@ export async function rotateProviderOrder() {
   return nextStr;
 }
 
-export async function askElishaAi({ chatId, userName, prompt, mode = 'group', threadTag = '', maxTokens = 550, personality = 'neutral' }) {
+export async function askElishaAi({ chatId, userName, prompt, mode = 'group', threadTag = '', maxTokens = 550, personality = 'neutral', systemPromptOverride = '' }) {
   const memKey = threadTag ? `ai_mem:${chatId}:${threadTag}` : `ai_mem:${chatId}`;
   const history = mode === 'study_pdf' ? [] : (await kv.get(memKey).catch(() => null)) || [];
   const msgs = [...history.slice(-8), { role: 'user', content: `${userName}: ${prompt}` }];
@@ -142,6 +142,8 @@ export async function askElishaAi({ chatId, userName, prompt, mode = 'group', th
     systemPrompt =
       'You are ELISHA NEET/JEE Exam Revision Engine. Produce ultra-high-yield NCERT revision bullet points / formulas with clean formatting, key values, exceptions, and zero fluff.';
   }
+
+  if (systemPromptOverride) systemPrompt = systemPromptOverride;
 
   const orderRaw = await getEnv('ELISHA_AI_PROVIDER_ORDER', 'groq,cloudflare,gemini,study_pdf');
   const order = orderRaw.split(/[,;\s]+/).map((s) => s.trim().toLowerCase()).filter(Boolean);

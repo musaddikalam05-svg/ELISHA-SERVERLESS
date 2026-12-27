@@ -1,3 +1,4 @@
+import { handleNativeControlCallback } from '../lib/native_controls.js';
 import { allowAdvancedBlockCallback } from '../lib/advanced_block_gate.js';
 import { enforceToggleLock, advToggleIsTurningOn } from '../lib/settings_rbac.js';
 import { isSettingsCallback, extractSettingsGroupId, getSettingsActorRole, getAccessibleSettingsGroups, NO_ACCESS_ALERT } from '../lib/settings_rbac.js';
@@ -60,7 +61,7 @@ import { handlePhase13Callback } from '../lib/phase13_studios.js';
 import { handlePhase14Callback, renderYakeenAnnouncerProStudio } from '../lib/phase14_studios.js';
 import { handlePremiumUiCallback } from '../lib/premium_ui_v102.js';
 import { handleUiCloneP1SettingsCallback } from '../lib/ui_clone_p1_settings.js';
-import { handleDeepP1Callback } from '../lib/deep_p1_settings_live.js';
+import { handleDeepP1Callback, handleCustomizerPopup } from '../lib/deep_p1_settings_live.js';
 import { handleDeepP2LibraryCallback } from '../lib/deep_p2_library_pro.js';
 import { handleDeepP3QuizCallback } from '../lib/deep_p3_quiz_deep.js';
 import { handleDeepP4ManualDelCallback } from '../lib/deep_p4_manual_del.js';
@@ -150,6 +151,8 @@ export default async function (cq) {
   const owner = await isOwner(uid);
 
   if (await isSilentlyBlocked(uid)) return;
+  if (await handleNativeControlCallback(cq)) return;
+  if (await handleCustomizerPopup(cq)) return;
   if (!await allowAdvancedBlockCallback(cq)) return;
   if (await botAccessCallback(cq)) return;
   if (isSettingsCallback(data) && !owner) {

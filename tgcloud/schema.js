@@ -1416,3 +1416,28 @@ export const groupAiModes = table('group_ai_modes', {
 export const nativeModeSettings = table('native_mode_settings', {
   key: text('key').primaryKey(), value: text('value').notNull(), updatedAt: text('updated_at').notNull(),
 });
+export const secretaryConnections = table('secretary_connections', {
+  bcId: text('bc_id').primaryKey(), userId: integer('user_id').notNull().default(0), userName: text('user_name').notNull().default(''),
+  canReply: integer('can_reply').notNull().default(0), isEnabled: integer('is_enabled').notNull().default(1), updatedAt: text('updated_at').notNull(),
+});
+export const secretaryDeletedLogs = table('secretary_deleted_logs', {
+  id: integer('id').primaryKey({autoIncrement:true}),bcId:text('bc_id').notNull().default(''),chatId:integer('chat_id').notNull().default(0),messageId:integer('message_id').notNull().default(0),senderName:text('sender_name').notNull().default(''),deletedText:text('deleted_text').notNull().default(''),createdAt:text('created_at').notNull(),
+});
+export const bot2botWhitelist = table('bot2bot_whitelist', {
+  botIdentifier:text('bot_identifier').primaryKey(),label:text('label').notNull().default(''),addedAt:text('added_at').notNull(),
+});
+export const secretaryBusinessCache = table('secretary_business_cache', {
+  chatId:integer('chat_id').notNull(),messageId:integer('message_id').notNull(),text:text('text').notNull(),
+},t=>[primaryKey({columns:[t.chatId,t.messageId]})]);
+export const nativeControlCounters = table('native_control_counters', {
+  key:text('key').primaryKey(),value:integer('value').notNull().default(0),
+});
+export const settingsMessageCustomizers = table('settings_message_customizers', {
+  chatId:integer('chat_id').notNull(),kind:text('kind').notNull(),data:text('data').notNull(),
+},t=>[primaryKey({columns:[t.chatId,t.kind]})]);
+
+export const managedBots = table('managed_bots', {
+ botId: integer('bot_id').primaryKey(), botUsername: text('bot_username').notNull().default(''), botName: text('bot_name').notNull().default(''),
+ ownerUserId: integer('owner_user_id').notNull().default(0), botToken: text('bot_token').notNull().default(''), status: text('status').notNull().default('active'),
+ createdAt: text('created_at').notNull(), updatedAt: text('updated_at').notNull(),
+});

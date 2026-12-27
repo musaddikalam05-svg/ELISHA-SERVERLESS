@@ -1,3 +1,5 @@
+import {handleNativeBotTraffic} from '../lib/native_bot_firewall.js';
+import { handleNativeControlCommand, consumeNativeOwnerInput, clearNativeOwnerInput } from '../lib/native_controls.js';
 import { getGroupAiModes, setGroupAiMode, groupAiPersonality } from '../lib/group_ai_settings.js';
 import { deliverDripStartDeepLink } from '../lib/drip_explanation.js';
 import { recordPrivateStart, sendStartWelcome, buildYptStartReply, notifyYptRegistration, notifyPrivateStart } from '../lib/start_ui.js';
@@ -82,7 +84,7 @@ import { clearUiCloneP7Wizards, renderExactCountdownStudio, renderExactDmEngineV
 import { addDoubtSolverTargetSlot, clearUiCloneP8Wizards, renderExactBatchPlanner, renderExactDoubtSolverPanel, renderExactNativeModesHub10, renderExactStudyTrackerPro, renderExactYakeenAnnouncerHome, tryConsumeUiCloneP8Wizard } from '../lib/ui_clone_p8_planners.js';
 import { clearUiCloneP9Wizards, renderExactAnimReactionsPanel, renderExactChatAutomationPro, renderExactOcmPicker, renderExactSangmataDashboard, renderExactSrxGlobalHub, renderExactVoiceStudioV59, renderExactWordStickerPro, tryConsumeUiCloneP9Wizard } from '../lib/ui_clone_p9_advanced.js';
 import { renderSyncAuditCard } from '../lib/ui_clone_p10_audit.js';
-import { shouldJumpIn, sendCustomGreeting, clearDeepP1Wizards, renderApprovedMembersListCard, renderBotAccessGroupPicker, renderMenuAccessList, tryConsumeDeepP1Wizard } from '../lib/deep_p1_settings_live.js';
+import { shouldJumpIn, saveCustomMsgCfg, sendCustomGreeting, clearDeepP1Wizards, renderApprovedMembersListCard, renderBotAccessGroupPicker, renderMenuAccessList, tryConsumeDeepP1Wizard } from '../lib/deep_p1_settings_live.js';
 import { clearDeepP2Wizards, renderAutoGuardHome, renderBrowseLibraryHome, renderLiveQuestionsDashboard, tryConsumeDeepP2Wizard } from '../lib/deep_p2_library_pro.js';
 import { renderAutoQuizWeekPlanner, renderReportsInbox } from '../lib/deep_p3_quiz_deep.js';
 import { clearDeepP4Wizards, renderDeleteBotGroupPicker, renderManualMessageHome, tryConsumeDeepP4Wizard } from '../lib/deep_p4_manual_del.js';
@@ -289,11 +291,15 @@ export default async function (msg) {
   if (await handlePowerCommand(msg)) return;
   if (!await isPowerEnabled()) return;
   if (!msg || !msg.chat) return;
+  if (await handleNativeBotTraffic(msg)) return;
   const chatId = msg.chat.id;
   const isPrivate = msg.chat.type === 'private';
   const threadId = msg.message_thread_id || 0;
   const userId = msg.from?.id || 0;
   const text = (msg.text || msg.caption || '').trim();
+
+  if (await consumeNativeOwnerInput(msg)) return;
+  if (await handleNativeControlCommand(msg)) return;
 
   // A silenced member must still be able to leave. Never act for anonymous senders.
   if (/^\/kickme(?:@(\w+))?(?:\s|$)/i.test(text)) {
@@ -457,6 +463,7 @@ export default async function (msg) {
       return;
     }
     if (cmd === 'cancel' || cmd === 'uicancel') {
+      await clearNativeOwnerInput(userId);
       await clearEasyBtnWizard(userId);
       await clearVideoStoryWizard(userId);
       await clearOwnerStudioWizards(userId);
@@ -1634,8 +1641,9 @@ export default async function (msg) {
         await setGroupSetting(chatId, 'leaderboard_thread_id', String(threadId));
         await sendTempReply(chatId, `🏆 Bound topic <code>${threadId || 'General'}</code> for Live Leaderboards.`, { threadId });
       } else if (cmd === 'topic_welcome') {
-        await setGroupSetting(chatId, 'welcome_thread_id', String(threadId));
-        await sendTempReply(chatId, `👋 Bound topic <code>${threadId || 'General'}</code> for Welcome Cards.`, { threadId });
+        if(!owner)return;
+        await saveCustomMsgCfg(chatId,'welcome',{threadId:threadId || null});
+        await api.sendMessage({chat_id:chatId,text:`✅ <b>Welcome Topic set to ${threadId?`Topic <code>#${threadId}</code>`:'General'}!</b>`,parse_mode:'HTML'});
       } else if (cmd === 'excepexamtopic') {
         await setGroupSetting(chatId, `exempt_topic_${threadId}`, '1');
         await sendTempReply(chatId, `✅ Topic <code>${threadId || 'General'}</code> exempted from Night/Emergency Mute.`, { threadId });

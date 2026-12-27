@@ -1,0 +1,9 @@
+// Exact prompt text from settings_live_actions.py on origin/python-ref.
+export const customizerPrompts = {
+  "w_text": "<b>{owner_name}</b>, send now the message you want to set!\n\nYou can use <b>HTML</b> and:\n• <code>{ID}</code> = user ID\n• <code>{NAME}</code> = user name\n• <code>{SURNAME}</code> = user surname\n• <code>{NAMESURNAME}</code> = name and surname\n• <code>{LANG}</code> = user language\n• <code>{DATE}</code> = current date\n• <code>{TIME}</code> = current time\n• <code>{WEEKDAY}</code> = week day\n• <code>{MENTION}</code> = link to the user profile\n• <code>{USERNAME}</code> = username\n• <code>{GROUPNAME}</code> = group name\n• <code>{RULES}</code> = group regulation",
+  "w_media": "👉 <b>Send now the media</b> (photos, videos, GIFs, stickers, documents) you want to set.\n<i>You can also enter a caption.</i>",
+  "w_buttons": "👉 <b>Set the buttons to be placed under the message</b>\nSend a message structured as follows:\n\n• <b>Add a single button:</b>\n<code>Button title - t.me/LinkExample</code>\n\n• <b>Add multiple buttons on a single line:</b>\n<code>Button 1 - t.me/Link1 &amp;&amp; Button 2 - t.me/Link2</code>\n\n• <b>Add multiple rows of buttons:</b>\n<code>Button 1 - t.me/Link1\nButton 2 - t.me/Link2</code>\n\n<u>Special buttons</u>\n• <b>Popup toast:</b>\n<code>Button title - popup: Popup text</code>\n• <b>Alert modal:</b>\n<code>Button title - alert: Alert text</code>",
+  "l_text": "📄 <b>Set Leave Text</b>\n\nSend your custom leave message (Telegram <b>Quotes</b>, Bold, Italic &amp; HTML supported!).\nPlaceholders: <code>{NAME}</code>, <code>{MENTION}</code>, <code>{USERNAME}</code>, <code>{GROUPNAME}</code>\nSend <code>/cancel</code> to keep unchanged.",
+  "l_media": "📸 <b>Set Leave Media</b>\n\nSend a Photo, Video, GIF, Document or Sticker.",
+  "l_buttons": "🔡 <b>Set Leave Buttons</b>\n\nFormat: <code>Button Name - https://t.me/YourLink</code>\nUse <code>&&</code> for same row, new line for next row."
+};

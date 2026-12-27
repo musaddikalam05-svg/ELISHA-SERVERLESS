@@ -186,7 +186,7 @@ export async function renderExactGroupSettingsPanel(chatId, showSwitchBtn = true
   const floodOn = Number(adv.flood_limit || 0) >= 3;
   const linksOn = Boolean(adv.block_links);
   const qrOn = Boolean(adv.block_qr);
-  const muteOn = Boolean(g?.muteEnabled || tsRow?.enabled);
+  const muteOn = Boolean(g?.muteEnabled);
   const emergencyOn = Boolean(adv.emergency_mute);
   const welcomeOn = Boolean(g?.welcomeEnabled);
 
@@ -199,7 +199,7 @@ export async function renderExactGroupSettingsPanel(chatId, showSwitchBtn = true
 
   const dot = (v) => (v ? '🟢' : '⚪');
   const activeCount = [floodOn, linksOn, wordsOn, qrOn, muteOn, nightOn, dayOn, welcomeOn].filter(Boolean).length;
-  const examTarget = escapeHtml(adv.exam_target || 'NEET');
+  const examTarget = escapeHtml(g?.examTarget || 'NEET');
   const floodLim = Number(adv.flood_limit || 5);
 
   const text =
@@ -211,7 +211,7 @@ export async function renderExactGroupSettingsPanel(chatId, showSwitchBtn = true
     '━━━━━━━━━━━━━━━━━━\n\n' +
     '—\n\n' +
     '🛡️ <b>Protection</b>\n' +
-    `${dot(floodOn)} Anti-flood  <i>(limit ${floodLim})</i>\n` +
+    `${dot(floodOn)} Anti-flood  <i>(limit 5)</i>\n` +
     `${dot(linksOn)} Link filter\n` +
     `${dot(wordsOn)} Foul-language filter\n` +
     `${dot(qrOn)} QR code blocker\n` +
@@ -221,7 +221,7 @@ export async function renderExactGroupSettingsPanel(chatId, showSwitchBtn = true
     `${dot(dayOn)} Class Mode  <i>(${formatMinuteClock(dayStart)} – ${formatMinuteClock(dayEnd)})</i>\n\n` +
     '💬 <b>Community</b>\n' +
     `${dot(welcomeOn)} Welcome greetings\n` +
-    `⚠️ Warn limit — <b>${adv.warn_limit || 5}</b>\n\n` +
+    `⚠️ Warn limit — <b>${g?.warnLimit || 5}</b>\n\n` +
     '<i>Pick a section below to configure ↓</i>';
 
   const kb = [
@@ -246,12 +246,12 @@ export async function renderExactGroupSettingsPanel(chatId, showSwitchBtn = true
       { text: '⚙️ Settings & Utility', callback_data: `settings_utility:${chatId}` },
     ],
     [{ text: '📢 Tagging & Broadcast', callback_data: `settings_broadcast:${chatId}` }],
-    [{ text: `🧬 Exam Target: ${examTarget}`, callback_data: `settings_section:${chatId}:neet` }],
+    [{ text: '🧬 Exam Target: NEET', callback_data: `settings_section:${chatId}:neet` }],
     [{ text: '✨ Premium', callback_data: `settings_section:${chatId}:premium` }],
     [{ text: '⚡ Easy Buttons Studio (64+ Slots)', callback_data: `ebtn:hub:${chatId}` }],
     [{ text: '🎮 More Settings', callback_data: `adv:${chatId}:page:home` }],
   ];
-  if (showSwitchBtn) kb.push([{ text: '🔄 Switch group', callback_data: 'menu_settings' }]);
+  kb.push([{ text: '🔄 Switch group', callback_data: 'menu_settings' }]);
   return { text, reply_markup: { inline_keyboard: kb } };
 }
 

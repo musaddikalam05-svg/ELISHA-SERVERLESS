@@ -13,7 +13,7 @@ const dsl={
  primaryKey:({columns})=>({pk:columns}),
  index:name=>({on:(...columns)=>({name,columns})}),
  uniqueIndex:name=>({on:(...columns)=>({name,columns,unique:true})}),
- eq:(c,v)=>({c,v}),and:(...preds)=>preds
+ desc:c=>c,asc:c=>c,lt:(c,v)=>({c,v}),eq:(c,v)=>({c,v}),and:(...preds)=>preds
 };
 dsl.table=(name,cols,build)=>{
  const constraints=build?build(cols):[];
@@ -30,7 +30,23 @@ const db={
  async all(query,bindings){return native.prepare(query).all(clean(bindings));},
  async get(query,bindings){return native.prepare(query).get(clean(bindings)) || null;},
  async run(query,bindings){const s=native.prepare(query);if(/RETURNING/i.test(query)){const rows=s.all(clean(bindings));return {rows,rowsAffected:rows.length};}const result=s.run(clean(bindings));return {rows:[],rowsAffected:result.changes};},
- select(){let table,predicate;return {from(t){table=t;return this},where(p){predicate=p;return this},async get(){return db.get('SELECT * FROM '+table.tableName+' WHERE '+predicate.c.name+'=:id',{':id':predicate.v});}};}
+ select(){let table,pred;const run=()=>{
+  const items=pred?(Array.isArray(pred)?pred.flat(Infinity):[pred]):[];
+  const fields=Object.entries(table).filter(([k,c])=>k!=='tableName'&&c?.name).map(([key,c])=>'"'+c.name+'" AS "'+key+'"').join(',');
+  const sql='SELECT '+fields+' FROM '+table.tableName+(items.length?' WHERE '+items.map((p,i)=>'"'+p.c.name+'"=:v'+i).join(' AND '):'');
+  const bind=Object.fromEntries(items.map((p,i)=>[':v'+i,p.v]));return db.all(sql,bind);
+ };return {from(t){table=t;return this},where(p){pred=p;return this},async get(){return (await run())[0]||null;},async all(){return run();}};}
+
+ ,insert(table){let data,conflict;return {
+  values(value){data=value;return this},onConflictDoUpdate(value){conflict=value;return this},
+  async run(){
+   const entries=Object.entries(data),params=Object.fromEntries(entries.map(([key,value],i)=>[':v'+i,value]));
+   const columns=entries.map(([key])=>'"'+table[key].name+'"').join(','),values=entries.map((_,i)=>':v'+i).join(',');
+   let sql='INSERT INTO '+table.tableName+' ('+columns+') VALUES ('+values+')';
+   if(conflict){const target=(Array.isArray(conflict.target)?conflict.target:[conflict.target]).map(c=>'"'+c.name+'"').join(',');const sets=Object.entries(conflict.set).map(([key,value],i)=>{params[':s'+i]=value;return '"'+table[key].name+'"=:s'+i});sql+=' ON CONFLICT('+target+') DO UPDATE SET '+sets.join(',');}
+   return db.run(sql,params);
+  }
+ };}
 };
 const values=new Map(),apiCalls=[];
 const kv={async get(k){return structuredClone(values.get(k)??null)},async set(k,v){values.set(k,structuredClone(v));},async add(k,v){if(values.has(k))return false;values.set(k,v);return true;},async delete(k){values.delete(k);}};
@@ -47,12 +63,14 @@ const api=new Proxy({},{get:(_,m)=>async p=>{
 }});
 globalThis.phase1={dsl,sdk:{db,kv,api,tasks:{async enqueue(){}}}};
 registerHooks({resolve(s,c,n){
- if(s==='sdk/db')return {url:'data:text/javascript,export const {table,integer,text,real,boolean,json,index,uniqueIndex,primaryKey,sql,eq,and}=globalThis.phase1.dsl',shortCircuit:true};
- if(s==='sdk')return {url:'data:text/javascript,export const {db,kv,api,tasks}=globalThis.phase1.sdk',shortCircuit:true};
+ if(s==='sdk/db')return {url:'data:text/javascript,export const {table,integer,text,real,boolean,json,index,uniqueIndex,primaryKey,sql,eq,and,desc,asc,lt}=globalThis.phase1.dsl',shortCircuit:true};
+ if(s==='sdk')return {url:'data:text/javascript,export const {db,kv,api,tasks,fetch,cache}=globalThis.phase1.sdk;export class InputFile{constructor(bytes,name){this.bytes=bytes;this.name=name;}}',shortCircuit:true};
  if(s.endsWith('/tg_api.js'))return {url:'data:text/javascript,export const api=globalThis.phase1.sdk.api',shortCircuit:true};
  return n(s,c);
 }});
 const entry=s=>pathToFileURL(process.cwd()+'/tgcloud/'+s+'.js');
+globalThis.phase1.sdk.cache=kv;
+kv.compareAndSwap=async(key,old,value)=>{if(JSON.stringify(await kv.get(key))!==JSON.stringify(old))return {ok:false};await kv.set(key,value);return {ok:true};};
 const schema=await import(entry('schema'));
 
 
@@ -94,5 +112,108 @@ await verify('Live group switcher role filter preserves all accessible groups an
  for(const row of rows)memberships.set(`${row.id}:33`,{status:'administrator',can_change_info:true});
  const allowed=await roles.getAccessibleSettingsGroups(33,rows);assert.equal(allowed.length,25);assert.equal(allowed[0].title,'01');
  assert.deepEqual(await roles.getAccessibleSettingsGroups(42,rows),[]);
+});
+const nativeControls=await import(entry('lib/native_controls'));
+const nativeFirewall=await import(entry('lib/native_bot_firewall'));
+const nativeOwner=8949872235;
+const callback=(data,id=nativeOwner)=>({id:'test',data,from:{id},message:{chat:{id,type:'private'},message_id:1}});
+await verify('Native Secretary/Bot2Bot Owner callbacks, pending save/cancel and exact replies',async()=>{
+ apiCalls.length=0;await nativeControls.handleNativeControlCallback(callback('nmsec:away',42));assert.equal(apiCalls.at(-1).p.text,'Owner only.');
+ await nativeControls.handleNativeControlCallback(callback('nmsec:away'));assert(await modes.getModeBool('secretary_away_mode'));
+ await nativeControls.handleNativeControlCallback(callback('nmsec:editaway'));
+ assert(await nativeControls.consumeNativeOwnerInput({from:{id:nativeOwner},chat:{id:nativeOwner,type:'private'},text:'x'.repeat(650)}));
+ assert.equal((await modes.getModeFlag('secretary_away_text')).length,600);
+ assert.equal(apiCalls.at(-1).p.text,'✅ Updated Secretary Away Auto-Reply message!');
+ await nativeControls.handleNativeControlCallback(callback('nmb2b:add'));
+ await nativeControls.consumeNativeOwnerInput({from:{id:nativeOwner},chat:{id:nativeOwner,type:'private'},text:'@@Trusted_Bot'});
+ assert(native.prepare('SELECT * FROM bot2bot_whitelist WHERE bot_identifier=?').get('trusted_bot'));
+ await nativeControls.handleNativeControlCallback(callback('nmsec:editaway'));
+ await nativeControls.consumeNativeOwnerInput({from:{id:nativeOwner},chat:{id:nativeOwner,type:'private'},text:'cancel'});assert.equal(apiCalls.at(-1).p.text,'✖️ Cancelled.');
+});
+await verify('Native business connection, away reply and recovered deletion alert persist in SQLite',async()=>{
+ await nativeControls.recordNativeBusinessConnection({id:'business',user:{id:123,first_name:'Business'},rights:{can_reply:true},is_enabled:true});
+ assert.equal(native.prepare('SELECT can_reply FROM secretary_connections WHERE bc_id=?').get('business').can_reply,1);
+ await modes.setModeFlag('secretary_away_text','Away reply');await modes.setModeFlag('secretary_away_mode','1');
+ await nativeControls.nativeBusinessAway({business_connection_id:'business',from:{id:123,is_bot:false},chat:{id:123}});
+ assert.equal(apiCalls.at(-1).p.text,'Away reply');assert.equal(apiCalls.at(-1).p.business_connection_id,'business');
+ await nativeControls.cacheNativeBusinessMessage({chat:{id:123},message_id:8,text:'Recovered <text>'});
+ await nativeControls.nativeDeletedBusinessMessages({business_connection_id:'business',chat:{id:123,first_name:'Sender'},message_ids:[8]});
+ assert.equal(native.prepare('SELECT deleted_text FROM secretary_deleted_logs ORDER BY id DESC LIMIT 1').get().deleted_text,'Recovered <text>');
+ assert(apiCalls.at(-1).p.text.includes('Recovered &lt;text&gt;'));assert.equal(apiCalls.at(-1).p.chat_id,nativeOwner);
+});
+await verify('Bot-to-Bot firewall enforces whitelist, duplicate suppression and circuit breaker',async()=>{
+ assert.deepEqual(await nativeFirewall.evaluateNativeBotMessage(-771,0,99,'untrusted','Hello'),[false,'not_in_whitelist']);
+ assert.deepEqual(await nativeFirewall.evaluateNativeBotMessage(-771,0,99,'trusted_bot','One'),[true,'ok']);
+ assert.deepEqual(await nativeFirewall.evaluateNativeBotMessage(-771,0,99,'trusted_bot','One'),[false,'duplicate_loop_blocked']);
+ assert.deepEqual(await nativeFirewall.evaluateNativeBotMessage(-771,0,99,'trusted_bot','Two'),[true,'ok']);
+ assert.match((await nativeFirewall.evaluateNativeBotMessage(-771,0,99,'trusted_bot','Three'))[1],/max_consecutive_turns/);
+ assert.equal((await nativeFirewall.evaluateNativeBotMessage(-771,0,99,'trusted_bot','Four'))[1],'circuit_breaker_cooldown');
+ assert(native.prepare("SELECT value FROM native_control_counters WHERE key='b2b_blocked'").get().value>=3);
+});
+const live=await import(entry('lib/deep_p1_settings_live'));
+await verify('Welcome/leave cards, topic customizer and large SQL config round-trip',async()=>{
+ const group=-887766;
+ native.prepare('INSERT INTO groups(id,title,chat_type,is_approved,is_bot_admin,created_at,updated_at,welcome_enabled) VALUES (?,?,?,?,?,?,?,?)').run(group,'Settings','supergroup',1,1,0,0,1);
+ await live.saveCustomMsgCfg(group,'welcome',{text:'Welcome',mode:'first',delLast:true,threadId:77});
+ const card=await live.renderLiveWelcomeHome(group);assert(card.text.includes('<b>Status:</b> On ✅'));
+ assert.equal(card.reply_markup.inline_keyboard[2][1].text,'1️⃣ Send 1st join ✅');
+ const custom=await live.renderCustomMsgBuilder(group,'welcome');assert(custom.text.includes('Topic: <code>#77</code>'));assert(custom.reply_markup.inline_keyboard.flat().some(b=>b.callback_data==='wcustom:'+group+':topic'));
+ await live.saveCustomMsgCfg(group,'leave',{text:'x'.repeat(70000),threadId:55});
+ assert.equal((await live.getCustomMsgCfg(group,'leave')).text.length,70000);
+ const leave=await live.renderLiveLeaveHome(group);assert(leave.text.startsWith('🚪 <b>Leave Message</b>'));
+});
+const customizer=await import(entry('lib/settings_customizer'));
+await verify('Rich HTML preserves UTF-16 entities, premium emoji, quotes and manual tags',async()=>{
+ assert.equal(customizer.extractSettingsHtml({text:'<b>Manual</b>'}),'<b>Manual</b>');
+ assert.equal(customizer.extractSettingsHtml({text:'😀 bold &',entities:[{type:'custom_emoji',offset:0,length:2,custom_emoji_id:'123'},{type:'bold',offset:3,length:4}]}),'<tg-emoji emoji-id="123">😀</tg-emoji> <b>bold</b> &amp;');
+ assert.equal(customizer.extractSettingsHtml({text:'Quoted',entities:[{type:'blockquote',offset:0,length:6}]}),'<blockquote>Quoted</blockquote>');
+ assert.equal(customizer.extractSettingsHtml({text:'let x=1;',entities:[{type:'pre',offset:0,length:8,language:'js'}]}),'<pre><code class="language-js">let x=1;</code></pre>');
+});
+await verify('Python button grammar preserves rows, shorthand URLs, popup/alert data and styles',async()=>{
+ const parsed=customizer.parseSettingsButtons('Channel - t.me/YourChannel && Rules - popup: Follow rules\nAlert | alert: Be kind\nNews @channel');
+ assert.deepEqual(parsed.map(r=>r.length),[2,1,1]);assert.equal(parsed[0][0].value,'https://t.me/YourChannel');
+ const markup=customizer.settingsButtonMarkup(-887766,parsed);assert.equal(markup.inline_keyboard[0][1].callback_data,'wbtn:-887766:0:1');assert.equal(parsed[1][0].type,'alert');
+ await live.saveCustomMsgCfg(-887766,'welcome',{buttons:parsed,buttonsRaw:'original'});
+ await live.handleCustomizerPopup({id:'public',from:{id:41},data:'wbtn:-887766:1:0'});assert.equal(apiCalls.at(-1).p.text,'Be kind');assert.equal(apiCalls.at(-1).p.show_alert,true);
+ const rendered=customizer.renderSettingsPlaceholders('{NAME} {SURNAME} {MENTION} {USERNAME} {GROUPNAME} {unknown}',{id:6,first_name:'A & B',last_name:'C',username:'abc'},'Group <title>');assert(rendered.includes('A &amp; B C'));assert(rendered.includes('tg://user?id=6'));assert(rendered.endsWith('Group &lt;title&gt; {unknown}'));
+});
+const cq=(data,id=nativeOwner)=>({id:'customizer',from:{id,first_name:'Owner'},message:{chat:{id},message_id:1},data});
+await verify('Customizer prompts, text/buttons/media inputs, retries and denied-input silence',async()=>{
+ const group=-887766;memberships.set(`${group}:700`,{status:'administrator'});roles.clearSettingsRoleCache(group);
+ await live.handleDeepP1Callback(cq(`wcustom:${group}:text`));assert(apiCalls.at(-1).p.text.startsWith('<b>Owner</b>, send now the message you want to set!'));
+ await live.tryConsumeDeepP1Wizard({from:{id:nativeOwner},chat:{id:nativeOwner,type:'private'},text:'Bold',entities:[{type:'bold',offset:0,length:4}]});
+ assert.equal((await live.getCustomMsgCfg(group,'welcome')).text,'<b>Bold</b>');assert(apiCalls.at(-1).p.text.startsWith('✅ <b>Welcome text saved!</b>'));
+ await live.handleDeepP1Callback(cq(`wcustom:${group}:buttons`));
+ await live.tryConsumeDeepP1Wizard({from:{id:nativeOwner},chat:{id:nativeOwner,type:'private'},text:'invalid'});assert(apiCalls.at(-1).p.text.startsWith('❌ Invalid format.'));assert(await kv.get(`elisha:dp1_wiz:${nativeOwner}`));
+ await live.tryConsumeDeepP1Wizard({from:{id:nativeOwner},chat:{id:nativeOwner,type:'private'},text:'Channel - @channel'});assert.equal((await live.getCustomMsgCfg(group,'welcome')).buttons[0][0].value,'https://t.me/channel');
+ for(const type of ['photo','video','animation','document','sticker']){
+  await live.handleDeepP1Callback(cq(`wcustom:${group}:media`));
+  await live.tryConsumeDeepP1Wizard({from:{id:nativeOwner},chat:{id:nativeOwner,type:'private'},...(type==='photo'?{photo:[{file_id:'photo'}]}:{[type]:{file_id:type}})});
+  assert.equal((await live.getCustomMsgCfg(group,'welcome')).mediaType,type);
+  await live.handleDeepP1Callback(cq(`wcustom:${group}:see_media`));assert.equal(apiCalls.at(-1).m,'send'+type[0].toUpperCase()+type.slice(1));
+ }
+ const before=apiCalls.length;await kv.set('elisha:dp1_wiz:41',{kind:'wcustom_text',gid:group});await live.tryConsumeDeepP1Wizard({from:{id:41},chat:{id:41,type:'private'},text:'Denied'});assert(!apiCalls.slice(before).some(c=>['sendMessage','editMessageText'].includes(c.m)));assert.equal(await kv.get('elisha:dp1_wiz:41'),null);
+});
+await verify('Delete-last ownership lock, silent configuration changes and media sender dispatch',async()=>{
+ const group=-887766;memberships.set(`${group}:700`,{status:'administrator'});memberships.set(`${group}:501`,{status:'administrator',can_change_info:true});memberships.set(`${group}:502`,{status:'administrator',can_change_info:true});roles.clearSettingsRoleCache(group);
+ await live.saveCustomMsgCfg(group,'welcome',{delLast:false});
+ await live.handleDeepP1Callback(cq(`wcustom:${group}:del_last`,501));assert.equal((await live.getCustomMsgCfg(group,'welcome')).delLast,true);
+ const at=apiCalls.length;await live.handleDeepP1Callback(cq(`wcustom:${group}:del_last`,502));assert.equal((await live.getCustomMsgCfg(group,'welcome')).delLast,true);assert(apiCalls.slice(at).some(c=>c.m==='answerCallbackQuery'&&c.p.show_alert&&c.p.text.startsWith('✨ Locked!')));
+ await live.handleDeepP1Callback(cq(`wcustom:${group}:del_last`));assert.equal((await live.getCustomMsgCfg(group,'welcome')).delLast,false);
+ assert(!apiCalls.slice(at).some(c=>c.m==='sendMessage'&&c.p.chat_id===group));
+ const sent=apiCalls.length;await customizer.sendSettingsMedia(api,{chat_id:group},'sticker','file','Caption');assert.equal(apiCalls[sent].m,'sendSticker');assert.equal(apiCalls[sent+1].m,'sendMessage');
+});
+await verify('Managed-bot SQL upserts preserve token/name, exact panel layout and owner-only deletion',async()=>{
+ await nativeControls.saveManagedBot(809,'@helper_bot','Helper',nativeOwner,'fixture-token');await nativeControls.saveManagedBot(809,'','',nativeOwner,'');
+ const stored=native.prepare('SELECT * FROM managed_bots WHERE bot_id=809').get();assert.equal(stored.bot_username,'helper_bot');assert.equal(stored.bot_token,'fixture-token');
+ const panel=await nativeControls.renderManagedBots();assert(panel.text.includes('<b>Managed Sub-Bots:</b> <code>1</code>'));assert(panel.reply_markup.inline_keyboard[0][0].url.startsWith('https://t.me/newbot/Elisha_m_bot/elisha_helper_'));
+ await nativeControls.handleNativeControlCallback(cq('nmbm:del:809',41));assert(native.prepare('SELECT * FROM managed_bots WHERE bot_id=809').get());assert.equal(apiCalls.at(-1).p.text,'Owner only.');
+ await nativeControls.handleNativeControlCallback(cq('nmbm:del:809'));assert.equal(native.prepare('SELECT * FROM managed_bots WHERE bot_id=809').get(),undefined);
+});
+await verify('Source native hub layout, owner denial and durable callback mode toggles',async()=>{
+ const view=await nativeControls.renderNativeModesHub();assert.equal(view.reply_markup.inline_keyboard.length,5);assert.equal(view.reply_markup.inline_keyboard[3][0].callback_data,'nmmodes:open:mybots');
+ assert(view.text.includes('Inline-Style Callbacks:</b> 🟢 ACTIVE'));const before=await modes.getModeBool('secretary_mode');
+ await nativeControls.handleNativeControlCallback(cq('nmmodes:tog:secretary_mode',41));assert.equal(await modes.getModeBool('secretary_mode'),before);
+ await nativeControls.handleNativeControlCallback(cq('nmmodes:tog:secretary_mode'));assert.equal(await modes.getModeBool('secretary_mode'),!before);assert(apiCalls.some(c=>c.m==='answerCallbackQuery'&&c.p.text===`secretary_mode: ${!before?'ON':'OFF'}`));
 });
 console.log(`PASS ${groups} Phase 3 group-state integration groups`);

@@ -1,3 +1,5 @@
+import {extractSettingsHtml,parseSettingsButtons,settingsButtonMarkup,renderSettingsPlaceholders,sendSettingsMedia} from './settings_customizer.js';
+import {customizerPrompts} from './settings_customizer_prompts.js';
 import { getGroupAiModes } from './group_ai_settings.js';
 import { canApplySettingsInput, enforceParentLock, enforceToggleLock } from './settings_rbac.js';
 import { db, kv, tasks, cache } from 'sdk';
@@ -100,18 +102,18 @@ async function saveLiveCfg(gid, patch) {
   return next;
 }
 
-async function getCustomMsgCfg(gid, kind = 'welcome') {
+export async function getCustomMsgCfg(gid, kind = 'welcome') {
   const key = kind === 'leave' ? LCUSTOM_KEY(gid) : WCUSTOM_KEY(gid);
-  const s = await kv.get(key).catch(() => null);
-  const def = { text: '', mediaFileId: '', mediaType: '', buttons: [], mode: 'always', delLast: false };
+  const row=await db.get('SELECT data FROM settings_message_customizers WHERE chat_id=:gid AND kind=:kind',{':gid':gid,':kind':kind});
+  const s=row?JSON.parse(row.data):await kv.get(key);
+  const def = { text: '', mediaFileId: '', mediaType: '', buttons: [], mode: 'always', delLast: false, threadId: null };
   return s && typeof s === 'object' ? { ...def, ...s } : def;
 }
 
-async function saveCustomMsgCfg(gid, kind, patch) {
-  const key = kind === 'leave' ? LCUSTOM_KEY(gid) : WCUSTOM_KEY(gid);
+export async function saveCustomMsgCfg(gid, kind, patch) {
   const cur = await getCustomMsgCfg(gid, kind);
   const next = { ...cur, ...patch };
-  await kv.set(key, next).catch(() => {});
+  await db.run('INSERT INTO settings_message_customizers(chat_id,kind,data) VALUES (:gid,:kind,:data) ON CONFLICT(chat_id,kind) DO UPDATE SET data=excluded.data',{':gid':gid,':kind':kind,':data':JSON.stringify(next)});
   return next;
 }
 
@@ -135,25 +137,22 @@ export async function sendCustomGreeting(msg, kind, members) {
   if (!recipients.length) return true;
   const template = override?.customText || saved || cfg.text;
   if (!template && !cfg.mediaFileId && !cfg.buttons?.length && !cfg.delLast && cfg.mode !== 'first' && !override) return false;
-  const names = recipients.join(', ');
-  const text = (template || (welcome ? '✨ Welcome <b>{name}</b> to <b>{group}</b>!' : '👋 {name} left {group}.'))
-    .replaceAll('{name}', () => names).replaceAll('{first_name}', () => names)
-    .replaceAll('{group}', () => escapeHtml(msg.chat.title || 'the group'));
+  const representative=members[0]||{};
+  const text = renderSettingsPlaceholders((template||(welcome?'✨ Welcome <b>{name}</b> to <b>{GROUPNAME}</b>!':'👋 {name} left {GROUPNAME}.')).replace(/\{(?:name|first_name)\}/gi,()=>recipients.join(', ')),representative,msg.chat.title,cfg.rulesText)
+    .replaceAll('{group}',()=>escapeHtml(msg.chat.title||'the group'));
   let buttons = [];
   try { buttons = JSON.parse(override?.buttonsJson || '[]'); } catch { buttons = []; }
-  const markup = buildMarkupFromButtons(buttons, slot, gid) || (cfg.buttons?.length ? { inline_keyboard: cfg.buttons } : undefined);
+  const markup = buildMarkupFromButtons(buttons, slot, gid) || settingsButtonMarkup(gid,cfg.buttons);
   const params = { chat_id: gid, parse_mode: 'HTML', ...(markup ? { reply_markup: markup } : {}),
-    ...(msg.message_thread_id ? { message_thread_id: msg.message_thread_id } : {}) };
+    ...((cfg.threadId || msg.message_thread_id) ? { message_thread_id: cfg.threadId || msg.message_thread_id } : {}) };
   let sent;
   if (cfg.mediaFileId && text.length <= 1024) {
-    sent = cfg.mediaType === 'video'
-      ? await api.sendVideo({ ...params, video: cfg.mediaFileId, caption: text }).catch(() => null)
-      : await api.sendPhoto({ ...params, photo: cfg.mediaFileId, caption: text }).catch(() => null);
+    sent = await sendSettingsMedia(api,params,cfg.mediaType,cfg.mediaFileId,text);
   }
   if (!sent) sent = await api.sendMessage({ ...params, text }).catch(() => null);
   if (!sent) return false;
   if (sent.message_id) {
-    const key = ['last_greeting', kind, gid, msg.message_thread_id || 0].join(':');
+    const key = ['last_greeting', kind, gid, cfg.threadId || msg.message_thread_id || 0].join(':');
     if (cfg.delLast) {
       const prev = await kv.get(key);
       if (prev) await api.deleteMessage({ chat_id: gid, message_id: prev }).catch(() => {});
@@ -179,33 +178,14 @@ export async function renderLiveWelcomeHome(gid) {
     getCustomMsgCfg(gid, 'welcome'),
   ]);
   const on = Boolean(g?.welcomeEnabled);
-  const alwaysLbl = wcfg.mode === 'always' ? '🟢 Always' : '⚪ Always';
-  const firstLbl = wcfg.mode === 'first' ? '🟢 First join only' : '⚪ First join only';
-  const delLbl = `🧹 Delete last welcome: ${wcfg.delLast ? '🟢 ON' : '⚪ OFF'}`;
-
-  return {
-    text:
-      '👋 <b>Welcome Messages</b>\n\n' +
-      `• <b>Status:</b> ${on ? '🟢 ON' : '🔴 OFF'}\n` +
-      `• <b>Mode:</b> <code>${wcfg.mode === 'first' ? 'First join only' : 'Every join'}</code>\n` +
-      `• <b>Custom Text:</b> ${wcfg.text ? '✅ Set' : '⚪ Default'} · <b>Media:</b> ${wcfg.mediaFileId ? '✅ Set' : '⚪ None'}\n\n` +
-      '<i>Customize rich HTML text, photo/video media, buttons &amp; preview live:</i>',
-    reply_markup: {
-      inline_keyboard: [
-        [
-          { text: '✖️ Turn off', callback_data: `welcome_action:${gid}:off` },
-          { text: '✔️ Turn on', callback_data: `welcome_action:${gid}:on` },
-        ],
-        [{ text: '✍🏻 Customize message', callback_data: `wcustom:${gid}:menu` }],
-        [
-          { text: alwaysLbl, callback_data: `wcustom:${gid}:mode_always` },
-          { text: firstLbl, callback_data: `wcustom:${gid}:mode_first` },
-        ],
-        [{ text: delLbl, callback_data: `wcustom:${gid}:del_last` }],
-        [{ text: '🔙 Back', callback_data: `settings_group:${gid}` }],
-      ],
-    },
-  };
+  const modeText=wcfg.mode==='always'?'Send the welcome message at every join of the users in the group':'Send the welcome message only on the 1st join of a user';
+  return {text:'💬 <b>Welcome Message</b>\nFrom this menu you can set a welcome message that will be sent when someone joins the group.\n\n'+`<b>Status:</b> ${on?'On ✅':'Off ❌'}\n<b>Mode:</b> ${modeText}`,reply_markup:{inline_keyboard:[
+    [{text:'✖️ Turn off',callback_data:`welcome_action:${gid}:off`},{text:'✔️ Turn on',callback_data:`welcome_action:${gid}:on`}],
+    [{text:'✍🏻 Customize message',callback_data:`wcustom:${gid}:menu`}],
+    [{text:wcfg.mode==='always'?'🛎 Always send ✅':'🛎 Always send',callback_data:`wcustom:${gid}:mode_always`},{text:wcfg.mode==='first'?'1️⃣ Send 1st join ✅':'1️⃣ Send 1st join',callback_data:`wcustom:${gid}:mode_first`}],
+    [{text:`♻️ Delete last message ${wcfg.delLast?'✅':'❌'}`,callback_data:`wcustom:${gid}:del_last`}],
+    [{text:'🔙 Back',callback_data:`settings_group:${gid}`}],
+  ]}};
 }
 
 export async function renderLiveLeaveHome(gid) {
@@ -214,29 +194,15 @@ export async function renderLiveLeaveHome(gid) {
     getCustomMsgCfg(gid, 'leave'),
   ]);
   const on = parseBoolSetting(rawOn.leave_messages ?? rawOn.leave_enabled, false);
-  const delLbl = `🧹 Delete last leave: ${lcfg.delLast ? '🟢 ON' : '⚪ OFF'}`;
-
-  return {
-    text:
-      '🚪 <b>Leave Messages</b>\n\n' +
-      `• <b>Status:</b> ${on ? '🟢 ON' : '🔴 OFF'}\n` +
-      `• <b>Custom Text:</b> ${lcfg.text ? '✅ Set' : '⚪ Default'} · <b>Media:</b> ${lcfg.mediaFileId ? '✅ Set' : '⚪ None'}\n\n` +
-      '<i>Configure member-departure goodbye text, media &amp; buttons:</i>',
-    reply_markup: {
-      inline_keyboard: [
-        [
-          { text: '✖️ Turn off', callback_data: `leave_action:${gid}:off` },
-          { text: '✔️ Turn on', callback_data: `leave_action:${gid}:on` },
-        ],
-        [{ text: '✍🏻 Customize message', callback_data: `lcustom:${gid}:menu` }],
-        [{ text: delLbl, callback_data: `lcustom:${gid}:del_last` }],
-        [{ text: '🔙 Back', callback_data: `settings_group:${gid}` }],
-      ],
-    },
-  };
+  return {text:'🚪 <b>Leave Message</b>\nFrom this menu you can set a leave message that will be sent when someone leaves the group.\n\n'+`<b>Status:</b> ${on?'On ✅':'Off ❌'}`,reply_markup:{inline_keyboard:[
+    [{text:'✖️ Turn off',callback_data:`leave_action:${gid}:off`},{text:'✔️ Turn on',callback_data:`leave_action:${gid}:on`}],
+    [{text:'✍🏻 Customize message',callback_data:`lcustom:${gid}:menu`}],
+    [{text:`♻️ Delete last message ${lcfg.delLast?'✅':'❌'}`,callback_data:`lcustom:${gid}:del_last`}],
+    [{text:'🔙 Back',callback_data:`settings_group:${gid}`}],
+  ]}};
 }
 
-async function renderCustomMsgBuilder(gid, kind = 'welcome') {
+export async function renderCustomMsgBuilder(gid, kind = 'welcome') {
   const cfg = await getCustomMsgCfg(gid, kind);
   const pref = kind === 'leave' ? 'lcustom' : 'wcustom';
   const title = kind === 'leave' ? '🚪 <b>Leave Message</b>' : '💬 <b>Welcome Message</b>';
@@ -246,9 +212,9 @@ async function renderCustomMsgBuilder(gid, kind = 'welcome') {
   return {
     text:
       `${title}\n\n` +
-      `📄 Text ${cfg.text ? '✅' : '❌'}\n` +
+      `📄 Text ${String(cfg.text || '').trim() ? '✅' : '❌'}\n` +
       `📸 Media ${cfg.mediaFileId ? '✅' : '❌'}\n` +
-      `🔡 Buttons ${cfg.buttons?.length ? '✅' : '❌'}\n\n` +
+      `🔡 Buttons ${cfg.buttons?.length ? '✅' : '❌'}${cfg.threadId ? `\n🗂 Topic: <code>#${cfg.threadId}</code> ✅` : ''}\n\n` +
       '👉 Use the buttons below to choose what you want to set',
     reply_markup: {
       inline_keyboard: [
@@ -265,10 +231,8 @@ async function renderCustomMsgBuilder(gid, kind = 'welcome') {
           { text: '👀 See', callback_data: `${pref}:${gid}:see_buttons` },
         ],
         [{ text: '⚡ Create buttons easily (Visual Studio)', callback_data: `ebtn:open:${slot}:${gid}` }],
-        [
-          { text: '👀 Full preview', callback_data: `${pref}:${gid}:preview` },
-          { text: '🗑 Reset', callback_data: `${pref}:${gid}:reset` },
-        ],
+        [{ text: '👀 Full preview', callback_data: `${pref}:${gid}:preview` }],
+        [{ text: '🗂 Select a Topic 🆕', callback_data: `${pref}:${gid}:topic` }],
         [{ text: '🔙 Back', callback_data: backCb }],
       ],
     },
@@ -644,21 +608,31 @@ export async function tryConsumeDeepP1Wizard(msg) {
   const raw = (msg.text || msg.caption || '').trim();
   if (raw.toLowerCase() === 'cancel' || raw.startsWith('/cancel')) {
     await clearDeepP1Wizards(uid);
-    await api.sendMessage({ chat_id: msg.chat.id, text: '✅ Cancelled.' }).catch(() => {});
+    await api.sendMessage({ chat_id: msg.chat.id, text: '❌ Cancelled. Nothing was changed.' }).catch(() => {});
     return true;
   }
 
+  if(wiz.kind==='leave_topic'){
+    const topic=raw.replace(/^#+/,'');
+    if(!/^[+]?\d+$/.test(topic)||Number(topic)<=0){
+      await api.sendMessage({chat_id:msg.chat.id,text:'❌ Please send a valid numeric Topic Thread ID, or send /cancel.'});return true;
+    }
+    const tid=Number(topic);await saveCustomMsgCfg(gid,'leave',{threadId:tid});await clearDeepP1Wizards(uid);
+    const view=await renderCustomMsgBuilder(gid,'leave');await api.sendMessage({chat_id:msg.chat.id,text:`✅ <b>Leave topic set to #${tid}!</b>\n\n`+view.text,reply_markup:view.reply_markup,parse_mode:'HTML'});return true;
+  }
   // Media upload for Welcome / Leave
   if (wiz.kind === 'wcustom_media' || wiz.kind === 'lcustom_media') {
     const kind = wiz.kind.startsWith('l') ? 'leave' : 'welcome';
-    const photoId = msg.photo?.length ? msg.photo[msg.photo.length - 1].file_id : '';
-    const videoId = msg.video?.file_id || '';
-    const fid = photoId || videoId;
-    if (!fid) return false;
+    let type='',fid='';
+    if(msg.photo?.length){type='photo';fid=msg.photo.at(-1).file_id;}
+    else for(const candidate of ['video','animation','sticker','document'])if(msg[candidate]?.file_id){type=candidate;fid=msg[candidate].file_id;break;}
+    if(!fid)return false;
     await clearDeepP1Wizards(uid);
-    await saveCustomMsgCfg(gid, kind, { mediaFileId: fid, mediaType: videoId ? 'video' : 'photo' });
-    const v = await renderCustomMsgBuilder(gid, kind);
-    await api.sendMessage({ chat_id: msg.chat.id, text: `✅ Media saved!\n\n${v.text}`, parse_mode: 'HTML', reply_markup: v.reply_markup }).catch(() => {});
+    const caption=String(msg.caption||'').trim();
+    await saveCustomMsgCfg(gid,kind,{mediaFileId:fid,mediaType:type,mediaCaption:caption,...(caption?{text:caption}:{})});
+    if(caption)await setGroupSetting(gid,kind+'_text',caption);
+    const v=await renderCustomMsgBuilder(gid,kind);
+    await api.sendMessage({chat_id:msg.chat.id,text:`✅ <b>${kind==='welcome'?'Welcome':'Leave'} media saved!</b>\n\n${v.text}`,parse_mode:'HTML',reply_markup:v.reply_markup});
     return true;
   }
 
@@ -667,48 +641,41 @@ export async function tryConsumeDeepP1Wizard(msg) {
 
   if (wiz.kind === 'wcustom_text' || wiz.kind === 'lcustom_text') {
     const kind = wiz.kind.startsWith('l') ? 'leave' : 'welcome';
-    await saveCustomMsgCfg(gid, kind, { text: raw.slice(0, 2000) });
-    if (kind === 'welcome') await setGroupSetting(gid, 'welcome_text', raw.slice(0, 2000));
-    else await setGroupSetting(gid, 'leave_text', raw.slice(0, 2000));
+    await saveCustomMsgCfg(gid, kind, { text: extractSettingsHtml(msg) });
+    if (kind === 'welcome') await setGroupSetting(gid, 'welcome_text', extractSettingsHtml(msg));
+    else await setGroupSetting(gid, 'leave_text', extractSettingsHtml(msg));
     const v = await renderCustomMsgBuilder(gid, kind);
-    await api.sendMessage({ chat_id: msg.chat.id, text: `✅ Saved ${kind} text!\n\n${v.text}`, parse_mode: 'HTML', reply_markup: v.reply_markup }).catch(() => {});
+    await api.sendMessage({ chat_id: msg.chat.id, text: `✅ <b>${kind==='welcome'?'Welcome':'Leave'} text saved!</b>\n\n${v.text}`, parse_mode: 'HTML', reply_markup: v.reply_markup }).catch(() => {});
     return true;
   }
 
   if (wiz.kind === 'wcustom_buttons' || wiz.kind === 'lcustom_buttons') {
     const kind = wiz.kind.startsWith('l') ? 'leave' : 'welcome';
-    const btns = [];
-    for (const ln of raw.split('\n').slice(0, 6)) {
-      const sep = ln.includes(' - ') ? ' - ' : '|';
-      const idx = ln.indexOf(sep);
-      if (idx > 0) {
-        const lbl = ln.slice(0, idx).trim().slice(0, 48);
-        const url = ln.slice(idx + sep.length).trim();
-        if (lbl && /^https?:\/\//i.test(url)) btns.push([{ text: lbl, url }]);
-      }
+    const btns=parseSettingsButtons(raw);
+    if(!btns.length){
+      if(kind==='welcome')await kv.set(DP1_WIZ_KEY(uid),wiz,{ttl:300});
+      await api.sendMessage({chat_id:msg.chat.id,text:'❌ Invalid format.\nEasy examples:\n• <code>Channel - t.me/YourChannel</code>\n• <code>Channel | @YourChannel</code>\n• <code>Btn 1 - t.me/a && Btn 2 - t.me/b</code>'+(kind==='welcome'?'\n• <code>Rules - popup: Follow rules</code>':''),parse_mode:'HTML'});return true;
     }
-    await saveCustomMsgCfg(gid, kind, { buttons: btns });
-    const v = await renderCustomMsgBuilder(gid, kind);
-    await api.sendMessage({ chat_id: msg.chat.id, text: `✅ Saved ${btns.length} button(s)!\n\n${v.text}`, parse_mode: 'HTML', reply_markup: v.reply_markup }).catch(() => {});
+    await saveCustomMsgCfg(gid,kind,{buttons:btns,buttonsRaw:raw});
+    const v=await renderCustomMsgBuilder(gid,kind);
+    await api.sendMessage({chat_id:msg.chat.id,text:`✅ <b>${kind==='welcome'?'Welcome':'Leave'} buttons saved!</b>\n\n${v.text}`,parse_mode:'HTML',reply_markup:v.reply_markup});
     return true;
   }
 
   if (wiz.kind === 'edit_rules' || wiz.kind === 'edit_notes') {
     const field = wiz.kind === 'edit_rules' ? 'rules_text' : 'notes_text';
-    await saveLiveCfg(gid, { [field]: raw.slice(0, 3000) });
+    await saveLiveCfg(gid, { [field]: raw });
     const v = await renderLiveUtilityPanel(gid);
-    await api.sendMessage({ chat_id: msg.chat.id, text: `✅ Saved ${field === 'rules_text' ? 'Rules' : 'Notes'}!\n\n${v.text}`, parse_mode: 'HTML', reply_markup: v.reply_markup }).catch(() => {});
+    await api.sendMessage({ chat_id: msg.chat.id, text: `✅ <b>Group ${field === 'rules_text' ? 'rules' : 'notes'} saved!</b>\n\n${v.text}`, parse_mode: 'HTML', reply_markup: v.reply_markup }).catch(() => {});
     return true;
   }
 
   if (wiz.kind === 'bc_announce') {
-    try {
-      await api.sendMessage({ chat_id: gid, text: `📣 <b>ANNOUNCEMENT</b>\n━━━━━━━━━━━━━━━━━━\n${raw}`, parse_mode: 'HTML' });
-      await api.sendMessage({ chat_id: msg.chat.id, text: `✅ Announcement posted to group <code>${gid}</code>!`, parse_mode: 'HTML' }).catch(() => {});
-    } catch (e) {
-      await api.sendMessage({ chat_id: msg.chat.id, text: `⚠️ Failed: ${escapeHtml(e?.message || 'err')}`, parse_mode: 'HTML' }).catch(() => {});
-    }
-    return true;
+    let notice;
+    try{await api.sendMessage({chat_id:gid,text:`📣 <b>ANNOUNCEMENT</b>\n━━━━━━━━━━━━━━━━━━\n${escapeHtml(raw)}`,parse_mode:'HTML'});notice='✅ <b>Announcement posted to group!</b>';}
+    catch(e){notice=`❌ <b>Failed to post:</b> <code>${escapeHtml(e.message)}</code>`;}
+    const view=await renderLiveBroadcastPanel(gid);
+    await api.sendMessage({chat_id:msg.chat.id,text:notice+'\n\n'+view.text,parse_mode:'HTML',reply_markup:view.reply_markup});return true;
   }
 
   if (wiz.kind === 'qbtn_name' || wiz.kind === 'qbtn_url') {
@@ -863,92 +830,107 @@ export async function handleDeepP1Callback(cq) {
 
   // Welcome / Leave home & live customizers (`wcustom:`, `lcustom:`)
   if (prefix === 'settings_welcome' || prefix === 'welcome_action') {
-    const act = parts[2] || '';
-    if (act === 'on' || act === 'off') {
-      await safeRun(db.update(groups).set({ welcomeEnabled: act === 'on' }).where(eq(groups.id, effGid)));
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Welcome ${act === 'on' ? 'ON 🟢' : 'OFF 🔴'}` }).catch(() => {});
-    } else {
-      await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
-    }
-    await edit(await renderLiveWelcomeHome(effGid));
-    return true;
+    const act=parts[2]||'';
+    if(['on','off','status'].includes(act)){
+      const enabled=act==='on'?true:act==='off'?false:!Boolean((await db.select().from(groups).where(eq(groups.id,effGid)).get())?.welcomeEnabled);
+      if(!await enforceToggleLock(cq,effGid,'welcome:enabled','Welcome Messages',enabled))return true;
+      await db.run('UPDATE groups SET welcome_enabled=:enabled WHERE id=:gid',{':enabled':Number(enabled),':gid':effGid});
+      await api.answerCallbackQuery({callback_query_id:cq.id,text:`Welcome Messages ${enabled?'ON 🟢':'OFF 🔴'}`});
+    }else if(act==='text'){
+      await kv.set(DP1_WIZ_KEY(uid),{kind:'wcustom_text',gid:effGid},{ttl:300});await api.answerCallbackQuery({callback_query_id:cq.id});
+      await edit({text:'✏️ <b>Send New Welcome Message Text:</b>\n\nYou can use <code>{first_name}</code> placeholder.',reply_markup:{inline_keyboard:[[{text:'❌ Cancel',callback_data:`settings_welcome:${effGid}`}]]}});return true;
+    }else await api.answerCallbackQuery({callback_query_id:cq.id});
+    await edit(await renderLiveWelcomeHome(effGid));return true;
   }
 
   if (prefix === 'settings_leave' || prefix === 'leave_action') {
-    const act = parts[2] || '';
-    if (act === 'on' || act === 'off') {
-      await setGroupSetting(effGid, 'leave_messages', act === 'on' ? '1' : '0');
-      await setGroupSetting(effGid, 'leave_enabled', act === 'on' ? '1' : '0');
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Leave Messages ${act === 'on' ? 'ON 🟢' : 'OFF 🔴'}` }).catch(() => {});
-    } else {
-      await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
-    }
-    await edit(await renderLiveLeaveHome(effGid));
-    return true;
+    const act=parts[2]||'';
+    if(['on','off','status'].includes(act)){
+      const enabled=act==='on'?true:act==='off'?false:!parseBoolSetting((await getGroupSettingsMap(effGid)).leave_enabled,false);
+      if(!await enforceToggleLock(cq,effGid,'leave:enabled','Leave Messages',enabled))return true;
+      await setGroupSetting(effGid,'leave_messages',enabled?'1':'0');await setGroupSetting(effGid,'leave_enabled',enabled?'1':'0');
+      await api.answerCallbackQuery({callback_query_id:cq.id,text:`Leave Messages ${enabled?'ON 🟢':'OFF 🔴'}`});
+    }else if(act==='text'){
+      await kv.set(DP1_WIZ_KEY(uid),{kind:'lcustom_text',gid:effGid},{ttl:300});await api.answerCallbackQuery({callback_query_id:cq.id});
+      await edit({text:'✏️ <b>Send New Leave Message Text:</b>\n\nYou can use <code>{first_name}</code> placeholder.',reply_markup:{inline_keyboard:[[{text:'❌ Cancel',callback_data:`settings_leave:${effGid}`}]]}});return true;
+    }else await api.answerCallbackQuery({callback_query_id:cq.id});
+    await edit(await renderLiveLeaveHome(effGid));return true;
   }
 
   if (prefix === 'wcustom' || prefix === 'lcustom') {
+    if(prefix==='lcustom'&&(!parts[2]||parts[2]==='menu'))await clearDeepP1Wizards(uid);
     const kind = prefix === 'lcustom' ? 'leave' : 'welcome';
     const act = parts[2] || 'menu';
     const cur = await getCustomMsgCfg(effGid, kind);
 
+    if(act==='topic_clear'){
+      await saveCustomMsgCfg(effGid,kind,{threadId:null});
+      await api.answerCallbackQuery({callback_query_id:cq.id,text:kind==='welcome'?'💬 Welcome topic reset to General.':'Topic reset to General'});
+      await edit(await renderCustomMsgBuilder(effGid,kind));return true;
+    }
+    if(act==='topic'){
+      await api.answerCallbackQuery({callback_query_id:cq.id});
+      const rows=[];if(cur.threadId)rows.push([{text:'💬 Reset to General',callback_data:`${prefix}:${effGid}:topic_clear`}]);rows.push([{text:'🔙 Back',callback_data:`${prefix}:${effGid}:menu`}]);
+      if(kind==='leave'){
+        await kv.set(DP1_WIZ_KEY(uid),{kind:'leave_topic',gid:effGid},{ttl:300});
+        await edit({text:'🗂 <b>Select Leave Topic</b>\n\nSend the <b>Topic Thread ID</b> number (or tap Reset to General).',reply_markup:{inline_keyboard:rows}});
+      }else{
+        const current=cur.threadId?`\n<b>Current Topic:</b> <code>#${cur.threadId}</code>\n`:'\n<b>Current Topic:</b> General (Default)\n';
+        await edit({text:'🗂 <b>Select a Topic</b>\nIf you use "Topics" in your group, you can decide which topic the bot should send welcome messages in.\n'+current+'\nTo do so, go to the chosen Topic and send this command:\n<code>/topic_welcome</code>\n\nIf you don\'t use "Topics", ignore this setting.',reply_markup:{inline_keyboard:rows}});
+      }return true;
+    }
     if (act === 'mode_always' || act === 'mode_first') {
       await saveCustomMsgCfg(effGid, kind, { mode: act === 'mode_first' ? 'first' : 'always' });
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Mode updated ✅' }).catch(() => {});
+      await api.answerCallbackQuery({ callback_query_id: cq.id, text: act==='mode_first'?'1️⃣ Mode: Send 1st join only':'🛎 Mode: Always send' }).catch(() => {});
       await edit(await renderLiveWelcomeHome(effGid));
       return true;
     }
     if (act === 'del_last') {
+      if(!await enforceToggleLock(cq,effGid,`${kind}:delete_last`,`${kind==='welcome'?'Welcome':'Leave'} Delete Last`,!cur.delLast))return true;
       await saveCustomMsgCfg(effGid, kind, { delLast: !cur.delLast });
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Delete last → ${!cur.delLast ? 'ON' : 'OFF'}` }).catch(() => {});
+      await api.answerCallbackQuery({ callback_query_id: cq.id, text: `♻️ Delete last message: ${!cur.delLast ? 'ON' : 'OFF'}` }).catch(() => {});
       await edit(kind === 'leave' ? await renderLiveLeaveHome(effGid) : await renderLiveWelcomeHome(effGid));
       return true;
     }
     if (act === 'text' || act === 'media' || act === 'buttons') {
       await kv.set(DP1_WIZ_KEY(uid), { kind: `${prefix}_${act}`, gid: effGid, ts: nowSec() }, { ttl: 300 }).catch(() => {});
       await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
-      const promptMap = {
-        text: `✏️ Send custom HTML <b>${kind} text</b> (Placeholders: <code>{first_name}</code>, <code>{group}</code>; type <code>cancel</code> to abort):`,
-        media: `📸 Send a <b>Photo or Video</b> for the ${kind} message (type <code>cancel</code> to abort):`,
-        buttons: `🔡 Send buttons (1 per line): <code>Button Label - https://example.com</code> (type <code>cancel</code> to abort):`,
-      };
-      await api.sendMessage({ chat_id: cq.message.chat.id, text: promptMap[act], parse_mode: 'HTML' }).catch(() => {});
+      const remove=act==='buttons'?'🚫 Remove Keyboard':kind==='leave'&&act==='media'?'🚫 Remove media':'🚫 Remove message';
+      await edit({text:customizerPrompts[`${kind==='welcome'?'w':'l'}_${act}`].replace('{owner_name}',escapeHtml(cq.from?.first_name||'Owner')),reply_markup:{inline_keyboard:[[{text:remove,callback_data:`${prefix}:${effGid}:rm_${act}`}],[{text:'❌ Cancel',callback_data:`${prefix}:${effGid}:menu`}]]}});
       return true;
     }
-    if (act === 'see_text' || act === 'see_media' || act === 'see_buttons') {
-      await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
-      if (act === 'see_text') {
-        await api.sendMessage({ chat_id: cq.message.chat.id, text: cur.text || '<i>No custom text set yet.</i>', parse_mode: 'HTML' }).catch(() => {});
-      } else if (act === 'see_media') {
-        if (cur.mediaFileId) {
-          if (cur.mediaType === 'video') await api.sendVideo({ chat_id: cq.message.chat.id, video: cur.mediaFileId }).catch(() => {});
-          else await api.sendPhoto({ chat_id: cq.message.chat.id, photo: cur.mediaFileId }).catch(() => {});
-        } else {
-          await api.sendMessage({ chat_id: cq.message.chat.id, text: '<i>No media set yet.</i>', parse_mode: 'HTML' }).catch(() => {});
-        }
-      } else {
-        const bTxt = cur.buttons?.length ? JSON.stringify(cur.buttons) : 'No buttons set yet.';
-        await api.sendMessage({ chat_id: cq.message.chat.id, text: `<code>${escapeHtml(safeSlice(bTxt, 800))}</code>`, parse_mode: 'HTML' }).catch(() => {});
-      }
+    if(['rm_text','rm_media','rm_buttons'].includes(act)){
+      const changes=act==='rm_text'?{text:''}:act==='rm_media'?{mediaFileId:'',mediaType:'',mediaCaption:''}:{buttons:[],buttonsRaw:''};
+      await saveCustomMsgCfg(effGid,kind,changes);
+      if(act==='rm_text')await setGroupSetting(effGid,kind+'_text','');
+      await api.answerCallbackQuery({callback_query_id:cq.id,text:kind==='welcome'?`🚫 Welcome ${act.slice(3)} removed.`:`Leave ${act.slice(3)} removed`});
+      await edit(await renderCustomMsgBuilder(effGid,kind));return true;
+    }
+    if(['see_text','see_media','see_buttons'].includes(act)){
+      const field=act.slice(4),value=field==='text'?String(cur.text||'').trim():field==='media'?cur.mediaFileId:String(cur.buttonsRaw||'').trim();
+      if(!value){await api.answerCallbackQuery({callback_query_id:cq.id,text:kind==='welcome'?`❌ No welcome ${field} set.`:`No leave ${field} set yet.`,show_alert:true});return true;}
+      await api.answerCallbackQuery({callback_query_id:cq.id});
+      if(field==='text')await api.sendMessage({chat_id:uid,text:kind==='welcome'?'📄 <b>Saved Welcome Text:</b>\n\n'+escapeHtml(value):value,parse_mode:'HTML'});
+      else if(field==='media'){
+        const captions={photo:'📸 Saved Welcome Photo',video:'🎬 Saved Welcome Video',animation:'🎞 Saved Welcome GIF',document:'📎 Saved Welcome Document'};
+        await sendSettingsMedia(api,{chat_id:uid},cur.mediaType,cur.mediaFileId,kind==='welcome'?captions[cur.mediaType]:undefined);
+      }else await api.sendMessage({chat_id:uid,text:kind==='welcome'?'🔡 <b>Saved Welcome Buttons:</b>\n\n<code>'+escapeHtml(value)+'</code>':'🔡 <b>Leave Buttons:</b>\n<code>'+escapeHtml(value)+'</code>',parse_mode:'HTML',...(kind==='leave'?{reply_markup:settingsButtonMarkup(effGid,cur.buttons)}:{})});
       return true;
     }
-    if (act === 'preview') {
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Sending full preview 👀' }).catch(() => {});
-      const previewTxt = (cur.text || `👋 Welcome to the group, <b>${escapeHtml(cq.from?.first_name || 'Scholar')}</b>!`)
-        .replaceAll('{first_name}', escapeHtml(cq.from?.first_name || 'Scholar'))
-        .replaceAll('{name}', escapeHtml(cq.from?.first_name || 'Scholar'))
-        .replaceAll('{group}', 'Group');
-      const rm = cur.buttons?.length ? { inline_keyboard: cur.buttons } : undefined;
-      if (cur.mediaFileId && cur.mediaType === 'video') {
-        await api.sendVideo({ chat_id: cq.message.chat.id, video: cur.mediaFileId, caption: previewTxt, parse_mode: 'HTML', ...(rm ? { reply_markup: rm } : {}) }).catch(() => {});
-      } else if (cur.mediaFileId) {
-        await api.sendPhoto({ chat_id: cq.message.chat.id, photo: cur.mediaFileId, caption: previewTxt, parse_mode: 'HTML', ...(rm ? { reply_markup: rm } : {}) }).catch(() => {});
-      } else {
-        await api.sendMessage({ chat_id: cq.message.chat.id, text: previewTxt, parse_mode: 'HTML', ...(rm ? { reply_markup: rm } : {}) }).catch(() => {});
-      }
+    if(act==='preview'){
+      if(kind==='welcome'&&!cur.text&&!cur.mediaFileId){await api.answerCallbackQuery({callback_query_id:cq.id,text:'❌ Set Text or Media first to preview.',show_alert:true});return true;}
+      await api.answerCallbackQuery({callback_query_id:cq.id,text:kind==='welcome'?'👀 Sending preview...':'Sending full preview...'});
+      if(!cur.text&&!cur.mediaFileId){await api.sendMessage({chat_id:uid,text:'⚠️ Set Leave Text or Media first to preview.'});return true;}
+      let groupName='Group';try{groupName=(await api.getChat({chat_id:effGid})).title||'Group';}catch{}
+      const preview=renderSettingsPlaceholders(cur.text||cur.mediaCaption||'',cq.from,groupName,cur.rulesText),params={chat_id:uid,reply_markup:settingsButtonMarkup(effGid,cur.buttons)};
+      try{
+        if(cur.mediaFileId)await sendSettingsMedia(api,params,cur.mediaType,cur.mediaFileId,preview);
+        else await api.sendMessage({...params,text:preview,parse_mode:'HTML'});
+      }catch(e){if(kind==='welcome')await api.sendMessage({chat_id:uid,text:`❌ Preview error: ${e.message}`});else throw e;}
       return true;
     }
     if (act === 'reset') {
+      await db.run('DELETE FROM settings_message_customizers WHERE chat_id=:gid AND kind=:kind',{':gid':effGid,':kind':kind});
       await setGroupSetting(effGid, kind + '_text', '');
       await safeKvDel(kind === 'leave' ? LCUSTOM_KEY(effGid) : WCUSTOM_KEY(effGid));
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Reset to default ✅' }).catch(() => {});
@@ -1141,4 +1123,11 @@ export async function handleDeepP1Callback(cq) {
   }
 
   return false;
+}
+
+// Public popup buttons are message content, not administrative Settings controls.
+export async function handleCustomizerPopup(cq){
+ if(!/^wbtn:-?\d+:\d+:\d+$/.test(cq.data||''))return false;
+ const [,gid,row,col]=cq.data.split(':'),cfg=await getCustomMsgCfg(Number(gid),'welcome'),button=cfg.buttons?.[Number(row)]?.[Number(col)];
+ await api.answerCallbackQuery({callback_query_id:cq.id,...(button?{text:button.value||'Info',show_alert:button.type==='alert'}:{})});return true;
 }
