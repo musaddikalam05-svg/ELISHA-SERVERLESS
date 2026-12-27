@@ -1,3 +1,4 @@
+import { getGroupAiModes } from './group_ai_settings.js';
 import { canApplySettingsInput, enforceParentLock } from './settings_rbac.js';
 import { db, kv, tasks, cache } from 'sdk';
 import { api } from './tg_api.js';
@@ -35,6 +36,8 @@ export async function shouldJumpIn(msg) {
   const text = (msg.text || '').trim();
   if (!text || msg.from?.is_bot || msg.sender_chat || text.startsWith('/') || msg.forward_origin || msg.forward_date) return false;
   const raw = await getGroupSettingsMap(msg.chat.id);
+  const modes=await getGroupAiModes(msg.chat.id);
+  raw.ai_jumpin=modes.jumpin;raw.ai_jumpinnudge=modes.jumpinnudge;raw.ai_jumpin_nudge=modes.jumpin_nudge;
   const mode = parseBoolSetting(raw.ai_jumpin_nudge, false) ? [14, 660, 0.25]
     : parseBoolSetting(raw.ai_jumpinnudge, false) ? [10, 480, 0.35]
     : parseBoolSetting(raw.ai_jumpin, false) ? [6, 300, 0.45] : null;

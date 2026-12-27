@@ -1,3 +1,4 @@
+import { getGroupAiModes, toggleGroupAiMode, groupAiPersonality } from './group_ai_settings.js';
 import { enforceToggleLock, enforceParentLock, NO_ACCESS_ALERT } from './settings_rbac.js';
 import { db, kv } from 'sdk';
 import { api } from './tg_api.js';
@@ -351,16 +352,8 @@ async function renderEmergencyMutePanel(chatId) {
 
 // ── 8. 💬 CHATTY AI & PERSONALITY (`settings_chatty_ai:`) ──
 async function renderExactChattyAiPanel(chatId) {
-  const [g, raw] = await Promise.all([
-    db.select().from(groups).where(eq(groups.id, chatId)).get().catch(() => null),
-    getGroupSettingsMap(chatId),
-  ]);
-  const textOn = g ? Boolean(g.aiEnabled) : true;
-  const pers = String(raw.ai_personality || 'neutral');
-  const jumpIn = parseBoolSetting(raw.ai_jumpin, false);
-  const jumpNudge = parseBoolSetting(raw.ai_jumpinnudge, false);
-  const jumpNudge2 = parseBoolSetting(raw.ai_jumpin_nudge, false);
-
+  const modes=await getGroupAiModes(chatId);
+  const textOn=modes.text,pers=groupAiPersonality(modes),jumpIn=modes.jumpin,jumpNudge=modes.jumpinnudge,jumpNudge2=modes.jumpin_nudge;
   const activeLbl = {
     ultraflirtmode: '💘 UltraFlirt',
     flirtmode: '😘 FlirtMode',
@@ -370,12 +363,9 @@ async function renderExactChattyAiPanel(chatId) {
 
   const st = (b) => (b ? '🟢' : '⚪');
   return {
-    text:
-      '💬 <b>Chatty AI &amp; Personality</b>\n\n' +
-      `• Master Text AI: <b>${textOn ? '🟢 ON' : '🔴 OFF'}</b>\n` +
-      `• Active Personality: <b>${activeLbl}</b>\n\n` +
-      '<i>Choose 1 personality mode at a time. Jump-In &amp; Nudge switches control unprompted group replies independently.</i>\n' +
-      '━━━━━━━━━━━━━━━━━━',
+    text:'💬 <b>Chatty AI &amp; Personality</b>\n\n'+
+      `• Master Text AI: <b>${textOn?'🟢 ON':'🔴 OFF'}</b>\n• Active Personality: <b>${activeLbl}</b>\n\n`+
+      '<i>Choose 1 personality mode at a time. Jump-In &amp; Nudge switches control unprompted group replies independently.</i>\n━━━━━━━━━━━━━━━━━━',
     reply_markup: {
       inline_keyboard: [
         [{ text: `💬 Text AI Master: ${textOn ? '🟢 ON' : '🔴 OFF'}`, callback_data: `chatty_action:${chatId}:text` }],
@@ -898,29 +888,19 @@ export async function handleUiCloneP1SettingsCallback(cq) {
   // 5. Chatty AI
   if (prefix === 'settings_chatty_ai' || prefix === 'chatty_action') {
     if (prefix === 'chatty_action' && parts[2]) {
-      const act = parts[2];
-      if (act === 'text') {
-        const g = await db.select().from(groups).where(eq(groups.id, cid)).get().catch(() => null);
-        const nxt = !(g ? Boolean(g.aiEnabled) : true);
-        if (!await enforceToggleLock(cq, cid, 'chatty:text', 'Chatty AI (Text)', nxt)) return true;
-        await safeRun(db.update(groups).set({ aiEnabled: nxt }).where(eq(groups.id, cid)));
-        await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Master Text AI ${nxt ? 'ON 🟢' : 'OFF 🔴'}` }).catch(() => {});
-      } else if (['groupchatty', 'roastmode', 'flirtmode', 'ultraflirtmode'].includes(act)) {
-        const cur = (await getGroupSetting(cid, 'ai_personality', 'neutral')) || 'neutral';
-        const nxt = cur === act ? 'neutral' : act;
-        if (!await enforceToggleLock(cq, cid, `chatty:${act}`, `Chatty AI (${act.replaceAll('_', ' ').replace(/\b\w/g, c => c.toUpperCase())})`, nxt === act)) return true;
-        await setGroupSetting(cid, 'ai_personality', nxt);
-        await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Personality → ${nxt.toUpperCase()}` }).catch(() => {});
-      } else if (['jumpin', 'jumpinnudge', 'jumpin_nudge'].includes(act)) {
-        const cur = parseBoolSetting(await getGroupSetting(cid, `ai_${act}`, '0'), false);
-        if (!await enforceToggleLock(cq, cid, `chatty:${act}`, `Chatty AI (${act.replaceAll('_', ' ').replace(/\b\w/g, c => c.toUpperCase())})`, !cur)) return true;
-        await setGroupSetting(cid, `ai_${act}`, cur ? '0' : '1');
-        await api.answerCallbackQuery({ callback_query_id: cq.id, text: `${act}: ${!cur ? 'ON 🟢' : 'OFF'}` }).catch(() => {});
+      const action=parts[2],modes=await getGroupAiModes(cid);
+      if (!['text','groupchatty','roastmode','flirtmode','ultraflirtmode','jumpin','jumpinnudge','jumpin_nudge'].includes(action)) {
+        await api.answerCallbackQuery({callback_query_id:cq.id,text:'Unknown Chatty AI mode.',show_alert:true});return true;
       }
-    } else {
-      await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
-    }
-    await edit(await renderExactChattyAiPanel(cid));
+      const label=`Chatty AI (${action.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase())})`;
+      if (!await enforceToggleLock(cq,cid,`chatty:${action}`,label,!modes[action]))return true;
+      const updated=await toggleGroupAiMode(cid,action),enabled=updated[action];
+      const toast=action==='ultraflirtmode'?(enabled?'✨ UltraFlirt activated — playful banter ON':'UltraFlirt deactivated — playful banter OFF'):`${action.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase())}: ${enabled?'ON 🟢':'OFF ⚪'}`;
+      await api.answerCallbackQuery({callback_query_id:cq.id,text:toast});
+    } else await api.answerCallbackQuery({callback_query_id:cq.id});
+    const panel=await renderExactChattyAiPanel(cid);
+    await api.sendMessage({chat_id:cq.message.chat.id,text:panel.text,parse_mode:'HTML',reply_markup:panel.reply_markup});
+    await api.deleteMessage({chat_id:cq.message.chat.id,message_id:cq.message.message_id}).catch(()=>{});
     return true;
   }
 

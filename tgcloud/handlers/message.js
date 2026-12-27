@@ -1,3 +1,4 @@
+import { getGroupAiModes, setGroupAiMode, groupAiPersonality } from '../lib/group_ai_settings.js';
 import { deliverDripStartDeepLink } from '../lib/drip_explanation.js';
 import { recordPrivateStart, sendStartWelcome, buildYptStartReply, notifyYptRegistration, notifyPrivateStart } from '../lib/start_ui.js';
 import { botAccessCommand } from '../lib/bot_access.js';
@@ -992,9 +993,15 @@ export default async function (msg) {
       return;
     }
 
-    if ((cmd === 'aion' || cmd === 'aioff') && !isPrivate && admin) {
-      await safeRun(db.update(groups).set({ aiEnabled: cmd === 'aion' }).where(eq(groups.id, chatId)));
-      await sendTempReply(chatId, `🤖 Group AI: <b>${cmd === 'aion' ? '🟢 ON' : '🔴 OFF'}</b>`, { threadId });
+    if (['aion','aioff','aistatus'].includes(cmd)) {
+      if (!owner || isPrivate) return;
+      if(cmd==='aistatus') {
+        const modes=await getGroupAiModes(chatId);
+        await api.sendMessage({chat_id:chatId,text:`Group AI status: ${modes.text?'ON ✅':'OFF 🔕'}\nActive Personality: ${groupAiPersonality(modes).toUpperCase()}`});
+      } else {
+        await setGroupAiMode(chatId,'text',cmd==='aion');
+        await api.sendMessage({chat_id:chatId,text:cmd==='aion'?'Group AI is ON ✅':'🔕 Group AI has been disabled.'});
+      }
       return;
     }
 
@@ -2093,9 +2100,9 @@ export default async function (msg) {
   // Natural Group AI trigger (respects Group AI ON/OFF, Unicode NFKD normalization & 5 Personalities!)
   let groupPers = 'neutral';
   if (!isPrivate) {
-    const g = await db.select().from(groups).where(eq(groups.id, chatId)).get().catch(() => null);
-    if (g && !g.aiEnabled) return;
-    groupPers = (await getGroupSetting(chatId, 'ai_personality', 'neutral')) || 'neutral';
+    const modes=await getGroupAiModes(chatId);
+    if (!modes.text) return;
+    groupPers=groupAiPersonality(modes);
   }
   const normText = text.normalize('NFKD');
   const triggered = isPrivate || /\belisha\b/i.test(normText) || Boolean(msg.reply_to_message?.from?.is_bot) || await shouldJumpIn(msg);

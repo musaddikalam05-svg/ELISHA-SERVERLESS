@@ -1406,3 +1406,8 @@ export const menuStudioScores = table('menu_studio_scores', {
 export const menuStudioDrafts = table('menu_studio_drafts', {
   key: text('key').primaryKey(), data: text('data').notNull(),
 });
+
+// Managed equivalent of app/data/group_ai_settings.json, one atomic row per group.
+export const groupAiModes = table('group_ai_modes', {
+  groupId: integer('group_id').primaryKey(), data: text('data').notNull(),
+});
