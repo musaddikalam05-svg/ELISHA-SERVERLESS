@@ -1,5 +1,5 @@
 import { getGroupAiModes } from './group_ai_settings.js';
-import { canApplySettingsInput, enforceParentLock } from './settings_rbac.js';
+import { canApplySettingsInput, enforceParentLock, enforceToggleLock } from './settings_rbac.js';
 import { db, kv, tasks, cache } from 'sdk';
 import { api } from './tg_api.js';
 import { eq, and } from 'sdk/db';
@@ -633,7 +633,7 @@ export async function renderApprovedMembersListCard(gid, title = 'Group') {
 
 // ── 6. CONSUME DEEP PHASE 1 WIZARDS (Welcome/Leave Text/Media/Buttons, Rules, Notes, Announce, Quiet Btn) ──
 export async function tryConsumeDeepP1Wizard(msg) {
-  if (!msg || !msg.from?.id) return false;
+  if (!msg || !msg.from?.id || msg.chat?.type !== 'private') return false;
   const uid = msg.from.id;
   const wiz = await kv.get(DP1_WIZ_KEY(uid)).catch(() => null);
   if (!wiz || !wiz.kind || !wiz.gid) return false;
@@ -1035,6 +1035,7 @@ export async function handleDeepP1Callback(cq) {
     if (act === 'tog' && parts[2]) {
       const fld = parts[2];
       const sec = parts[4] || 'study';
+      if (!await enforceToggleLock(cq, effGid, `setlive:${fld}`, fld.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase()), !Boolean(c[fld]))) return true;
       await saveLiveCfg(effGid, { [fld]: !Boolean(c[fld]) });
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: `${fld} → ${!Boolean(c[fld]) ? 'ON 🟢' : 'OFF ⚪'}` }).catch(() => {});
       await edit(await renderLiveSectionPanel(effGid, sec));
@@ -1056,7 +1057,7 @@ export async function handleDeepP1Callback(cq) {
       }
       await api.sendMessage({
         chat_id: effGid,
-        text: `${act === 'post_rules' ? '📜 <b>GROUP RULES</b>' : '📝 <b>GROUP NOTES</b>'}\n━━━━━━━━━━━━━━━━━━\n${txt}`,
+        text: `${act === 'post_rules' ? '📜 <b>GROUP RULES</b>' : '📝 <b>GROUP NOTES</b>'}\n━━━━━━━━━━━━━━━━━━\n${escapeHtml(txt).replaceAll('\"','&quot;').replaceAll("'",'&#x27;')}`,
         parse_mode: 'HTML',
       }).catch(() => {});
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: '📤 Posted to group!', show_alert: true }).catch(() => {});

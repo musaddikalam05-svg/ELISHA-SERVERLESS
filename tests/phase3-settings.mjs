@@ -78,4 +78,21 @@ await verify('Master OFF does not destroy stored personality or jump-in state',a
  await ai.setGroupAiMode(gid,'ultraflirtmode',true);const off=await ai.setGroupAiMode(gid,'text',false);
  assert(!off.text&&off.ultraflirtmode&&off.jumpin&&off.jumpinnudge);
 });
+const modes=await import(entry('lib/native_modes_settings'));
+await verify('Native flags match Python defaults, booleans and SQLite timestamp/write semantics',async()=>{
+ assert(await modes.getModeBool('guest_chat_mode'));assert(await modes.getModeBool('secretary_mode'));
+ assert.equal(await modes.getModeFlag('bot2bot_max_turns'),'2');assert.equal(await modes.getModeFlag('missing'),'0');
+ assert.equal(await modes.toggleModeFlag('inline_mode'),false);assert.equal(await modes.getModeFlag('inline_mode'),'0');
+ await modes.setModeFlag('inline_mode',' YES ');assert(await modes.getModeBool('inline_mode'));
+ assert(native.prepare('SELECT updated_at FROM native_mode_settings WHERE key=?').get('inline_mode').updated_at.endsWith(' IST'));
+});
+const roles=await import(entry('lib/settings_rbac'));
+await verify('Live group switcher role filter preserves all accessible groups and sorts titles',async()=>{
+ const rows=Array.from({length:25},(_,i)=>({id:-100000-i,title:String(25-i).padStart(2,'0')}));
+ for(const row of rows)memberships.set(`${row.id}:700`,{status:'administrator'});
+ assert.equal((await roles.getAccessibleSettingsGroups(8949872235,rows)).length,25);
+ for(const row of rows)memberships.set(`${row.id}:33`,{status:'administrator',can_change_info:true});
+ const allowed=await roles.getAccessibleSettingsGroups(33,rows);assert.equal(allowed.length,25);assert.equal(allowed[0].title,'01');
+ assert.deepEqual(await roles.getAccessibleSettingsGroups(42,rows),[]);
+});
 console.log(`PASS ${groups} Phase 3 group-state integration groups`);

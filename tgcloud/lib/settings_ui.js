@@ -1,3 +1,4 @@
+import { getAccessibleSettingsGroups } from './settings_rbac.js';
 import { canApplySettingsInput } from './settings_rbac.js';
 import { db, kv } from 'sdk';
 import { api } from './tg_api.js';
@@ -159,18 +160,10 @@ const ALLOW_BAN = (allowed) => (allowed ? '✅ Allowed' : '🚫 Blocked');
 
 export async function renderDmSettingsGroupPicker(userId = 0) {
   const grpRows = await db.select().from(groups).all().catch(() => []);
-  const owner = userId ? await isOwner(userId) : true;
-  let visible = grpRows;
-  if (!owner && userId) {
-    visible = [];
-    for (const g of grpRows.slice(0, 20)) {
-      if (await canManageGroupSettings(g.id, userId)) visible.push(g);
-    }
-    if (!visible.length) return null;
-  }
-  const kb = visible.slice(0, 20).map((g) => [
-    { text: `📍 ${safeSlice(g.title || g.id, 34).trim() || String(g.id)}`, callback_data: `settings_group:${g.id}` },
-  ]);
+  const owner=userId?await isOwner(userId):true;
+  const visible=await getAccessibleSettingsGroups(userId,grpRows);
+  if(!owner&&!visible.length)return null;
+  const kb=visible.map(g=>[{text:`📍 ${g.title || g.name || 'Unnamed Group'}`,callback_data:`settings_group:${g.id}`}]);
   if (!kb.length) kb.push([{ text: '📍 No approved groups found', callback_data: 'menu_settings' }]);
   return {
     text: '⚙️ Settings\n<i>Which group would you like to manage?</i>',

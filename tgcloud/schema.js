@@ -1411,3 +1411,8 @@ export const menuStudioDrafts = table('menu_studio_drafts', {
 export const groupAiModes = table('group_ai_modes', {
   groupId: integer('group_id').primaryKey(), data: text('data').notNull(),
 });
+
+// app/services/native_modes_store.py isolated settings table.
+export const nativeModeSettings = table('native_mode_settings', {
+  key: text('key').primaryKey(), value: text('value').notNull(), updatedAt: text('updated_at').notNull(),
+});

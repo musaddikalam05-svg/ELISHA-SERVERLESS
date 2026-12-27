@@ -1,3 +1,4 @@
+import { getModeBool } from '../lib/native_modes_settings.js';
 import { isPowerEnabled } from '../lib/power.js';
 import { db, kv } from 'sdk';
 import { api } from '../lib/tg_api.js';
@@ -11,6 +12,7 @@ import { isSilentlyBlocked } from '../lib/owner_tools.js';
 
 export default async function (iq) {
   if (!await isPowerEnabled()) return;
+  if (!await getModeBool('inline_mode')) return;
   if (!iq || !iq.id) return;
   const q = String(iq.query || '').trim();
   const uid = iq.from?.id || 0;

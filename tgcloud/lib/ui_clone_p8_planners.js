@@ -1,3 +1,4 @@
+import { DEFAULT_MODE_FLAGS, getModeBool, toggleModeFlag } from './native_modes_settings.js';
 import { db, kv } from 'sdk';
 import { api } from './tg_api.js';
 import { eq } from 'sdk/db';
@@ -353,28 +354,10 @@ export async function renderExactDoubtSolverPanel(flash = '') {
 // 5. EXACT 10-MODE NATIVE MODES & THREADS HUB (`nmmodes:*`, `/modes`)
 // ==============================================================================
 async function getNativeModesV8() {
-  const s = await kv.get(NM_V8_KEY).catch(() => null);
-  return s && typeof s === 'object'
-    ? {
-        threaded_streaming: s.threaded_streaming !== false,
-        inline_mode: s.inline_mode !== false,
-        guest_chat_mode: Boolean(s.guest_chat_mode),
-        guard_mode_default: s.guard_mode_default !== false,
-        secretary_mode: Boolean(s.secretary_mode),
-        bot2bot_shield: s.bot2bot_shield !== false,
-        inline_whisper_pro: s.inline_whisper_pro !== false,
-        inline_chat_history: s.inline_chat_history !== false,
-      }
-    : {
-        threaded_streaming: true,
-        inline_mode: true,
-        guest_chat_mode: false,
-        guard_mode_default: true,
-        secretary_mode: false,
-        bot2bot_shield: true,
-        inline_whisper_pro: true,
-        inline_chat_history: true,
-      };
+  const keys=['threaded_streaming','inline_mode','guest_chat_mode','guard_mode_default','secretary_mode','bot2bot_shield'];
+  const flags=Object.fromEntries(await Promise.all(keys.map(async key=>[key,await getModeBool(key)])));
+  const legacy=await kv.get(NM_V8_KEY);
+  return {...flags,inline_whisper_pro:legacy?.inline_whisper_pro!==false,inline_chat_history:legacy?.inline_chat_history!==false};
 }
 
 export async function renderExactNativeModesHub10() {
@@ -744,10 +727,10 @@ export async function handleUiCloneP8PlannersCallback(cq) {
   if (data.startsWith('nmmodes:')) {
     const [, act, key] = data.split(':');
     if (act === 'tog' && key) {
-      const m = await getNativeModesV8();
-      m[key] = !Boolean(m[key]);
-      await kv.set(NM_V8_KEY, m).catch(() => {});
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: `${key} → ${m[key] ? 'ON' : 'OFF'}` }).catch(() => {});
+      let value;
+      if (Object.hasOwn(DEFAULT_MODE_FLAGS,key)) value=await toggleModeFlag(key);
+      else { const legacy=(await kv.get(NM_V8_KEY)) || {}; value=!(legacy[key]!==false);legacy[key]=value;await kv.set(NM_V8_KEY,legacy); }
+      await api.answerCallbackQuery({ callback_query_id:cq.id,text:`${key}: ${value?'ON':'OFF'}` });
     } else {
       await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
     }
