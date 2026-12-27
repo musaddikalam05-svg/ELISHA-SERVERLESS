@@ -1,0 +1,186 @@
+{
+  "views": [
+    {
+      "owner": false,
+      "snap": {
+        "ist": {
+          "hour": 8,
+          "prettyIst": "02 Jan, 08:03 AM IST"
+        },
+        "approvedGroupsCount": 2,
+        "scholarsDmCount": 1200,
+        "quizzesSaved": 7,
+        "runsActive": 3,
+        "runsScheduled": 4,
+        "promoActive": 1,
+        "promoTotal": 2,
+        "promoTaps": 9,
+        "aiKeys": 3,
+        "telethonLive": false,
+        "uptime": "2h 3m",
+        "upcomingRuns": [
+          {
+            "title": "A&B <quiz>"
+          }
+        ]
+      },
+      "text": "╭━━━━━━━━━━━━━━━━━━━━━━╮\n   👑 <b>ELISHA ULTRA PRO HUB</b>   \n╰━━━━━━━━━━━━━━━━━━━━━━╯\n✨ <i>Good Morning, Scholar</i>  •  <code>02 Jan, 08:03 AM IST</code>\n\n<blockquote>🏘️ <b>Approved Groups:</b> <code>2</code>  |  👥 <b>DM Scholars:</b> <code>1200</code>\n📝 <b>Saved Quizzes:</b> <code>7</code>  |  🚀 <b>Live / Sched:</b> <code>3 / 4</code>\n📣 <b>Promo Campaigns:</b> <code>1 active / 2</code>  |  👆 <b>Taps:</b> <code>9</code>\n⚡ <b>AI Keys:</b> <code>3</code>  |  🤖 <b>Userbot:</b> ⚪ Standby  |  ⏱️ <b>Up:</b> <code>2h 3m</code></blockquote>\n🔔 <b>Next Scheduled Quiz:</b> A&amp;B &lt;quiz&gt;\n\n<i>Select a studio or control deck below:</i>"
+    },
+    {
+      "owner": false,
+      "snap": {
+        "ist": {
+          "hour": 13,
+          "prettyIst": "02 Jan, 01:03 PM IST"
+        },
+        "approvedGroupsCount": 2,
+        "scholarsDmCount": 1200,
+        "quizzesSaved": 7,
+        "runsActive": 3,
+        "runsScheduled": 4,
+        "promoActive": 1,
+        "promoTotal": 2,
+        "promoTaps": 9,
+        "aiKeys": 3,
+        "telethonLive": false,
+        "uptime": "2h 3m",
+        "upcomingRuns": [
+          {
+            "title": "A&B <quiz>"
+          }
+        ]
+      },
+      "text": "╭━━━━━━━━━━━━━━━━━━━━━━╮\n   👑 <b>ELISHA ULTRA PRO HUB</b>   \n╰━━━━━━━━━━━━━━━━━━━━━━╯\n✨ <i>Good Afternoon, Scholar</i>  •  <code>02 Jan, 01:03 PM IST</code>\n\n<blockquote>🏘️ <b>Approved Groups:</b> <code>2</code>  |  👥 <b>DM Scholars:</b> <code>1200</code>\n📝 <b>Saved Quizzes:</b> <code>7</code>  |  🚀 <b>Live / Sched:</b> <code>3 / 4</code>\n📣 <b>Promo Campaigns:</b> <code>1 active / 2</code>  |  👆 <b>Taps:</b> <code>9</code>\n⚡ <b>AI Keys:</b> <code>3</code>  |  🤖 <b>Userbot:</b> ⚪ Standby  |  ⏱️ <b>Up:</b> <code>2h 3m</code></blockquote>\n🔔 <b>Next Scheduled Quiz:</b> A&amp;B &lt;quiz&gt;\n\n<i>Select a studio or control deck below:</i>"
+    },
+    {
+      "owner": false,
+      "snap": {
+        "ist": {
+          "hour": 20,
+          "prettyIst": "02 Jan, 08:03 PM IST"
+        },
+        "approvedGroupsCount": 2,
+        "scholarsDmCount": 1200,
+        "quizzesSaved": 7,
+        "runsActive": 3,
+        "runsScheduled": 4,
+        "promoActive": 1,
+        "promoTotal": 2,
+        "promoTaps": 9,
+        "aiKeys": 3,
+        "telethonLive": false,
+        "uptime": "2h 3m",
+        "upcomingRuns": [
+          {
+            "title": "A&B <quiz>"
+          }
+        ]
+      },
+      "text": "╭━━━━━━━━━━━━━━━━━━━━━━╮\n   👑 <b>ELISHA ULTRA PRO HUB</b>   \n╰━━━━━━━━━━━━━━━━━━━━━━╯\n✨ <i>Good Evening, Scholar</i>  •  <code>02 Jan, 08:03 PM IST</code>\n\n<blockquote>🏘️ <b>Approved Groups:</b> <code>2</code>  |  👥 <b>DM Scholars:</b> <code>1200</code>\n📝 <b>Saved Quizzes:</b> <code>7</code>  |  🚀 <b>Live / Sched:</b> <code>3 / 4</code>\n📣 <b>Promo Campaigns:</b> <code>1 active / 2</code>  |  👆 <b>Taps:</b> <code>9</code>\n⚡ <b>AI Keys:</b> <code>3</code>  |  🤖 <b>Userbot:</b> ⚪ Standby  |  ⏱️ <b>Up:</b> <code>2h 3m</code></blockquote>\n🔔 <b>Next Scheduled Quiz:</b> A&amp;B &lt;quiz&gt;\n\n<i>Select a studio or control deck below:</i>"
+    },
+    {
+      "owner": true,
+      "snap": {
+        "ist": {
+          "hour": 8,
+          "prettyIst": "02 Jan, 08:03 AM IST"
+        },
+        "approvedGroupsCount": 2,
+        "scholarsDmCount": 1200,
+        "quizzesSaved": 7,
+        "runsActive": 3,
+        "runsScheduled": 4,
+        "promoActive": 1,
+        "promoTotal": 2,
+        "promoTaps": 9,
+        "aiKeys": 3,
+        "telethonLive": true,
+        "uptime": "2h 3m",
+        "upcomingRuns": [
+          {
+            "title": "A&B <quiz>"
+          }
+        ]
+      },
+      "text": "╭━━━━━━━━━━━━━━━━━━━━━━╮\n   👑 <b>ELISHA ULTRA PRO HUB</b>   \n╰━━━━━━━━━━━━━━━━━━━━━━╯\n✨ <i>Good Morning, Musaddik 👑</i>  •  <code>02 Jan, 08:03 AM IST</code>\n\n<blockquote>🏘️ <b>Approved Groups:</b> <code>2</code>  |  👥 <b>DM Scholars:</b> <code>1200</code>\n📝 <b>Saved Quizzes:</b> <code>7</code>  |  🚀 <b>Live / Sched:</b> <code>3 / 4</code>\n📣 <b>Promo Campaigns:</b> <code>1 active / 2</code>  |  👆 <b>Taps:</b> <code>9</code>\n⚡ <b>AI Keys:</b> <code>3</code>  |  🤖 <b>Userbot:</b> 🟢 Live  |  ⏱️ <b>Up:</b> <code>2h 3m</code></blockquote>\n🔔 <b>Next Scheduled Quiz:</b> A&amp;B &lt;quiz&gt;\n\n<i>Select a studio or control deck below:</i>"
+    },
+    {
+      "owner": true,
+      "snap": {
+        "ist": {
+          "hour": 13,
+          "prettyIst": "02 Jan, 01:03 PM IST"
+        },
+        "approvedGroupsCount": 2,
+        "scholarsDmCount": 1200,
+        "quizzesSaved": 7,
+        "runsActive": 3,
+        "runsScheduled": 4,
+        "promoActive": 1,
+        "promoTotal": 2,
+        "promoTaps": 9,
+        "aiKeys": 3,
+        "telethonLive": true,
+        "uptime": "2h 3m",
+        "upcomingRuns": [
+          {
+            "title": "A&B <quiz>"
+          }
+        ]
+      },
+      "text": "╭━━━━━━━━━━━━━━━━━━━━━━╮\n   👑 <b>ELISHA ULTRA PRO HUB</b>   \n╰━━━━━━━━━━━━━━━━━━━━━━╯\n✨ <i>Good Afternoon, Musaddik 👑</i>  •  <code>02 Jan, 01:03 PM IST</code>\n\n<blockquote>🏘️ <b>Approved Groups:</b> <code>2</code>  |  👥 <b>DM Scholars:</b> <code>1200</code>\n📝 <b>Saved Quizzes:</b> <code>7</code>  |  🚀 <b>Live / Sched:</b> <code>3 / 4</code>\n📣 <b>Promo Campaigns:</b> <code>1 active / 2</code>  |  👆 <b>Taps:</b> <code>9</code>\n⚡ <b>AI Keys:</b> <code>3</code>  |  🤖 <b>Userbot:</b> 🟢 Live  |  ⏱️ <b>Up:</b> <code>2h 3m</code></blockquote>\n🔔 <b>Next Scheduled Quiz:</b> A&amp;B &lt;quiz&gt;\n\n<i>Select a studio or control deck below:</i>"
+    },
+    {
+      "owner": true,
+      "snap": {
+        "ist": {
+          "hour": 20,
+          "prettyIst": "02 Jan, 08:03 PM IST"
+        },
+        "approvedGroupsCount": 2,
+        "scholarsDmCount": 1200,
+        "quizzesSaved": 7,
+        "runsActive": 3,
+        "runsScheduled": 4,
+        "promoActive": 1,
+        "promoTotal": 2,
+        "promoTaps": 9,
+        "aiKeys": 3,
+        "telethonLive": true,
+        "uptime": "2h 3m",
+        "upcomingRuns": [
+          {
+            "title": "A&B <quiz>"
+          }
+        ]
+      },
+      "text": "╭━━━━━━━━━━━━━━━━━━━━━━╮\n   👑 <b>ELISHA ULTRA PRO HUB</b>   \n╰━━━━━━━━━━━━━━━━━━━━━━╯\n✨ <i>Good Evening, Musaddik 👑</i>  •  <code>02 Jan, 08:03 PM IST</code>\n\n<blockquote>🏘️ <b>Approved Groups:</b> <code>2</code>  |  👥 <b>DM Scholars:</b> <code>1200</code>\n📝 <b>Saved Quizzes:</b> <code>7</code>  |  🚀 <b>Live / Sched:</b> <code>3 / 4</code>\n📣 <b>Promo Campaigns:</b> <code>1 active / 2</code>  |  👆 <b>Taps:</b> <code>9</code>\n⚡ <b>AI Keys:</b> <code>3</code>  |  🤖 <b>Userbot:</b> 🟢 Live  |  ⏱️ <b>Up:</b> <code>2h 3m</code></blockquote>\n🔔 <b>Next Scheduled Quiz:</b> A&amp;B &lt;quiz&gt;\n\n<i>Select a studio or control deck below:</i>"
+    }
+  ],
+  "uptime": [
+    [
+      -1,
+      "0m"
+    ],
+    [
+      0,
+      "0m"
+    ],
+    [
+      59,
+      "0m"
+    ],
+    [
+      60,
+      "1m"
+    ],
+    [
+      3600,
+      "1h 0m"
+    ],
+    [
+      86461,
+      "1d 0h 1m"
+    ]
+  ]
+}

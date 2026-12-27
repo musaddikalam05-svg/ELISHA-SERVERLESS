@@ -1,3 +1,5 @@
+import { formatProMenuText, formatMenuUptime } from './menu_display.js';
+const MENU_BOOT_TS = Date.now();
 import { readMenuQuizTelemetry } from './menu_telemetry.js';
 import { db, kv } from 'sdk';
 import { api } from './tg_api.js';
@@ -97,29 +99,32 @@ export async function buildExactStartView(user) {
 export async function collectLiveMenuSnapshot() {
   const [grpRows, dmRow, adqRows, promoRows, qb, wk, envMap, nativeQuiz] = await Promise.all([
     db.select().from(groups).all().catch(() => []),
-    db.get('SELECT COUNT(*) as c FROM dm_contacts').catch(() => ({ c: 0 })),
+    db.get('SELECT COUNT(*) as c FROM scholars_dm_recipients').catch(() => ({ c: 0 })),
     db.select().from(allDayQuizConfigs).all().catch(() => []),
     db.select().from(promoCampaigns).all().catch(() => []),
     getQbSummary(),
     workerPing(),
     Promise.all([
       getEnv('GROQ_API_KEY'),
-      getEnv('CLOUDFLARE_API_TOKEN'),
-      getEnv('GEMINI_API_KEY'),
-      getEnv('ELISHA_STUDY_PDF_API_KEY'),
+      getEnv('GROQ_API_KEYS'),
+      getEnv('GROQ_KEY'),
     ]),
     readMenuQuizTelemetry(),
   ]);
 
-  const approvedGroups = grpRows.filter((g) => g.isApproved !== false);
-  const activeRuns = adqRows.filter((r) => r.active).length;
+  const approvedGroups = grpRows.filter((g) => Boolean(g.isApproved));
+
   const activePromos = promoRows.filter((p) => p.enabled).length;
-  const aiKeyCount = envMap.filter((k) => Boolean(k)).length;
+  const aiKeyCount = new Set(envMap.flatMap(raw => String(raw || '').trim().split(/[\s,;]+/).map(key => key.replace(/^['"]+|['"]+$/g, '')).filter(Boolean))).size;
+  const [taps, upcoming] = await Promise.all([
+    db.get('SELECT COUNT(*) AS n FROM clicks').catch(() => ({ n: 0 })),
+    db.all("SELECT 'Scheduled Quiz' AS title, scheduled_at AS at FROM quiz_runs WHERE LOWER(status) IN ('scheduled','pending') ORDER BY scheduled_at ASC LIMIT 5").catch(() => []),
+  ]);
   const ist = getIstParts();
 
   return {
     ist,
-    approvedGroupsCount: approvedGroups.length || grpRows.length,
+    approvedGroupsCount: approvedGroups.length,
     totalGroupsCount: grpRows.length,
     scholarsDmCount: Number(dmRow?.c || 0),
     qbTotal: qb.total,
@@ -131,31 +136,15 @@ export async function collectLiveMenuSnapshot() {
     aiKeys: aiKeyCount,
     telethonLive: Boolean(wk?.ok && wk?.telethon_connected),
     workerHttpOk: Boolean(wk?.ok),
+    promoTaps: Number(taps?.n || 0),
+    upcomingRuns: upcoming,
+    uptime: formatMenuUptime((Date.now() - MENU_BOOT_TS)/1000),
   };
 }
 
 export async function buildProMenuView(owner) {
   const snap = await collectLiveMenuSnapshot();
-  const hr = snap.ist.hour;
-  const greet = hr < 12 ? 'Good Morning' : hr < 17 ? 'Good Afternoon' : 'Good Evening';
-  const who = owner ? 'Musaddik 👑' : 'Scholar';
-  const tfBadge = snap.telethonLive ? '🟢 Live' : '⚪ Standby';
-
-  const text = [
-    '╭━━━━━━━━━━━━━━━━━━━━━━╮',
-    '   👑 <b>ELISHA ULTRA PRO HUB</b>   ',
-    '╰━━━━━━━━━━━━━━━━━━━━━━╯',
-    `✨ <i>${greet}, ${who}</i>  •  <code>${snap.ist.prettyIst}</code>`,
-    '',
-    '<blockquote>' +
-      `🏘️ <b>Approved Groups:</b> <code>${snap.approvedGroupsCount}</code>  |  👥 <b>DM Scholars:</b> <code>${snap.scholarsDmCount.toLocaleString('en-IN')}</code>\n` +
-      `📚 <b>Question Bank:</b> <code>${snap.qbTotal.toLocaleString('en-IN')}</code>  |  🚀 <b>Live / Sched:</b> <code>${snap.runsActive} / ${snap.runsScheduled}</code>\n` +
-      `📣 <b>Promo Campaigns:</b> <code>${snap.promoActive} active / ${snap.promoTotal}</code>  |  ⚡ <b>AI Providers:</b> <code>${snap.aiKeys}</code>\n` +
-      `☁️ <b>Core:</b> <code>Serverless 🟢</code>  |  🤖 <b>Userbot (5%):</b> ${tfBadge}` +
-      '</blockquote>',
-    '',
-    '<i>Select a studio or control deck below:</i>',
-  ].join('\n');
+  const text = formatProMenuText(owner, snap);
 
   const kb = [
     [
