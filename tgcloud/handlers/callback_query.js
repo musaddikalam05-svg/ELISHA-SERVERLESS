@@ -1,3 +1,4 @@
+import { isPowerEnabled } from '../lib/power.js';
 import { handleStudyPdfCallback } from '../lib/study_pdf.js';
 import { reviewPayment } from '../lib/miniapp_payments.js';
 import { db, kv } from 'sdk';
@@ -135,6 +136,7 @@ const CYCLE_TABLES = {
 };
 
 export default async function (cq) {
+  if (!await isPowerEnabled()) return;
   if (!cq || !cq.data) return;
   if (await handleStudyPdfCallback(cq)) return;
   const data = String(cq.data);
@@ -142,6 +144,13 @@ export default async function (cq) {
   const owner = await isOwner(uid);
 
   if (await isSilentlyBlocked(uid)) return;
+  if (/^elisha_inert_(?:yakeen|nrts)$/.test(data)) {
+    try { await api.answerCallbackQuery({callback_query_id:cq.id}); }
+    catch (error) {
+      if (!/too old|query id is invalid/i.test(String(error.message || error))) throw error;
+    }
+    return;
+  }
   if (!data.startsWith('ebtn:')) {
     await clearEasyBtnWizard(uid);
   }
@@ -761,7 +770,7 @@ export default async function (cq) {
       if (cur) {
         await safeRun(db.update(allDayQuizConfigs).set({ active: !cur.active }).where(eq(allDayQuizConfigs.id, cur.id)));
       } else {
-        await safeRun(db.insert(allDayQuizConfigs).values({ id: Math.abs(cid) % 100000000, ownerId: uid, chatId: cid, active: true, intervalMinutes: 15 }));
+        await safeRun(db.insert(allDayQuizConfigs).values({ chapterPairsJson: '[]', id: Math.abs(cid) % 100000000, ownerId: uid, chatId: cid, active: true, intervalMinutes: 15 }));
       }
     }
     await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Updated ✅' }).catch(() => {});

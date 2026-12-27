@@ -3,6 +3,7 @@ import { api } from './tg_api.js';
 import { eq, and, desc } from 'sdk/db';
 import {
   quizPollMappings,
+  allDayQuizPollTracking,
   quizScores,
   allDayQuizConfigs,
   memberStickerUsers,
@@ -72,19 +73,20 @@ export async function sendQuestionPoll(chatId, q, { threadId = 0, configId = 0, 
 
   const sent = await api.sendPoll(params);
   if (sent && sent.poll && sent.poll.id) {
-    await db.insert(quizPollMappings)
-      .values({
-        pollId: sent.poll.id,
-        chatId,
-        questionId: Number(q.id || 0),
-        correctIndex,
-        configId: Number(configId || 0),
-        createdAt: nowSec(),
-      })
-      .onConflictDoUpdate({
-        target: quizPollMappings.pollId,
-        set: { chatId, questionId: Number(q.id || 0), correctIndex, configId: Number(configId || 0) },
-      }).run();
+    if (q.quiz_run_id || q.quizRunId) {
+      await db.insert(quizPollMappings).values({
+        pollId:sent.poll.id,quizRunId:Number(q.quiz_run_id || q.quizRunId),
+        chatId,questionId:Number(q.id),correctIndex,configId,createdAt:nowSec()
+      }).onConflictDoUpdate({target:quizPollMappings.pollId,set:{chatId,correctIndex}}).run();
+    } else {
+      // Bank questions use Python's bank-poll tracking table, never a fake QuizRun.
+      await db.insert(allDayQuizPollTracking).values({
+        pollId:sent.poll.id,configId:Number(configId),chatId,threadId,
+        questionId:Number(q.id),questionText:q.question_text || q.questionText || '',
+        correctOption:corrLetter,explanation:q.explanation || '',optionsJson:JSON.stringify(opts),
+        messageId:sent.message_id,createdAt:new Date().toISOString()
+      }).onConflictDoUpdate({target:allDayQuizPollTracking.pollId,set:{messageId:sent.message_id}}).run();
+    }
   }
   return sent;
 }
@@ -95,11 +97,15 @@ export async function recordPollAnswer(pollAnswer) {
   const chosen = Array.isArray(pollAnswer?.option_ids) ? pollAnswer.option_ids[0] : -1;
   if (!pollId || !user?.id || !Number.isInteger(chosen) || chosen < 0 || chosen > 3) return;
 
-  const mapping = await db
+  let mapping = await db
     .select()
     .from(quizPollMappings)
     .where(eq(quizPollMappings.pollId, pollId))
     .get();
+  if (!mapping) {
+    const bankMapping=await db.select().from(allDayQuizPollTracking).where(eq(allDayQuizPollTracking.pollId,pollId)).get();
+    if (bankMapping) mapping={...bankMapping,correctIndex:OPT_MAP[bankMapping.correctOption] ?? 0};
+  }
   if (!mapping) return;
 
   const isCorrect = Number(chosen) === Number(mapping.correctIndex);

@@ -1,3 +1,4 @@
+import { questionHash } from './question_hash.js';
 import { db, kv } from 'sdk';
 import { api } from './tg_api.js';
 import { eq } from 'sdk/db';
@@ -316,6 +317,7 @@ async function generateAndSaveV37Batch(uid) {
         chapter: String(item.chapter || 'NCERT High-Yield').slice(0, 120),
         topic: cfg.qtype,
         questionText: qText,
+        questionHash: questionHash(qText, [item.option_a,item.option_b,item.option_c,item.option_d], corr),
         optionA: String(item.option_a || ''),
         optionB: String(item.option_b || ''),
         optionC: String(item.option_c || ''),

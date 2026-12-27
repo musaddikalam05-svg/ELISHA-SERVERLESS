@@ -1,3 +1,4 @@
+import { questionHash } from './question_hash.js';
 import { db, kv } from 'sdk';
 import { api } from './tg_api.js';
 import { eq } from 'sdk/db';
@@ -438,6 +439,7 @@ async function generateV37QuestionsIntoBank(uid, count = 3, forcedType = 0) {
         chapter: String(item.chapter || 'NCERT High-Yield').slice(0, 120),
         topic: typeName,
         questionText: qText,
+        questionHash: questionHash(qText, [item.option_a,item.option_b,item.option_c,item.option_d], corr),
         optionA: String(item.option_a || ''),
         optionB: String(item.option_b || ''),
         optionC: String(item.option_c || ''),
@@ -629,7 +631,7 @@ export async function handleUiCloneP5QuizCallback(cq) {
     if (cfg.chatId) {
       await safeRun(
         db.insert(allDayQuizConfigs)
-          .values({
+          .values({ chapterPairsJson: '[]',
             chatId: cfg.chatId,
             active: nextStatus === 'RUNNING',
             intervalMinutes: Math.max(1, Math.round(cfg.intervalSec / 60)),

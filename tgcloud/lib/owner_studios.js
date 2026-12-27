@@ -357,7 +357,7 @@ export async function handleOwnerStudiosCallback(cq) {
       const cid = Number(parts[2]);
       const c = await db.select().from(allDayQuizConfigs).where(eq(allDayQuizConfigs.chatId, cid)).get().catch(() => null);
       if (!c) {
-        await safeRun(db.insert(allDayQuizConfigs).values({ id: Math.abs(cid) % 100000000, ownerId: uid, chatId: cid, active: true, intervalMinutes: 15, lastSentTs: 0 }));
+        await safeRun(db.insert(allDayQuizConfigs).values({ chapterPairsJson: '[]', id: Math.abs(cid) % 100000000, ownerId: uid, chatId: cid, active: true, intervalMinutes: 15, lastSentTs: 0 }));
       } else if (act === 'tog') {
         await safeRun(db.update(allDayQuizConfigs).set({ active: !c.active }).where(eq(allDayQuizConfigs.id, c.id)));
       } else if (act === 'timer') {

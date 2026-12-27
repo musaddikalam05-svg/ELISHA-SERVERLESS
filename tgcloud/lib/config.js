@@ -3,7 +3,7 @@ import { api } from './tg_api.js';
 import { eq, and } from 'sdk/db';
 import { advancedGroupSettings, kvStore } from '../schema.js';
 
-export const DEFAULT_OWNER_IDS = [8949872235, 8533254675];
+export const DEFAULT_OWNER_IDS = [8949872235, 8735384132];
 export const PRIMARY_OWNER_ID = 8949872235;
 export const ENGINE_VERSION = 'v125-elisha-exact-parity';
 const ENV_KV_KEY = 'elisha:env_map';
@@ -127,28 +127,41 @@ export async function getEnv(key, fallback = '') {
   return v != null && String(v).trim() !== '' ? String(v).trim() : fallback;
 }
 
+function parseOwnerList(value) {
+  if (Array.isArray(value)) return value.flatMap(parseOwnerList);
+  return String(value ?? '').split(/[;, ]+/).filter(x => /^\d+$/.test(x)).map(Number).filter(Number.isSafeInteger);
+}
+
 export async function getOwnerIds() {
-  const ids = new Set(DEFAULT_OWNER_IDS);
-  const raw = `${await getEnv('OWNER_ID')},${await getEnv('OWNER_IDS')}`;
-  for (const tok of raw.split(/[,;\s]+/)) {
-    const n = Number(tok.trim());
-    if (Number.isInteger(n) && n > 0) ids.add(n);
-  }
-  return [...ids];
+  // Serverless configuration replaces Python's live .env file.
+  const env = await getEnvMap();
+  const ids = [...new Set(['OWNER_ID','ELISHA_OWNER_ID','OWNER_IDS','ELISHA_OWNER_IDS'].flatMap(key => parseOwnerList(env[key])))];
+  return ids.length ? ids : [...DEFAULT_OWNER_IDS];
+}
+
+function ownerInteger(value) {
+  if (typeof value === 'boolean' || value == null || !['string','number','bigint'].includes(typeof value)) return null;
+  if (typeof value === 'string' && !/^[+-]?\d+$/.test(value.trim())) return null;
+  const n = Number(value);
+  return Number.isFinite(n) && Number.isSafeInteger(Math.trunc(n)) ? Math.trunc(n) : null;
 }
 
 export async function isOwner(userId) {
-  const uid = Number(userId || 0);
-  if (!uid) return false;
-  if (DEFAULT_OWNER_IDS.includes(uid)) return true;
-  const list = await getOwnerIds();
-  return list.includes(uid);
+  const uid = ownerInteger(userId);
+  return uid !== null && (await getOwnerIds()).includes(uid);
 }
 
 export async function getPrimaryOwnerId() {
-  const raw = await getEnv('OWNER_ID', String(PRIMARY_OWNER_ID));
-  const n = Number(raw);
-  return Number.isInteger(n) && n > 0 ? n : PRIMARY_OWNER_ID;
+  return (await getOwnerIds())[0];
+}
+
+export async function isSameOrOwner(value, target) {
+  if (value === target || (typeof value === 'boolean' && typeof target === 'number' && Number(value) === target) || (typeof target === 'boolean' && typeof value === 'number' && Number(target) === value)) return true;
+  const a=ownerInteger(value), b=ownerInteger(target);
+  if (a === null || b === null) return false;
+  if (a === b) return true;
+  const ids=await getOwnerIds();
+  return ids.includes(a) && ids.includes(b);
 }
 
 export async function isChatAdmin(chatId, userId) {

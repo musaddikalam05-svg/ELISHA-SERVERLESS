@@ -1,3 +1,4 @@
+import { isPowerEnabled } from '../lib/power.js';
 import { db } from 'sdk';
 import { api } from '../lib/tg_api.js';
 import { eq } from 'sdk/db';
@@ -22,6 +23,7 @@ async function alertOwner(mcm, event, details = []) {
 }
 
 export default async function (mcm) {
+  if (!await isPowerEnabled()) return;
   if (!mcm?.chat || !mcm.new_chat_member?.status) return;
   const c = mcm.chat;
   if (c.type !== 'group' && c.type !== 'supergroup') return;

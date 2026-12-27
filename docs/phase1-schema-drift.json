@@ -1,0 +1,730 @@
+[
+  {
+    "table": "advanced_group_settings",
+    "column": "setting_value",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "''"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "advanced_group_settings",
+    "column": "updated_at",
+    "differences": {
+      "snapshot_default": [
+        "CURRENT_TIMESTAMP",
+        "0"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "all_day_quiz_configs",
+    "column": "owner_id",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "0"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "all_day_quiz_configs",
+    "column": "thread_id",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "0"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "all_day_quiz_configs",
+    "column": "title",
+    "differences": {
+      "not_null": [
+        0,
+        1
+      ],
+      "snapshot_default": [
+        null,
+        "'Daily All-Day Quiz'"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "all_day_quiz_configs",
+    "column": "subjects_json",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "'[]'"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "all_day_quiz_configs",
+    "column": "question_ids_json",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "'[]'"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "all_day_quiz_configs",
+    "column": "active",
+    "differences": {
+      "snapshot_default": [
+        "1",
+        "0"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "all_day_quiz_configs",
+    "column": "current_poll_id",
+    "differences": {
+      "not_null": [
+        0,
+        1
+      ],
+      "snapshot_default": [
+        null,
+        "''"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "all_day_quiz_configs",
+    "column": "status",
+    "differences": {
+      "snapshot_default": [
+        "'registered'",
+        "'idle'"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "all_day_quiz_poll_tracking",
+    "column": "poll_id",
+    "differences": {
+      "primary_key": [
+        1,
+        0
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "approved_group_members",
+    "column": "approved_by",
+    "differences": {
+      "not_null": [
+        1,
+        0
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "autoquiz_jobs",
+    "column": "created_at",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "CURRENT_TIMESTAMP"
+      ]
+    },
+    "model_default": "datetime.utcnow"
+  },
+  {
+    "table": "autoquiz_jobs",
+    "column": "updated_at",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "CURRENT_TIMESTAMP"
+      ]
+    },
+    "model_default": "datetime.utcnow"
+  },
+  {
+    "table": "banned_words",
+    "column": "id",
+    "differences": {
+      "primary_key": [
+        1,
+        0
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "banned_words",
+    "column": "word",
+    "differences": {
+      "primary_key": [
+        0,
+        2
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "bio_link_group_settings",
+    "column": "updated_at",
+    "differences": {
+      "snapshot_default": [
+        "CURRENT_TIMESTAMP",
+        "0"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "bot_messages",
+    "column": "created_at",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "CURRENT_TIMESTAMP"
+      ]
+    },
+    "model_default": "datetime.utcnow"
+  },
+  {
+    "table": "drip_poll_tracking",
+    "column": "poll_id",
+    "differences": {
+      "primary_key": [
+        1,
+        0
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "elisha_chup_locks",
+    "column": "locked_by",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "0"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "emergency_mute_settings",
+    "column": "updated_at",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "CURRENT_TIMESTAMP"
+      ]
+    },
+    "model_default": "datetime.utcnow"
+  },
+  {
+    "table": "group_ai_memory",
+    "column": "user_name",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "'Unknown User'"
+      ]
+    },
+    "model_default": "'Unknown User'"
+  },
+  {
+    "table": "group_ai_memory",
+    "column": "created_at",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "CURRENT_TIMESTAMP"
+      ]
+    },
+    "model_default": "datetime.utcnow"
+  },
+  {
+    "table": "group_personal_mutes",
+    "column": "created_at",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "CURRENT_TIMESTAMP"
+      ]
+    },
+    "model_default": "datetime.utcnow"
+  },
+  {
+    "table": "group_quiet_mode_settings",
+    "column": "day_start_minute",
+    "differences": {
+      "snapshot_default": [
+        "540",
+        "480"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "group_quiet_mode_settings",
+    "column": "day_end_minute",
+    "differences": {
+      "snapshot_default": [
+        "1020",
+        "1080"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "group_quiet_mode_settings",
+    "column": "updated_at",
+    "differences": {
+      "snapshot_default": [
+        "CURRENT_TIMESTAMP",
+        "0"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "group_topic_mutes",
+    "column": "created_at",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "CURRENT_TIMESTAMP"
+      ]
+    },
+    "model_default": "datetime.utcnow"
+  },
+  {
+    "table": "group_warnings",
+    "column": "updated_at",
+    "differences": {
+      "snapshot_default": [
+        "CURRENT_TIMESTAMP",
+        "0"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "group_welcome_event",
+    "column": "created_at",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "CURRENT_TIMESTAMP"
+      ]
+    },
+    "model_default": "datetime.utcnow"
+  },
+  {
+    "table": "groups",
+    "column": "is_bot_admin",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "0"
+      ]
+    },
+    "model_default": "False"
+  },
+  {
+    "table": "groups",
+    "column": "is_approved",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "0"
+      ]
+    },
+    "model_default": "False"
+  },
+  {
+    "table": "groups",
+    "column": "created_at",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "CURRENT_TIMESTAMP"
+      ]
+    },
+    "model_default": "datetime.utcnow"
+  },
+  {
+    "table": "groups",
+    "column": "updated_at",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "unixepoch()"
+      ]
+    },
+    "model_default": "datetime.utcnow"
+  },
+  {
+    "table": "groups",
+    "column": "member_ids",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "'[]'"
+      ]
+    },
+    "model_default": "'[]'"
+  },
+  {
+    "table": "groups",
+    "column": "drip_mode",
+    "differences": {
+      "not_null": [
+        0,
+        1
+      ],
+      "snapshot_default": [
+        null,
+        "'off'"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "groups",
+    "column": "drip_thread_id",
+    "differences": {
+      "not_null": [
+        0,
+        1
+      ],
+      "snapshot_default": [
+        null,
+        "0"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "member_sticker_settings",
+    "column": "user_id",
+    "differences": {
+      "primary_key": [
+        2,
+        0
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "member_sticker_settings",
+    "column": "updated_at",
+    "differences": {
+      "snapshot_default": [
+        "CURRENT_TIMESTAMP",
+        "0"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "member_sticker_users",
+    "column": "username",
+    "differences": {
+      "not_null": [
+        0,
+        1
+      ],
+      "snapshot_default": [
+        null,
+        "''"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "member_sticker_users",
+    "column": "display_name",
+    "differences": {
+      "not_null": [
+        0,
+        1
+      ],
+      "snapshot_default": [
+        null,
+        "''"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "member_sticker_users",
+    "column": "updated_at",
+    "differences": {
+      "snapshot_default": [
+        "CURRENT_TIMESTAMP",
+        "0"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "night_mode_topics",
+    "column": "created_at",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "CURRENT_TIMESTAMP"
+      ]
+    },
+    "model_default": "datetime.utcnow"
+  },
+  {
+    "table": "question_bank",
+    "column": "source",
+    "differences": {
+      "snapshot_default": [
+        "'legacy'",
+        "'bank'"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "question_responses",
+    "column": "is_correct",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "0"
+      ]
+    },
+    "model_default": "False"
+  },
+  {
+    "table": "question_responses",
+    "column": "created_at",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "CURRENT_TIMESTAMP"
+      ]
+    },
+    "model_default": "datetime.utcnow"
+  },
+  {
+    "table": "questions",
+    "column": "created_at",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "CURRENT_TIMESTAMP"
+      ]
+    },
+    "model_default": "datetime.utcnow"
+  },
+  {
+    "table": "quiz_attempts",
+    "column": "score",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "0"
+      ]
+    },
+    "model_default": "0"
+  },
+  {
+    "table": "quiz_attempts",
+    "column": "total_questions",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "0"
+      ]
+    },
+    "model_default": "0"
+  },
+  {
+    "table": "quiz_attempts",
+    "column": "correct_answers",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "0"
+      ]
+    },
+    "model_default": "0"
+  },
+  {
+    "table": "quiz_attempts",
+    "column": "created_at",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "CURRENT_TIMESTAMP"
+      ]
+    },
+    "model_default": "datetime.utcnow"
+  },
+  {
+    "table": "quiz_poll_mappings",
+    "column": "created_at",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "unixepoch()"
+      ]
+    },
+    "model_default": "datetime.utcnow"
+  },
+  {
+    "table": "quiz_runs",
+    "column": "status",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "'scheduled'"
+      ]
+    },
+    "model_default": "'scheduled'"
+  },
+  {
+    "table": "quiz_runs",
+    "column": "created_at",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "CURRENT_TIMESTAMP"
+      ]
+    },
+    "model_default": "datetime.utcnow"
+  },
+  {
+    "table": "quizzes",
+    "column": "status",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "'draft'"
+      ]
+    },
+    "model_default": "'draft'"
+  },
+  {
+    "table": "quizzes",
+    "column": "created_at",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "CURRENT_TIMESTAMP"
+      ]
+    },
+    "model_default": "datetime.utcnow"
+  },
+  {
+    "table": "quizzes",
+    "column": "updated_at",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "CURRENT_TIMESTAMP"
+      ]
+    },
+    "model_default": "datetime.utcnow"
+  },
+  {
+    "table": "topic_auto_delete_messages",
+    "column": "thread_id",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "0"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "topic_auto_delete_messages",
+    "column": "created_at",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "0"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "topic_auto_delete_settings",
+    "column": "thread_id",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "0"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "topic_auto_delete_settings",
+    "column": "updated_at",
+    "differences": {
+      "snapshot_default": [
+        "CURRENT_TIMESTAMP",
+        "0"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "total_silence_settings",
+    "column": "updated_at",
+    "differences": {
+      "snapshot_default": [
+        "CURRENT_TIMESTAMP",
+        "0"
+      ]
+    },
+    "model_default": null
+  },
+  {
+    "table": "users",
+    "column": "created_at",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "CURRENT_TIMESTAMP"
+      ]
+    },
+    "model_default": "datetime.utcnow"
+  },
+  {
+    "table": "users",
+    "column": "updated_at",
+    "differences": {
+      "snapshot_default": [
+        null,
+        "unixepoch()"
+      ]
+    },
+    "model_default": "datetime.utcnow"
+  }
+]

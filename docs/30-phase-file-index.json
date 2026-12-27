@@ -1,0 +1,7905 @@
+[
+  {
+    "phase": 30,
+    "python_file": ".claude/agents/bug-hunter.md",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": ".claude/agents/performance-engineer.md",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": ".claude/agents/qa-engineer.md",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": ".claude/agents/security-auditor.md",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": ".claude/agents/telegram-specialist.md",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": ".github/workflows/keepalive_render.yml",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": ".gitignore",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 1,
+    "python_file": "CLAUDE.md",
+    "js": [
+      "AGENTS.md"
+    ],
+    "count": "N/A",
+    "status": "DONE",
+    "fix": "Source read and modeled in Phase 1 reference."
+  },
+  {
+    "phase": 30,
+    "python_file": "README.md",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 9,
+    "python_file": "ai_engine_guard.sh",
+    "js": [
+      "tgcloud/lib/ai_client.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ai_generation_supervisor.sh",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "alembic.ini",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 1,
+    "python_file": "app.py",
+    "js": [
+      "tgcloud.jsonc",
+      "tgcloud/handlers/message.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "Managed runtime and exact OS boundary lines documented; no process/SQLite-file simulation."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/__init__.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 15,
+    "python_file": "app/assets/fonts/DejaVuSans-Bold.ttf",
+    "js": [
+      "tgcloud/lib/study_pdf.js",
+      "tgcloud/lib/miniapp_files.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 15,
+    "python_file": "app/assets/fonts/DejaVuSans.ttf",
+    "js": [
+      "tgcloud/lib/study_pdf.js",
+      "tgcloud/lib/miniapp_files.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 15,
+    "python_file": "app/assets/fonts/Kalam-Bold.ttf",
+    "js": [
+      "tgcloud/lib/study_pdf.js",
+      "tgcloud/lib/miniapp_files.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 15,
+    "python_file": "app/assets/fonts/Kalam-Regular.ttf",
+    "js": [
+      "tgcloud/lib/study_pdf.js",
+      "tgcloud/lib/miniapp_files.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 15,
+    "python_file": "app/assets/fonts/Z003-MediumItalic.otf",
+    "js": [
+      "tgcloud/lib/study_pdf.js",
+      "tgcloud/lib/miniapp_files.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/config/__init__.py",
+    "js": [
+      "tgcloud/lib/config.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/config/owners.py",
+    "js": [
+      "tgcloud/lib/config.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "Secondary Owner corrected, four config keys and replacement precedence, bool rejection and equivalence helper."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/config/settings.py",
+    "js": [
+      "tgcloud/lib/config.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "Source read and modeled in Phase 1 reference."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/data/ai_key_telemetry.json",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 9,
+    "python_file": "app/data/ai_provider_mode.json",
+    "js": [
+      "tgcloud/lib/ai_client.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 9,
+    "python_file": "app/data/ai_provider_usage.json",
+    "js": [
+      "tgcloud/lib/ai_client.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 9,
+    "python_file": "app/data/ai_question_daily_key.json",
+    "js": [
+      "tgcloud/lib/ai_client.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 9,
+    "python_file": "app/data/api_keys.json",
+    "js": [
+      "tgcloud/lib/ai_client.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 22,
+    "python_file": "app/data/chatautomation_cache.db",
+    "js": [
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 22,
+    "python_file": "app/data/chatautomation_config.json",
+    "js": [
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 22,
+    "python_file": "app/data/chatautomation_media_cache/ub_8812085402_65426.mp4",
+    "js": [
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 22,
+    "python_file": "app/data/chatautomation_media_cache/ub_8812085402_65452.mp4",
+    "js": [
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/data/del_my_own_msg_state.json",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 3,
+    "python_file": "app/data/dm_ai_settings.json",
+    "js": [
+      "tgcloud/lib/settings_ui.js",
+      "tgcloud/lib/deep_p1_settings_live.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/data/doubt_solver_config.json",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 3,
+    "python_file": "app/data/group_ai_settings.json",
+    "js": [
+      "tgcloud/lib/settings_ui.js",
+      "tgcloud/lib/deep_p1_settings_live.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 3,
+    "python_file": "app/data/group_live_settings.json",
+    "js": [
+      "tgcloud/lib/settings_ui.js",
+      "tgcloud/lib/deep_p1_settings_live.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/data/owner_nl_mod.db",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 13,
+    "python_file": "app/data/profile_card_themes.json",
+    "js": [
+      "tgcloud/lib/phase6_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 9,
+    "python_file": "app/data/provider_rotation_state.json",
+    "js": [
+      "tgcloud/lib/ai_client.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 5,
+    "python_file": "app/data/quiet_notif_custom.json",
+    "js": [
+      "tgcloud/lib/moderation.js",
+      "tgcloud/lib/phase8_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 8,
+    "python_file": "app/data/quiz_reader_config.json",
+    "js": [
+      "tgcloud/lib/quiz_engine.js",
+      "tgcloud/lib/ui_clone_p5_quiz_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 13,
+    "python_file": "app/data/sangmata_pro_config.json",
+    "js": [
+      "tgcloud/lib/phase6_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 2,
+    "python_file": "app/data/shayari_topics.json",
+    "js": [
+      "tgcloud/lib/menu_pro.js",
+      "tgcloud/lib/help_center.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 7,
+    "python_file": "app/data/smart_reactions.db",
+    "js": [
+      "tgcloud/lib/smart_reactions.js",
+      "tgcloud/lib/phase12_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 7,
+    "python_file": "app/data/sticker_ban_settings.json",
+    "js": [
+      "tgcloud/lib/smart_reactions.js",
+      "tgcloud/lib/phase12_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 7,
+    "python_file": "app/data/stickermaker_sources.json",
+    "js": [
+      "tgcloud/lib/smart_reactions.js",
+      "tgcloud/lib/phase12_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/db/__init__.py",
+    "js": [
+      "tgcloud/schema.js",
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/db/base.py",
+    "js": [
+      "tgcloud/schema.js",
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "Source read and modeled in Phase 1 reference."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/db/quiz_bot_schema.json",
+    "js": [
+      "tgcloud/schema.js",
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "All 113 source tables and columns declared. Existing-table constraint/default drift needs reconciliation before DONE."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/db/session.py",
+    "js": [
+      "tgcloud/schema.js",
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "Managed runtime and exact OS boundary lines documented; no process/SQLite-file simulation."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/db/shared_qb_schema.json",
+    "js": [
+      "tgcloud/schema.js",
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "N/A",
+    "status": "DONE",
+    "fix": "Shared-bank defaults, nullable fields, unique content key and content hashing aligned; live backfill required before migration."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/features/__init__.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 19,
+    "python_file": "app/features/dm_engagement.py",
+    "js": [
+      "tgcloud/lib/phase13_studios.js",
+      "tgcloud/lib/settings_engagement.js"
+    ],
+    "count": "5 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 20,
+    "python_file": "app/features/dm_video_story.py",
+    "js": [
+      "tgcloud/lib/video_story.js"
+    ],
+    "count": "2 / 2",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 6,
+    "python_file": "app/features/group_join_welcome.py",
+    "js": [
+      "tgcloud/handlers/chat_member.js",
+      "tgcloud/handlers/chat_join_request.js",
+      "tgcloud/lib/join_verify.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/features/owner_phase_console.py",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "0 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/features/owner_phrase_engine.py",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 3,
+    "python_file": "app/group_ui_catalog_v6.json",
+    "js": [
+      "tgcloud/lib/settings_ui.js",
+      "tgcloud/lib/deep_p1_settings_live.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 3,
+    "python_file": "app/group_ui_catalog_v7.json",
+    "js": [
+      "tgcloud/lib/settings_ui.js",
+      "tgcloud/lib/deep_p1_settings_live.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/handlers/__init__.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/handlers/aajao.py",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 3,
+    "python_file": "app/handlers/advanced_group_settings.py",
+    "js": [
+      "tgcloud/lib/settings_ui.js",
+      "tgcloud/lib/deep_p1_settings_live.js"
+    ],
+    "count": "0 / 2",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 9,
+    "python_file": "app/handlers/ai_question_bank_admin.py",
+    "js": [
+      "tgcloud/lib/ai_client.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "2 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 9,
+    "python_file": "app/handlers/ai_question_controls.py",
+    "js": [
+      "tgcloud/lib/ai_client.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "3 / 2",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/handlers/aiquestions_v37_bot.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "1 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 10,
+    "python_file": "app/handlers/all_day_pro_controls.py",
+    "js": [
+      "tgcloud/lib/deep_p2_library_pro.js",
+      "tgcloud/lib/deep_p3_quiz_deep.js"
+    ],
+    "count": "2 / 2",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 10,
+    "python_file": "app/handlers/all_day_quiz.py",
+    "js": [
+      "tgcloud/lib/deep_p2_library_pro.js",
+      "tgcloud/lib/deep_p3_quiz_deep.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 4,
+    "python_file": "app/handlers/antispam_controls.py",
+    "js": [
+      "tgcloud/lib/moderation.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 4,
+    "python_file": "app/handlers/antispam_flood_pro.py",
+    "js": [
+      "tgcloud/lib/moderation.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 9,
+    "python_file": "app/handlers/api_keys.py",
+    "js": [
+      "tgcloud/lib/ai_client.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 6,
+    "python_file": "app/handlers/approve_permissions.py",
+    "js": [
+      "tgcloud/handlers/chat_member.js",
+      "tgcloud/handlers/chat_join_request.js",
+      "tgcloud/lib/join_verify.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 6,
+    "python_file": "app/handlers/approved_members.py",
+    "js": [
+      "tgcloud/handlers/chat_member.js",
+      "tgcloud/handlers/chat_join_request.js",
+      "tgcloud/lib/join_verify.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 4,
+    "python_file": "app/handlers/ban_words.py",
+    "js": [
+      "tgcloud/lib/moderation.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/handlers/batch_pdf_syllabus_upload.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "1 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/handlers/batch_test_planners.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 4,
+    "python_file": "app/handlers/bio_link_detector.py",
+    "js": [
+      "tgcloud/lib/moderation.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 4,
+    "python_file": "app/handlers/bio_link_detector_alert_registry.json",
+    "js": [
+      "tgcloud/lib/moderation.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 4,
+    "python_file": "app/handlers/bio_link_detector_config.json",
+    "js": [
+      "tgcloud/lib/moderation.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 13,
+    "python_file": "app/handlers/bonus_points.py",
+    "js": [
+      "tgcloud/lib/phase6_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 16,
+    "python_file": "app/handlers/book_hunter_handler.py",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js"
+    ],
+    "count": "2 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 6,
+    "python_file": "app/handlers/bot_access.py",
+    "js": [
+      "tgcloud/handlers/chat_member.js",
+      "tgcloud/handlers/chat_join_request.js",
+      "tgcloud/lib/join_verify.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/handlers/chat_history_bot_v34.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "3 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 22,
+    "python_file": "app/handlers/chatautomation.py",
+    "js": [
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "4 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 5,
+    "python_file": "app/handlers/chup_lock.py",
+    "js": [
+      "tgcloud/lib/moderation.js",
+      "tgcloud/lib/phase8_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/handlers/clear.py",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 23,
+    "python_file": "app/handlers/cloud_vault_pro.py",
+    "js": [
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "2 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "app/handlers/contact_owner.py",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "1 / 5",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 11,
+    "python_file": "app/handlers/daily_countdown_studio.py",
+    "js": [
+      "tgcloud/lib/autoquiz_daily.js",
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/tasks/scheduler_tick.js"
+    ],
+    "count": "1 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/handlers/data/batch_syllabi.json",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 5,
+    "python_file": "app/handlers/daymode_custom.py",
+    "js": [
+      "tgcloud/lib/moderation.js",
+      "tgcloud/lib/phase8_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/handlers/delete_bot_message.py",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/handlers/delete_user_messages.py",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/handlers/deleteown.py",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "2 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "app/handlers/dm_promo.py",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "2 / 2",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "app/handlers/dm_report_studio.py",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "0 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "app/handlers/dm_start_rescuer_cmd.py",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "1 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/handlers/doubt_solver.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 11,
+    "python_file": "app/handlers/drip_config.py",
+    "js": [
+      "tgcloud/lib/autoquiz_daily.js",
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/tasks/scheduler_tick.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 11,
+    "python_file": "app/handlers/drip_explanation.py",
+    "js": [
+      "tgcloud/lib/autoquiz_daily.js",
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/tasks/scheduler_tick.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 11,
+    "python_file": "app/handlers/drip_practice.py",
+    "js": [
+      "tgcloud/lib/autoquiz_daily.js",
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/tasks/scheduler_tick.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 24,
+    "python_file": "app/handlers/easy_buttons_studio.py",
+    "js": [
+      "tgcloud/lib/easy_buttons.js",
+      "tgcloud/lib/font_studio.js"
+    ],
+    "count": "2 / 3",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 19,
+    "python_file": "app/handlers/first3_claim.py",
+    "js": [
+      "tgcloud/lib/phase13_studios.js",
+      "tgcloud/lib/settings_engagement.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 24,
+    "python_file": "app/handlers/font_studio_bot_v51.py",
+    "js": [
+      "tgcloud/lib/easy_buttons.js",
+      "tgcloud/lib/font_studio.js"
+    ],
+    "count": "1 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 9,
+    "python_file": "app/handlers/groq_ai.py",
+    "js": [
+      "tgcloud/lib/ai_client.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 6,
+    "python_file": "app/handlers/group_access.py",
+    "js": [
+      "tgcloud/handlers/chat_member.js",
+      "tgcloud/handlers/chat_join_request.js",
+      "tgcloud/lib/join_verify.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 2,
+    "python_file": "app/handlers/group_ai.py",
+    "js": [
+      "tgcloud/lib/menu_pro.js",
+      "tgcloud/lib/help_center.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 2,
+    "python_file": "app/handlers/group_ai_controls.py",
+    "js": [
+      "tgcloud/lib/menu_pro.js",
+      "tgcloud/lib/help_center.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/handlers/group_pin.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 3,
+    "python_file": "app/handlers/group_ui_studio.py",
+    "js": [
+      "tgcloud/lib/settings_ui.js",
+      "tgcloud/lib/deep_p1_settings_live.js"
+    ],
+    "count": "2 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/handlers/id_swipe_pro.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/handlers/info.py",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "1 / 2",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 6,
+    "python_file": "app/handlers/join_captcha.py",
+    "js": [
+      "tgcloud/handlers/chat_member.js",
+      "tgcloud/handlers/chat_join_request.js",
+      "tgcloud/lib/join_verify.js"
+    ],
+    "count": "1 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/handlers/kickme.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "1 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 10,
+    "python_file": "app/handlers/library_quiz.py",
+    "js": [
+      "tgcloud/lib/deep_p2_library_pro.js",
+      "tgcloud/lib/deep_p3_quiz_deep.js"
+    ],
+    "count": "0 / 16",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "app/handlers/manual_message.py",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/handlers/member_info_plus.py",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 7,
+    "python_file": "app/handlers/member_sticker_controls.py",
+    "js": [
+      "tgcloud/lib/smart_reactions.js",
+      "tgcloud/lib/phase12_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/handlers/member_tracker.py",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 2,
+    "python_file": "app/handlers/menu.py",
+    "js": [
+      "tgcloud/lib/menu_pro.js",
+      "tgcloud/lib/help_center.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 2,
+    "python_file": "app/handlers/menu_callbacks.py",
+    "js": [
+      "tgcloud/lib/menu_pro.js",
+      "tgcloud/lib/help_center.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 2,
+    "python_file": "app/handlers/menu_pro_studio.py",
+    "js": [
+      "tgcloud/lib/menu_pro.js",
+      "tgcloud/lib/help_center.js"
+    ],
+    "count": "0 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 25,
+    "python_file": "app/handlers/miniapp_command.py",
+    "js": [
+      "miniapp/index.html",
+      "miniapp/app.js",
+      "tgcloud/endpoints/api.js"
+    ],
+    "count": "2 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/handlers/mod_dashboard.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 4,
+    "python_file": "app/handlers/moderation.py",
+    "js": [
+      "tgcloud/lib/moderation.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 5,
+    "python_file": "app/handlers/mute_media_guard.py",
+    "js": [
+      "tgcloud/lib/moderation.js",
+      "tgcloud/lib/phase8_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 3,
+    "python_file": "app/handlers/native_modes_pro.py",
+    "js": [
+      "tgcloud/lib/settings_ui.js",
+      "tgcloud/lib/deep_p1_settings_live.js"
+    ],
+    "count": "7 / 6",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 5,
+    "python_file": "app/handlers/nightmode.py",
+    "js": [
+      "tgcloud/lib/moderation.js",
+      "tgcloud/lib/phase8_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/handlers/numbered_tag.py",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "1 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/handlers/owner_ai_commands.py",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "1 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/handlers/owner_command_manager.py",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "6 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 6,
+    "python_file": "app/handlers/owner_mute_guard.py",
+    "js": [
+      "tgcloud/handlers/chat_member.js",
+      "tgcloud/handlers/chat_join_request.js",
+      "tgcloud/lib/join_verify.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/handlers/owner_nl_actions.py",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "1 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/handlers/pdf_grid_table_parser.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 16,
+    "python_file": "app/handlers/pdf_search.py",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 6,
+    "python_file": "app/handlers/permanent_blocklist.py",
+    "js": [
+      "tgcloud/handlers/chat_member.js",
+      "tgcloud/handlers/chat_join_request.js",
+      "tgcloud/lib/join_verify.js"
+    ],
+    "count": "4 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 5,
+    "python_file": "app/handlers/personal_mute.py",
+    "js": [
+      "tgcloud/lib/moderation.js",
+      "tgcloud/lib/phase8_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 5,
+    "python_file": "app/handlers/personal_mute_dm.py",
+    "js": [
+      "tgcloud/lib/moderation.js",
+      "tgcloud/lib/phase8_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 12,
+    "python_file": "app/handlers/poll_announcement.py",
+    "js": [
+      "tgcloud/lib/yakeen_planner.js",
+      "tgcloud/lib/phase14_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 8,
+    "python_file": "app/handlers/poll_answer.py",
+    "js": [
+      "tgcloud/lib/quiz_engine.js",
+      "tgcloud/lib/ui_clone_p5_quiz_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 8,
+    "python_file": "app/handlers/poll_option_photos.py",
+    "js": [
+      "tgcloud/lib/quiz_engine.js",
+      "tgcloud/lib/ui_clone_p5_quiz_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/handlers/premium_pack_manager.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "1 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 15,
+    "python_file": "app/handlers/premium_study_pdf.py",
+    "js": [
+      "tgcloud/lib/study_pdf.js",
+      "tgcloud/lib/miniapp_files.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/handlers/promo_core.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "app/handlers/promo_hub.py",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "3 / 2",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/handlers/promo_recurring_core.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/handlers/promote_admin.py",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "2 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 15,
+    "python_file": "app/handlers/questions_pdf.py",
+    "js": [
+      "tgcloud/lib/study_pdf.js",
+      "tgcloud/lib/miniapp_files.js"
+    ],
+    "count": "1 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 5,
+    "python_file": "app/handlers/quiet_notif_custom.py",
+    "js": [
+      "tgcloud/lib/moderation.js",
+      "tgcloud/lib/phase8_studios.js"
+    ],
+    "count": "1 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 8,
+    "python_file": "app/handlers/quiz.py",
+    "js": [
+      "tgcloud/lib/quiz_engine.js",
+      "tgcloud/lib/ui_clone_p5_quiz_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 8,
+    "python_file": "app/handlers/quiz_reader.py",
+    "js": [
+      "tgcloud/lib/quiz_engine.js",
+      "tgcloud/lib/ui_clone_p5_quiz_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 8,
+    "python_file": "app/handlers/quizcard.py",
+    "js": [
+      "tgcloud/lib/quiz_engine.js",
+      "tgcloud/lib/ui_clone_p5_quiz_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 7,
+    "python_file": "app/handlers/reaction_lock.py",
+    "js": [
+      "tgcloud/lib/smart_reactions.js",
+      "tgcloud/lib/phase12_studios.js"
+    ],
+    "count": "0 / 2",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/handlers/report_handler.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "1 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 13,
+    "python_file": "app/handlers/richest.py",
+    "js": [
+      "tgcloud/lib/phase6_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 2,
+    "python_file": "app/handlers/roast.py",
+    "js": [
+      "tgcloud/lib/menu_pro.js",
+      "tgcloud/lib/help_center.js"
+    ],
+    "count": "3 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 13,
+    "python_file": "app/handlers/sangmata.py",
+    "js": [
+      "tgcloud/lib/phase6_studios.js"
+    ],
+    "count": "5 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/handlers/scan_deleted_users.py",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "1 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 16,
+    "python_file": "app/handlers/scanbooks.py",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "app/handlers/scholars_promo.py",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "app/handlers/scholars_studio.py",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 19,
+    "python_file": "app/handlers/secret_message.py",
+    "js": [
+      "tgcloud/lib/phase13_studios.js",
+      "tgcloud/lib/settings_engagement.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 16,
+    "python_file": "app/handlers/sendfile.py",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js"
+    ],
+    "count": "4 / 2",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/handlers/sent_commands.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "4 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 8,
+    "python_file": "app/handlers/setliveleaderboard.py",
+    "js": [
+      "tgcloud/lib/quiz_engine.js",
+      "tgcloud/lib/ui_clone_p5_quiz_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 8,
+    "python_file": "app/handlers/setquiz.py",
+    "js": [
+      "tgcloud/lib/quiz_engine.js",
+      "tgcloud/lib/ui_clone_p5_quiz_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 3,
+    "python_file": "app/handlers/settings_live_actions.py",
+    "js": [
+      "tgcloud/lib/settings_ui.js",
+      "tgcloud/lib/deep_p1_settings_live.js"
+    ],
+    "count": "2 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 2,
+    "python_file": "app/handlers/shayari.py",
+    "js": [
+      "tgcloud/lib/menu_pro.js",
+      "tgcloud/lib/help_center.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 4,
+    "python_file": "app/handlers/smart_moderation.py",
+    "js": [
+      "tgcloud/lib/moderation.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 7,
+    "python_file": "app/handlers/smart_reactions_pro.py",
+    "js": [
+      "tgcloud/lib/smart_reactions.js",
+      "tgcloud/lib/phase12_studios.js"
+    ],
+    "count": "4 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 2,
+    "python_file": "app/handlers/start.py",
+    "js": [
+      "tgcloud/lib/menu_pro.js",
+      "tgcloud/lib/help_center.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 13,
+    "python_file": "app/handlers/steal_protect.py",
+    "js": [
+      "tgcloud/lib/phase6_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 7,
+    "python_file": "app/handlers/sticker_ban_manager.py",
+    "js": [
+      "tgcloud/lib/smart_reactions.js",
+      "tgcloud/lib/phase12_studios.js"
+    ],
+    "count": "0 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 7,
+    "python_file": "app/handlers/sticker_delete_mode.py",
+    "js": [
+      "tgcloud/lib/smart_reactions.js",
+      "tgcloud/lib/phase12_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 7,
+    "python_file": "app/handlers/sticker_guard.py",
+    "js": [
+      "tgcloud/lib/smart_reactions.js",
+      "tgcloud/lib/phase12_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 7,
+    "python_file": "app/handlers/sticker_maker.py",
+    "js": [
+      "tgcloud/lib/smart_reactions.js",
+      "tgcloud/lib/phase12_studios.js"
+    ],
+    "count": "1 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 7,
+    "python_file": "app/handlers/sticker_silence.py",
+    "js": [
+      "tgcloud/lib/smart_reactions.js",
+      "tgcloud/lib/phase12_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 7,
+    "python_file": "app/handlers/sticker_studio_cmd.py",
+    "js": [
+      "tgcloud/lib/smart_reactions.js",
+      "tgcloud/lib/phase12_studios.js"
+    ],
+    "count": "1 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 14,
+    "python_file": "app/handlers/study_tracker.py",
+    "js": [
+      "tgcloud/lib/study_tracker.js",
+      "tgcloud/lib/miniapp_tracker.js"
+    ],
+    "count": "2 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/handlers/tag_blast_pro.py",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "3 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/handlers/tag_mention.py",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "2 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/handlers/tag_mention_config.json",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 8,
+    "python_file": "app/handlers/todayquiz.py",
+    "js": [
+      "tgcloud/lib/quiz_engine.js",
+      "tgcloud/lib/ui_clone_p5_quiz_studios.js"
+    ],
+    "count": "2 / 3",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/handlers/topic_auto_delete.py",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/handlers/topic_cleanup.py",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "2 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 5,
+    "python_file": "app/handlers/total_silence.py",
+    "js": [
+      "tgcloud/lib/moderation.js",
+      "tgcloud/lib/phase8_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 5,
+    "python_file": "app/handlers/total_silence_commands.py",
+    "js": [
+      "tgcloud/lib/moderation.js",
+      "tgcloud/lib/phase8_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 24,
+    "python_file": "app/handlers/voice_chat_v52.py",
+    "js": [
+      "tgcloud/lib/easy_buttons.js",
+      "tgcloud/lib/font_studio.js"
+    ],
+    "count": "1 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 19,
+    "python_file": "app/handlers/voting_system.py",
+    "js": [
+      "tgcloud/lib/phase13_studios.js",
+      "tgcloud/lib/settings_engagement.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 4,
+    "python_file": "app/handlers/warnings.py",
+    "js": [
+      "tgcloud/lib/moderation.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 6,
+    "python_file": "app/handlers/welcome.py",
+    "js": [
+      "tgcloud/handlers/chat_member.js",
+      "tgcloud/handlers/chat_join_request.js",
+      "tgcloud/lib/join_verify.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 19,
+    "python_file": "app/handlers/whisper_dm_group.py",
+    "js": [
+      "tgcloud/lib/phase13_studios.js",
+      "tgcloud/lib/settings_engagement.js"
+    ],
+    "count": "0 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 7,
+    "python_file": "app/handlers/word_sticker_triggers.py",
+    "js": [
+      "tgcloud/lib/smart_reactions.js",
+      "tgcloud/lib/phase12_studios.js"
+    ],
+    "count": "2 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 12,
+    "python_file": "app/handlers/yakeen.py",
+    "js": [
+      "tgcloud/lib/yakeen_planner.js",
+      "tgcloud/lib/phase14_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 12,
+    "python_file": "app/handlers/yakeen4_clean_planner.py",
+    "js": [
+      "tgcloud/lib/yakeen_planner.js",
+      "tgcloud/lib/phase14_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 12,
+    "python_file": "app/handlers/yakeen_announcement_pro.py",
+    "js": [
+      "tgcloud/lib/yakeen_planner.js",
+      "tgcloud/lib/phase14_studios.js"
+    ],
+    "count": "0 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 12,
+    "python_file": "app/handlers/yakeen_rts_studio.py",
+    "js": [
+      "tgcloud/lib/yakeen_planner.js",
+      "tgcloud/lib/phase14_studios.js"
+    ],
+    "count": "0 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 14,
+    "python_file": "app/handlers/ypt_list.py",
+    "js": [
+      "tgcloud/lib/study_tracker.js",
+      "tgcloud/lib/miniapp_tracker.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/keyboards/__init__.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 9,
+    "python_file": "app/miniapp/ai_10type_v37.css",
+    "js": [
+      "miniapp/ai_10type_v37.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 9,
+    "python_file": "app/miniapp/ai_10type_v37.js",
+    "js": [
+      "miniapp/ai_10type_v37.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/animated_lock_v18_1.css",
+    "js": [
+      "miniapp/animated_lock_v18_1.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/app.js",
+    "js": [
+      "miniapp/app.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 25,
+    "python_file": "app/miniapp/applock_v15.css",
+    "js": [
+      "miniapp/applock_v15.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 25,
+    "python_file": "app/miniapp/applock_v15.js",
+    "js": [
+      "miniapp/applock_v15.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "app/miniapp/autopay_support_v24.css",
+    "js": [
+      "miniapp/autopay_support_v24.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "app/miniapp/autopay_support_v24.js",
+    "js": [
+      "miniapp/autopay_support_v24.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 26,
+    "python_file": "app/miniapp/cbt_nta_v21.css",
+    "js": [
+      "miniapp/cbt_nta_v21.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 26,
+    "python_file": "app/miniapp/cbt_nta_v21.js",
+    "js": [
+      "miniapp/cbt_nta_v21.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/cbt_pro_ui_v63.css",
+    "js": [
+      "miniapp/cbt_pro_ui_v63.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/chat_history_v34.css",
+    "js": [
+      "miniapp/chat_history_v34.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/chat_history_v34.js",
+    "js": [
+      "miniapp/chat_history_v34.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/checkout_v17.css",
+    "js": [
+      "miniapp/checkout_v17.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 24,
+    "python_file": "app/miniapp/font_studio_v51.css",
+    "js": [
+      "miniapp/font_studio_v51.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 24,
+    "python_file": "app/miniapp/font_studio_v51.js",
+    "js": [
+      "miniapp/font_studio_v51.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/fullscreen_toggle_v39.js",
+    "js": [
+      "miniapp/fullscreen_toggle_v39.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/home_hero_motion_v67.css",
+    "js": [
+      "miniapp/home_hero_motion_v67.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/home_hero_motion_v67.js",
+    "js": [
+      "miniapp/home_hero_motion_v67.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/index.html",
+    "js": [
+      "miniapp/index.html"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/lock_contrast_v18_3.css",
+    "js": [
+      "miniapp/lock_contrast_v18_3.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/lock_state_tagger_v18_4.js",
+    "js": [
+      "miniapp/lock_state_tagger_v18_4.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 26,
+    "python_file": "app/miniapp/mock_syllabus_v19.css",
+    "js": [
+      "miniapp/mock_syllabus_v19.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 26,
+    "python_file": "app/miniapp/mock_syllabus_v19.js",
+    "js": [
+      "miniapp/mock_syllabus_v19.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/neet_jee_math_v26.css",
+    "js": [
+      "miniapp/neet_jee_math_v26.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/neet_jee_math_v26.js",
+    "js": [
+      "miniapp/neet_jee_math_v26.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 28,
+    "python_file": "app/miniapp/notif_hub_v53.css",
+    "js": [
+      "miniapp/notif_hub_v53.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 28,
+    "python_file": "app/miniapp/notif_hub_v53.js",
+    "js": [
+      "miniapp/notif_hub_v53.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 29,
+    "python_file": "app/miniapp/owner_bot_center_v11.js",
+    "js": [
+      "miniapp/owner_bot_center_v11.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 25,
+    "python_file": "app/miniapp/owner_link.js",
+    "js": [
+      "miniapp/owner_link.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 29,
+    "python_file": "app/miniapp/owner_reports.js",
+    "js": [
+      "miniapp/owner_reports.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 29,
+    "python_file": "app/miniapp/owner_studio_v62.css",
+    "js": [
+      "miniapp/owner_studio_v62.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 29,
+    "python_file": "app/miniapp/owner_studio_v62.js",
+    "js": [
+      "miniapp/owner_studio_v62.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/practice_pro_v8.css",
+    "js": [
+      "miniapp/practice_pro_v8.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 26,
+    "python_file": "app/miniapp/practice_studio_v28.css",
+    "js": [
+      "miniapp/practice_studio_v28.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 26,
+    "python_file": "app/miniapp/practice_studio_v28.js",
+    "js": [
+      "miniapp/practice_studio_v28.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 28,
+    "python_file": "app/miniapp/prep_vault_v56.css",
+    "js": [
+      "miniapp/prep_vault_v56.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 28,
+    "python_file": "app/miniapp/prep_vault_v56.js",
+    "js": [
+      "miniapp/prep_vault_v56.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 28,
+    "python_file": "app/miniapp/profile_pro_v18_5.css",
+    "js": [
+      "miniapp/profile_pro_v18_5.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 28,
+    "python_file": "app/miniapp/profile_pro_v18_5.js",
+    "js": [
+      "miniapp/profile_pro_v18_5.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 12,
+    "python_file": "app/miniapp/qotd_pro_v62.css",
+    "js": [
+      "miniapp/qotd_pro_v62.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 12,
+    "python_file": "app/miniapp/qotd_pro_v62.js",
+    "js": [
+      "miniapp/qotd_pro_v62.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 12,
+    "python_file": "app/miniapp/qotd_who.css",
+    "js": [
+      "miniapp/qotd_who.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 12,
+    "python_file": "app/miniapp/qotd_who.js",
+    "js": [
+      "miniapp/qotd_who.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/recent_activity_v10.css",
+    "js": [
+      "miniapp/recent_activity_v10.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/rich_qformat_v32.css",
+    "js": [
+      "miniapp/rich_qformat_v32.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/rich_qformat_v32.js",
+    "js": [
+      "miniapp/rich_qformat_v32.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 28,
+    "python_file": "app/miniapp/shine_profile_v49.css",
+    "js": [
+      "miniapp/shine_profile_v49.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 28,
+    "python_file": "app/miniapp/shine_profile_v49.js",
+    "js": [
+      "miniapp/shine_profile_v49.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/smart_guard_math_v27.css",
+    "js": [
+      "miniapp/smart_guard_math_v27.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/smart_guard_math_v27.js",
+    "js": [
+      "miniapp/smart_guard_math_v27.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/splash_v14.css",
+    "js": [
+      "miniapp/splash_v14.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/studio_polish_v64.css",
+    "js": [
+      "miniapp/studio_polish_v64.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/studio_polish_v64.js",
+    "js": [
+      "miniapp/studio_polish_v64.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 29,
+    "python_file": "app/miniapp/studio_v20_pro.css",
+    "js": [
+      "miniapp/studio_v20_pro.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 29,
+    "python_file": "app/miniapp/studio_v20_pro.js",
+    "js": [
+      "miniapp/studio_v20_pro.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/styles.css",
+    "js": [
+      "miniapp/styles.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "app/miniapp/support_pro_v61.css",
+    "js": [
+      "miniapp/support_pro_v61.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "app/miniapp/support_pro_v61.js",
+    "js": [
+      "miniapp/support_pro_v61.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/svg_nav_icons.js",
+    "js": [
+      "miniapp/svg_nav_icons.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 26,
+    "python_file": "app/miniapp/syllabus_pdf_v22.css",
+    "js": [
+      "miniapp/syllabus_pdf_v22.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 26,
+    "python_file": "app/miniapp/syllabus_pdf_v22.js",
+    "js": [
+      "miniapp/syllabus_pdf_v22.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/tunnel_switcher_v38.css",
+    "js": [
+      "miniapp/tunnel_switcher_v38.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/tunnel_switcher_v38.js",
+    "js": [
+      "miniapp/tunnel_switcher_v38.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 25,
+    "python_file": "app/miniapp/turbo_boot_v18.js",
+    "js": [
+      "miniapp/turbo_boot_v18.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/ultra_ui_v29.css",
+    "js": [
+      "miniapp/ultra_ui_v29.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/ultra_ui_v29.js",
+    "js": [
+      "miniapp/ultra_ui_v29.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/ultra_v52.css",
+    "js": [
+      "miniapp/ultra_v52.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/ultra_v52.js",
+    "js": [
+      "miniapp/ultra_v52.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 25,
+    "python_file": "app/miniapp/ultra_v52_boot.js",
+    "js": [
+      "miniapp/ultra_v52_boot.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/universal_fx_v60.css",
+    "js": [
+      "miniapp/universal_fx_v60.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/universal_fx_v60.js",
+    "js": [
+      "miniapp/universal_fx_v60.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/v11_master.css",
+    "js": [
+      "miniapp/v11_master.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/v13_sessions.css",
+    "js": [
+      "miniapp/v13_sessions.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/miniapp/v9_master.css",
+    "js": [
+      "miniapp/v9_master.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 25,
+    "python_file": "app/miniapp/web_auth_v23.css",
+    "js": [
+      "miniapp/web_auth_v23.css"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 25,
+    "python_file": "app/miniapp/web_auth_v23.js",
+    "js": [
+      "miniapp/web_auth_v23.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 25,
+    "python_file": "app/miniapp_server.py",
+    "js": [
+      "miniapp/index.html",
+      "miniapp/app.js",
+      "tgcloud/endpoints/api.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/models/__init__.py",
+    "js": [
+      "tgcloud/schema.js",
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "All model columns declared; repository operations tested. Timestamp representation adapters documented."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/models/autoquiz_job.py",
+    "js": [
+      "tgcloud/schema.js",
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "All model columns declared; repository operations tested. Timestamp representation adapters documented."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/models/base.py",
+    "js": [
+      "tgcloud/schema.js",
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "All model columns declared; repository operations tested. Timestamp representation adapters documented."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/models/bot_message.py",
+    "js": [
+      "tgcloud/schema.js",
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "All model columns declared; repository operations tested. Timestamp representation adapters documented."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/models/emergency_mute_setting.py",
+    "js": [
+      "tgcloud/schema.js",
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "All model columns declared; repository operations tested. Timestamp representation adapters documented."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/models/group.py",
+    "js": [
+      "tgcloud/schema.js",
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "All model columns declared; repository operations tested. Timestamp representation adapters documented."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/models/group_ai_memory.py",
+    "js": [
+      "tgcloud/schema.js",
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "All model columns declared; repository operations tested. Timestamp representation adapters documented."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/models/group_personal_mute.py",
+    "js": [
+      "tgcloud/schema.js",
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "All model columns declared; repository operations tested. Timestamp representation adapters documented."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/models/group_topic_mute.py",
+    "js": [
+      "tgcloud/schema.js",
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "All model columns declared; repository operations tested. Timestamp representation adapters documented."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/models/group_welcome_history.py",
+    "js": [
+      "tgcloud/schema.js",
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "All model columns declared; repository operations tested. Timestamp representation adapters documented."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/models/night_mode_topic.py",
+    "js": [
+      "tgcloud/schema.js",
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "All model columns declared; repository operations tested. Timestamp representation adapters documented."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/models/question.py",
+    "js": [
+      "tgcloud/schema.js",
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "All model columns declared; repository operations tested. Timestamp representation adapters documented."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/models/question_response.py",
+    "js": [
+      "tgcloud/schema.js",
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "All model columns declared; repository operations tested. Timestamp representation adapters documented."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/models/quiz.py",
+    "js": [
+      "tgcloud/schema.js",
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "All model columns declared; repository operations tested. Timestamp representation adapters documented."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/models/quiz_attempt.py",
+    "js": [
+      "tgcloud/schema.js",
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "All model columns declared; repository operations tested. Timestamp representation adapters documented."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/models/quiz_manager_access.py",
+    "js": [
+      "tgcloud/schema.js",
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "All model columns declared; repository operations tested. Timestamp representation adapters documented."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/models/quiz_poll_mapping.py",
+    "js": [
+      "tgcloud/schema.js",
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "All model columns declared; repository operations tested. Timestamp representation adapters documented."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/models/quiz_run.py",
+    "js": [
+      "tgcloud/schema.js",
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "All model columns declared; repository operations tested. Timestamp representation adapters documented."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/models/user.py",
+    "js": [
+      "tgcloud/schema.js",
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "All model columns declared; repository operations tested. Timestamp representation adapters documented."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/neet_chapters.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/owner_dashboard.py",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "1 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 17,
+    "python_file": "app/rebrand/__init__.py",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js",
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 17,
+    "python_file": "app/rebrand/config.py",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js",
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 17,
+    "python_file": "app/rebrand/data/file_upload_settings.json",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js",
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 17,
+    "python_file": "app/rebrand/data/rebrand.sqlite3",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js",
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 17,
+    "python_file": "app/rebrand/data/rebrand_pro_config.json",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js",
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 17,
+    "python_file": "app/rebrand/db.py",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js",
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 17,
+    "python_file": "app/rebrand/handlers/__init__.py",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js",
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 17,
+    "python_file": "app/rebrand/handlers/gemini_keys.py",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js",
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 17,
+    "python_file": "app/rebrand/handlers/geminikeys.py",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js",
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 17,
+    "python_file": "app/rebrand/handlers/groq_keys.py",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js",
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 17,
+    "python_file": "app/rebrand/handlers/groqkeys.py",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js",
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 17,
+    "python_file": "app/rebrand/handlers/key_rotation.py",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js",
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 17,
+    "python_file": "app/rebrand/handlers/mtproto_client.py",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js",
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 17,
+    "python_file": "app/rebrand/handlers/rebrand.py",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js",
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 17,
+    "python_file": "app/rebrand/integration.py",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js",
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "2 / 2",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 17,
+    "python_file": "app/rebrand/rebrand_pro.py",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js",
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 17,
+    "python_file": "app/rebrand/utils.py",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js",
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/repositories/__init__.py",
+    "js": [
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "Python method signatures and SQL operations ported; real SQLite tests."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/repositories/bot_message_repository.py",
+    "js": [
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "Python method signatures and SQL operations ported; real SQLite tests."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/repositories/group_repository.py",
+    "js": [
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "Python method signatures and SQL operations ported; real SQLite tests."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/repositories/question_repository.py",
+    "js": [
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "Python method signatures and SQL operations ported; real SQLite tests."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/repositories/question_response_repository.py",
+    "js": [
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "Python method signatures and SQL operations ported; real SQLite tests."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/repositories/quiz_attempt_repository.py",
+    "js": [
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "Python method signatures and SQL operations ported; real SQLite tests."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/repositories/quiz_manager_access_repository.py",
+    "js": [
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "Python method signatures and SQL operations ported; real SQLite tests."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/repositories/quiz_poll_mapping_repository.py",
+    "js": [
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "Python method signatures and SQL operations ported; real SQLite tests."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/repositories/quiz_repository.py",
+    "js": [
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "Python method signatures and SQL operations ported; real SQLite tests."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/repositories/quiz_run_repository.py",
+    "js": [
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "Python method signatures and SQL operations ported; real SQLite tests."
+  },
+  {
+    "phase": 1,
+    "python_file": "app/repositories/user_repository.py",
+    "js": [
+      "tgcloud/lib/core_repositories.js"
+    ],
+    "count": "0 / 0",
+    "status": "DONE",
+    "fix": "Python method signatures and SQL operations ported; real SQLite tests."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/__init__.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/adult_media_guard.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 9,
+    "python_file": "app/services/ai_10type_generator_v37.py",
+    "js": [
+      "tgcloud/lib/ai_client.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/ai_generation_runner.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/ai_key_status_service.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/ai_profanity_guard.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 9,
+    "python_file": "app/services/ai_provider_router.py",
+    "js": [
+      "tgcloud/lib/ai_client.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 9,
+    "python_file": "app/services/ai_question_optimizer_v2.py",
+    "js": [
+      "tgcloud/lib/ai_client.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 11,
+    "python_file": "app/services/ai_question_scheduler.py",
+    "js": [
+      "tgcloud/lib/autoquiz_daily.js",
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/tasks/scheduler_tick.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/ai_smart_guard_v27.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 10,
+    "python_file": "app/services/all_day_quiz_pdf.py",
+    "js": [
+      "tgcloud/lib/deep_p2_library_pro.js",
+      "tgcloud/lib/deep_p3_quiz_deep.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 10,
+    "python_file": "app/services/all_day_report_pro.py",
+    "js": [
+      "tgcloud/lib/deep_p2_library_pro.js",
+      "tgcloud/lib/deep_p3_quiz_deep.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 7,
+    "python_file": "app/services/animated_reactions_pro.py",
+    "js": [
+      "tgcloud/lib/smart_reactions.js",
+      "tgcloud/lib/phase12_studios.js"
+    ],
+    "count": "1 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 7,
+    "python_file": "app/services/animated_sticker_engine.py",
+    "js": [
+      "tgcloud/lib/smart_reactions.js",
+      "tgcloud/lib/phase12_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 9,
+    "python_file": "app/services/api_key_manager.py",
+    "js": [
+      "tgcloud/lib/ai_client.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 6,
+    "python_file": "app/services/approved_members.py",
+    "js": [
+      "tgcloud/handlers/chat_member.js",
+      "tgcloud/handlers/chat_join_request.js",
+      "tgcloud/lib/join_verify.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/autoquiz_ai_syllabus_guard.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 3,
+    "python_file": "app/services/autoquiz_alert_settings_ui.py",
+    "js": [
+      "tgcloud/lib/settings_ui.js",
+      "tgcloud/lib/deep_p1_settings_live.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 11,
+    "python_file": "app/services/autoquiz_daily.py",
+    "js": [
+      "tgcloud/lib/autoquiz_daily.js",
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/tasks/scheduler_tick.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/autoquiz_guard.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/autoquiz_job_service.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/autoquiz_smart_picker.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 16,
+    "python_file": "app/services/book_hunter_ai.py",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/books_card_renderer.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/bot_message_tracker.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/button_studio_webapp.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/chat_history_v34.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 22,
+    "python_file": "app/services/chatautomation_ai.py",
+    "js": [
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 22,
+    "python_file": "app/services/chatautomation_purge_pro.py",
+    "js": [
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 22,
+    "python_file": "app/services/chatautomation_store.py",
+    "js": [
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 22,
+    "python_file": "app/services/chatautomation_userbot.py",
+    "js": [
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 5,
+    "python_file": "app/services/chup_bot_silencer_pro.py",
+    "js": [
+      "tgcloud/lib/moderation.js",
+      "tgcloud/lib/phase8_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 11,
+    "python_file": "app/services/countdown_dm_broadcast.py",
+    "js": [
+      "tgcloud/lib/autoquiz_daily.js",
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/tasks/scheduler_tick.js"
+    ],
+    "count": "1 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 11,
+    "python_file": "app/services/daily_countdown_renderer.py",
+    "js": [
+      "tgcloud/lib/autoquiz_daily.js",
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/tasks/scheduler_tick.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/daily_vichaar_library.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 3,
+    "python_file": "app/services/dm_ai_settings.py",
+    "js": [
+      "tgcloud/lib/settings_ui.js",
+      "tgcloud/lib/deep_p1_settings_live.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/dm_forensic_store.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "app/services/dm_forward_pro.py",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "2 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/dm_pool_sync_v67.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "app/services/dm_report_pdf.py",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "app/services/dm_start_rescuer.py",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/doubt_notebook_engine.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/doubt_solver_panel.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/doubt_solver_v2_engine.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 11,
+    "python_file": "app/services/drip_answer_guard.py",
+    "js": [
+      "tgcloud/lib/autoquiz_daily.js",
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/tasks/scheduler_tick.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 11,
+    "python_file": "app/services/drip_engine.py",
+    "js": [
+      "tgcloud/lib/autoquiz_daily.js",
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/tasks/scheduler_tick.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 24,
+    "python_file": "app/services/easy_buttons_pro.py",
+    "js": [
+      "tgcloud/lib/easy_buttons.js",
+      "tgcloud/lib/font_studio.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 12,
+    "python_file": "app/services/elisha_test_announcement_image.py",
+    "js": [
+      "tgcloud/lib/yakeen_planner.js",
+      "tgcloud/lib/phase14_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/elisha_voice_engine.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/emergency_mute_service.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/explanation_formatter_v33.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 24,
+    "python_file": "app/services/font_studio_v51.py",
+    "js": [
+      "tgcloud/lib/easy_buttons.js",
+      "tgcloud/lib/font_studio.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 9,
+    "python_file": "app/services/gemini_ai.py",
+    "js": [
+      "tgcloud/lib/ai_client.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 24,
+    "python_file": "app/services/global_typewriter_pro.py",
+    "js": [
+      "tgcloud/lib/easy_buttons.js",
+      "tgcloud/lib/font_studio.js"
+    ],
+    "count": "1 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 9,
+    "python_file": "app/services/groq_ai.py",
+    "js": [
+      "tgcloud/lib/ai_client.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 9,
+    "python_file": "app/services/groq_telemetry.py",
+    "js": [
+      "tgcloud/lib/ai_client.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 2,
+    "python_file": "app/services/group_ai_memory.py",
+    "js": [
+      "tgcloud/lib/menu_pro.js",
+      "tgcloud/lib/help_center.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 3,
+    "python_file": "app/services/group_ai_settings.py",
+    "js": [
+      "tgcloud/lib/settings_ui.js",
+      "tgcloud/lib/deep_p1_settings_live.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 5,
+    "python_file": "app/services/group_mute_permission.py",
+    "js": [
+      "tgcloud/lib/moderation.js",
+      "tgcloud/lib/phase8_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/group_service.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/guard_gate_server.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/guard_multi_approver.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "3 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/handwritten_notebook_renderer.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 2,
+    "python_file": "app/services/help_center_pro.py",
+    "js": [
+      "tgcloud/lib/menu_pro.js",
+      "tgcloud/lib/help_center.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/id_swipe_service.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 2,
+    "python_file": "app/services/inline_doubt_solver.py",
+    "js": [
+      "tgcloud/lib/menu_pro.js",
+      "tgcloud/lib/help_center.js"
+    ],
+    "count": "2 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 19,
+    "python_file": "app/services/inline_whisper_history_pro.py",
+    "js": [
+      "tgcloud/lib/phase13_studios.js",
+      "tgcloud/lib/settings_engagement.js"
+    ],
+    "count": "6 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 6,
+    "python_file": "app/services/join_request_autodm.py",
+    "js": [
+      "tgcloud/handlers/chat_member.js",
+      "tgcloud/handlers/chat_join_request.js",
+      "tgcloud/lib/join_verify.js"
+    ],
+    "count": "4 / 4",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 6,
+    "python_file": "app/services/join_verify_quiz.py",
+    "js": [
+      "tgcloud/handlers/chat_member.js",
+      "tgcloud/handlers/chat_join_request.js",
+      "tgcloud/lib/join_verify.js"
+    ],
+    "count": "1 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/joinreq_intel_pro.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "1 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/library_ai_provider.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/library_autoguard_scanner.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/library_generation_dashboard.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/library_generation_service.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/library_generation_worker.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 10,
+    "python_file": "app/services/library_question_manager.py",
+    "js": [
+      "tgcloud/lib/deep_p2_library_pro.js",
+      "tgcloud/lib/deep_p3_quiz_deep.js"
+    ],
+    "count": "0 / 2",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 4,
+    "python_file": "app/services/link_type_rules.py",
+    "js": [
+      "tgcloud/lib/moderation.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/live_quiz_ai_guard.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/master_quiz_engine_v39.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/miniapp_ai.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/miniapp_ai_guard.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "app/services/miniapp_autopay_v24.py",
+    "js": [
+      "tgcloud/lib/miniapp_files.js",
+      "tgcloud/lib/miniapp_payments.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/miniapp_avatars.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/miniapp_bot_sync.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/miniapp_cbt_v21.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/miniapp_db.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/miniapp_jee_math_v26.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 26,
+    "python_file": "app/services/miniapp_mock_syllabus.py",
+    "js": [
+      "miniapp/app.js",
+      "tgcloud/lib/miniapp_student_api.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/miniapp_notifications_v53.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/miniapp_payments.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/miniapp_pdf_dm_fix_v29.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/miniapp_pdf_studio.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/miniapp_practice_v28.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 28,
+    "python_file": "app/services/miniapp_prep_vault_v56.py",
+    "js": [
+      "tgcloud/lib/miniapp_student_api.js",
+      "tgcloud/lib/miniapp_tracker.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 13,
+    "python_file": "app/services/miniapp_profile_gmail_v49.py",
+    "js": [
+      "tgcloud/lib/phase6_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/miniapp_security_audit.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "app/services/miniapp_support_v24.py",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 26,
+    "python_file": "app/services/miniapp_syllabus_pdf_v22.py",
+    "js": [
+      "miniapp/app.js",
+      "tgcloud/lib/miniapp_student_api.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/miniapp_v20_studio.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 25,
+    "python_file": "app/services/miniapp_web_auth_v23.py",
+    "js": [
+      "miniapp/index.html",
+      "miniapp/app.js",
+      "tgcloud/endpoints/api.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/mode_banner_card.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 4,
+    "python_file": "app/services/moderation_shield.py",
+    "js": [
+      "tgcloud/lib/moderation.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 3,
+    "python_file": "app/services/native_modes_store.py",
+    "js": [
+      "tgcloud/lib/settings_ui.js",
+      "tgcloud/lib/deep_p1_settings_live.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/ncert_diagram_bank.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/neet_question_card.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/services/owner_ai_sync.py",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/services/owner_mod_store.py",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "app/services/owner_mod_sync.py",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 16,
+    "python_file": "app/services/pdf_realtime_monitor.py",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 17,
+    "python_file": "app/services/pdf_unicode_support.py",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js",
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 13,
+    "python_file": "app/services/points_wallet.py",
+    "js": [
+      "tgcloud/lib/phase6_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 8,
+    "python_file": "app/services/poll_option_photo_service.py",
+    "js": [
+      "tgcloud/lib/quiz_engine.js",
+      "tgcloud/lib/ui_clone_p5_quiz_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 15,
+    "python_file": "app/services/premium_study_pdf.py",
+    "js": [
+      "tgcloud/lib/study_pdf.js",
+      "tgcloud/lib/miniapp_files.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 24,
+    "python_file": "app/services/premium_ui_engine_v102.py",
+    "js": [
+      "tgcloud/lib/easy_buttons.js",
+      "tgcloud/lib/font_studio.js"
+    ],
+    "count": "1 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 28,
+    "python_file": "app/services/prep_vault_ai_online_v65.py",
+    "js": [
+      "tgcloud/lib/miniapp_student_api.js",
+      "tgcloud/lib/miniapp_tracker.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 28,
+    "python_file": "app/services/prep_vault_ncert_data_v57.py",
+    "js": [
+      "tgcloud/lib/miniapp_student_api.js",
+      "tgcloud/lib/miniapp_tracker.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 28,
+    "python_file": "app/services/prep_vault_ncert_extras_v57_1.py",
+    "js": [
+      "tgcloud/lib/miniapp_student_api.js",
+      "tgcloud/lib/miniapp_tracker.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 28,
+    "python_file": "app/services/prep_vault_v59_content.py",
+    "js": [
+      "tgcloud/lib/miniapp_student_api.js",
+      "tgcloud/lib/miniapp_tracker.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 28,
+    "python_file": "app/services/prep_vault_v59_formulas.py",
+    "js": [
+      "tgcloud/lib/miniapp_student_api.js",
+      "tgcloud/lib/miniapp_tracker.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 28,
+    "python_file": "app/services/prep_vault_v65_ncert_formulas.py",
+    "js": [
+      "tgcloud/lib/miniapp_student_api.js",
+      "tgcloud/lib/miniapp_tracker.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 28,
+    "python_file": "app/services/prep_vault_v65_ncert_notes_extras.py",
+    "js": [
+      "tgcloud/lib/miniapp_student_api.js",
+      "tgcloud/lib/miniapp_tracker.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 28,
+    "python_file": "app/services/prep_vault_v66_content_2x.py",
+    "js": [
+      "tgcloud/lib/miniapp_student_api.js",
+      "tgcloud/lib/miniapp_tracker.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 28,
+    "python_file": "app/services/prep_vault_v66_formulas_2x.py",
+    "js": [
+      "tgcloud/lib/miniapp_student_api.js",
+      "tgcloud/lib/miniapp_tracker.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 28,
+    "python_file": "app/services/prep_vault_v66_notes_boost_2x.py",
+    "js": [
+      "tgcloud/lib/miniapp_student_api.js",
+      "tgcloud/lib/miniapp_tracker.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 28,
+    "python_file": "app/services/prep_vault_v67_elements_mpbp.py",
+    "js": [
+      "tgcloud/lib/miniapp_student_api.js",
+      "tgcloud/lib/miniapp_tracker.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 13,
+    "python_file": "app/services/profile_card_themes.py",
+    "js": [
+      "tgcloud/lib/phase6_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 13,
+    "python_file": "app/services/profile_clone_pro.py",
+    "js": [
+      "tgcloud/lib/phase6_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 9,
+    "python_file": "app/services/provider_rotation.py",
+    "js": [
+      "tgcloud/lib/ai_client.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/quarantine_zero_error_gate.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/question_bank_service.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/question_dedup_engine.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 15,
+    "python_file": "app/services/question_paper_pdf.py",
+    "js": [
+      "tgcloud/lib/study_pdf.js",
+      "tgcloud/lib/miniapp_files.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 8,
+    "python_file": "app/services/question_response_service.py",
+    "js": [
+      "tgcloud/lib/quiz_engine.js",
+      "tgcloud/lib/ui_clone_p5_quiz_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 5,
+    "python_file": "app/services/quiet_mode_service.py",
+    "js": [
+      "tgcloud/lib/moderation.js",
+      "tgcloud/lib/phase8_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 8,
+    "python_file": "app/services/quiz_activity_logger.py",
+    "js": [
+      "tgcloud/lib/quiz_engine.js",
+      "tgcloud/lib/ui_clone_p5_quiz_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 8,
+    "python_file": "app/services/quiz_alert_engine.py",
+    "js": [
+      "tgcloud/lib/quiz_engine.js",
+      "tgcloud/lib/ui_clone_p5_quiz_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 8,
+    "python_file": "app/services/quiz_attempt_service.py",
+    "js": [
+      "tgcloud/lib/quiz_engine.js",
+      "tgcloud/lib/ui_clone_p5_quiz_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 8,
+    "python_file": "app/services/quiz_manager_access_service.py",
+    "js": [
+      "tgcloud/lib/quiz_engine.js",
+      "tgcloud/lib/ui_clone_p5_quiz_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 8,
+    "python_file": "app/services/quiz_poll_mapping_service.py",
+    "js": [
+      "tgcloud/lib/quiz_engine.js",
+      "tgcloud/lib/ui_clone_p5_quiz_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 8,
+    "python_file": "app/services/quiz_poll_service.py",
+    "js": [
+      "tgcloud/lib/quiz_engine.js",
+      "tgcloud/lib/ui_clone_p5_quiz_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 8,
+    "python_file": "app/services/quiz_run_pdf_report.py",
+    "js": [
+      "tgcloud/lib/quiz_engine.js",
+      "tgcloud/lib/ui_clone_p5_quiz_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 8,
+    "python_file": "app/services/quiz_run_poll_launcher.py",
+    "js": [
+      "tgcloud/lib/quiz_engine.js",
+      "tgcloud/lib/ui_clone_p5_quiz_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 11,
+    "python_file": "app/services/quiz_run_scheduler.py",
+    "js": [
+      "tgcloud/lib/autoquiz_daily.js",
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/tasks/scheduler_tick.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 8,
+    "python_file": "app/services/quiz_run_service.py",
+    "js": [
+      "tgcloud/lib/quiz_engine.js",
+      "tgcloud/lib/ui_clone_p5_quiz_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 8,
+    "python_file": "app/services/quiz_service.py",
+    "js": [
+      "tgcloud/lib/quiz_engine.js",
+      "tgcloud/lib/ui_clone_p5_quiz_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/render_ram_guard.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "1 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 13,
+    "python_file": "app/services/sangmata_pro.py",
+    "js": [
+      "tgcloud/lib/phase6_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "app/services/scholars_dm_turbo.py",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 3,
+    "python_file": "app/services/settings_rbac_pro.py",
+    "js": [
+      "tgcloud/lib/settings_ui.js",
+      "tgcloud/lib/deep_p1_settings_live.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/smart_quiz_quality.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 7,
+    "python_file": "app/services/smart_reactions_store.py",
+    "js": [
+      "tgcloud/lib/smart_reactions.js",
+      "tgcloud/lib/phase12_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 7,
+    "python_file": "app/services/sticker_studio_image.py",
+    "js": [
+      "tgcloud/lib/smart_reactions.js",
+      "tgcloud/lib/phase12_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 7,
+    "python_file": "app/services/sticker_studio_server.py",
+    "js": [
+      "tgcloud/lib/smart_reactions.js",
+      "tgcloud/lib/phase12_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 7,
+    "python_file": "app/services/sticker_studio_store.py",
+    "js": [
+      "tgcloud/lib/smart_reactions.js",
+      "tgcloud/lib/phase12_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 7,
+    "python_file": "app/services/sticker_studio_ui.py",
+    "js": [
+      "tgcloud/lib/smart_reactions.js",
+      "tgcloud/lib/phase12_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/telegram_quiz_poll_service.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 22,
+    "python_file": "app/services/telethon_resolver.py",
+    "js": [
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 22,
+    "python_file": "app/services/topic_auto_delete_recovery.py",
+    "js": [
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 5,
+    "python_file": "app/services/total_silence_service.py",
+    "js": [
+      "tgcloud/lib/moderation.js",
+      "tgcloud/lib/phase8_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/tunnel_switcher_v38.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/unified_ai_guard_core.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 19,
+    "python_file": "app/services/voting_studio_pro.py",
+    "js": [
+      "tgcloud/lib/phase13_studios.js",
+      "tgcloud/lib/settings_engagement.js"
+    ],
+    "count": "1 / 1",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/services/webhook_engine_pro.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "2 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 6,
+    "python_file": "app/services/welcome_custom_service.py",
+    "js": [
+      "tgcloud/handlers/chat_member.js",
+      "tgcloud/handlers/chat_join_request.js",
+      "tgcloud/lib/join_verify.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 19,
+    "python_file": "app/services/whisper_channel_auth.py",
+    "js": [
+      "tgcloud/lib/phase13_studios.js",
+      "tgcloud/lib/settings_engagement.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 19,
+    "python_file": "app/services/whisper_store.py",
+    "js": [
+      "tgcloud/lib/phase13_studios.js",
+      "tgcloud/lib/settings_engagement.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 12,
+    "python_file": "app/services/yakeen_announcement_scheduler.py",
+    "js": [
+      "tgcloud/lib/yakeen_planner.js",
+      "tgcloud/lib/phase14_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 12,
+    "python_file": "app/services/yakeen_owner_alert.py",
+    "js": [
+      "tgcloud/lib/yakeen_planner.js",
+      "tgcloud/lib/phase14_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 12,
+    "python_file": "app/services/yakeen_rts_card_renderer.py",
+    "js": [
+      "tgcloud/lib/yakeen_planner.js",
+      "tgcloud/lib/phase14_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/ui_message_catalog.json",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/utils/__init__.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 24,
+    "python_file": "app/utils/button_ui.py",
+    "js": [
+      "tgcloud/lib/easy_buttons.js",
+      "tgcloud/lib/font_studio.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/utils/question_parser.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/utils/question_type_detector.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "app/utils/telegram.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "assets/elisha_avatar.jpg",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "assets/pdf_fonts/NotoSansDevanagari-Regular.ttf",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "assets/scholars_kingdom.png",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 3,
+    "python_file": "autoleave_settings.json",
+    "js": [
+      "tgcloud/lib/settings_ui.js",
+      "tgcloud/lib/deep_p1_settings_live.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 11,
+    "python_file": "autoquiz_daily_config.json",
+    "js": [
+      "tgcloud/lib/autoquiz_daily.js",
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/tasks/scheduler_tick.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 1,
+    "python_file": "bot.py",
+    "js": [
+      "tgcloud/schema.js",
+      "tgcloud/lib/config.js",
+      "tgcloud/lib/core_repositories.js",
+      "tgcloud/handlers/message.js",
+      "tgcloud/handlers/callback_query.js"
+    ],
+    "count": "112 / 131",
+    "status": "TODO",
+    "fix": "Core dispatch and /power gate wired. Delegated handler and startup parity remains open; see source-boundary section."
+  },
+  {
+    "phase": 30,
+    "python_file": "bot_supervisor.sh",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 14,
+    "python_file": "daily_accountability_scheduler.py",
+    "js": [
+      "tgcloud/lib/study_tracker.js",
+      "tgcloud/lib/miniapp_tracker.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 23,
+    "python_file": "data/.sync_state.lock",
+    "js": [
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 23,
+    "python_file": "data/.sync_state_last_fp.json",
+    "js": [
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 23,
+    "python_file": "data/.sync_state_now",
+    "js": [
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 19,
+    "python_file": "data/.whisper_secret.key",
+    "js": [
+      "tgcloud/lib/phase13_studios.js",
+      "tgcloud/lib/settings_engagement.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 19,
+    "python_file": "data/.whisper_v2.key",
+    "js": [
+      "tgcloud/lib/phase13_studios.js",
+      "tgcloud/lib/settings_engagement.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "data/answer_guard_cache.db",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "data/autoquiz_alert_prefs.json",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "data/autoquiz_used_history.json",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "data/avatar_cache/bot_avatar.jpg",
+    "js": [
+      "tgcloud/lib/miniapp_files.js",
+      "tgcloud/lib/miniapp_payments.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "data/avatar_cache/u_1898961387.jpg",
+    "js": [
+      "tgcloud/lib/miniapp_files.js",
+      "tgcloud/lib/miniapp_payments.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "data/avatar_cache/u_6201542083.none",
+    "js": [
+      "tgcloud/lib/miniapp_files.js",
+      "tgcloud/lib/miniapp_payments.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "data/avatar_cache/u_7444436460.none",
+    "js": [
+      "tgcloud/lib/miniapp_files.js",
+      "tgcloud/lib/miniapp_payments.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "data/avatar_cache/u_7871777046.none",
+    "js": [
+      "tgcloud/lib/miniapp_files.js",
+      "tgcloud/lib/miniapp_payments.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "data/avatar_cache/u_8314463017.jpg",
+    "js": [
+      "tgcloud/lib/miniapp_files.js",
+      "tgcloud/lib/miniapp_payments.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "data/avatar_cache/u_8432863303.jpg",
+    "js": [
+      "tgcloud/lib/miniapp_files.js",
+      "tgcloud/lib/miniapp_payments.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "data/avatar_cache/u_8641702042.jpg",
+    "js": [
+      "tgcloud/lib/miniapp_files.js",
+      "tgcloud/lib/miniapp_payments.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "data/avatar_cache/u_8733100826.jpg",
+    "js": [
+      "tgcloud/lib/miniapp_files.js",
+      "tgcloud/lib/miniapp_payments.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "data/avatar_cache/u_8735384132.jpg",
+    "js": [
+      "tgcloud/lib/miniapp_files.js",
+      "tgcloud/lib/miniapp_payments.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "data/avatar_cache/u_8812085402.jpg",
+    "js": [
+      "tgcloud/lib/miniapp_files.js",
+      "tgcloud/lib/miniapp_payments.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "data/avatar_cache/u_8949872235.jpg",
+    "js": [
+      "tgcloud/lib/miniapp_files.js",
+      "tgcloud/lib/miniapp_payments.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "data/avatar_cache/u_900000000001.none",
+    "js": [
+      "tgcloud/lib/miniapp_files.js",
+      "tgcloud/lib/miniapp_payments.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "data/avatar_cache/u_900000000002.none",
+    "js": [
+      "tgcloud/lib/miniapp_files.js",
+      "tgcloud/lib/miniapp_payments.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "data/avatar_cache/u_900000000003.none",
+    "js": [
+      "tgcloud/lib/miniapp_files.js",
+      "tgcloud/lib/miniapp_payments.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "data/avatar_cache/u_900000000004.none",
+    "js": [
+      "tgcloud/lib/miniapp_files.js",
+      "tgcloud/lib/miniapp_payments.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "data/avatar_cache/u_9153932105.jpg",
+    "js": [
+      "tgcloud/lib/miniapp_files.js",
+      "tgcloud/lib/miniapp_payments.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "data/avatar_cache/u_9155914783.none",
+    "js": [
+      "tgcloud/lib/miniapp_files.js",
+      "tgcloud/lib/miniapp_payments.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "data/avatar_cache/u_9172209950.jpg",
+    "js": [
+      "tgcloud/lib/miniapp_files.js",
+      "tgcloud/lib/miniapp_payments.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "data/batch_syllabi.json",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "data/contact_owner_requests.json",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 11,
+    "python_file": "data/countdown_dm_reports.db",
+    "js": [
+      "tgcloud/lib/autoquiz_daily.js",
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/tasks/scheduler_tick.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 11,
+    "python_file": "data/daily_countdown_settings.json",
+    "js": [
+      "tgcloud/lib/autoquiz_daily.js",
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/tasks/scheduler_tick.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 19,
+    "python_file": "data/dm_engagement.db",
+    "js": [
+      "tgcloud/lib/phase13_studios.js",
+      "tgcloud/lib/settings_engagement.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "data/dm_forensic_archive.db",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 3,
+    "python_file": "data/elisha_group_ui_v6.sqlite3",
+    "js": [
+      "tgcloud/lib/settings_ui.js",
+      "tgcloud/lib/deep_p1_settings_live.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "data/elisha_miniapp_pro.db",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 2,
+    "python_file": "data/elisha_start_ui.json",
+    "js": [
+      "tgcloud/lib/menu_pro.js",
+      "tgcloud/lib/help_center.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "data/elisha_ui_customizations.sqlite3",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "data/elisha_voice_prefs.db",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 19,
+    "python_file": "data/elisha_whisper.db",
+    "js": [
+      "tgcloud/lib/phase13_studios.js",
+      "tgcloud/lib/settings_engagement.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 19,
+    "python_file": "data/elisha_whisper_v2.db",
+    "js": [
+      "tgcloud/lib/phase13_studios.js",
+      "tgcloud/lib/settings_engagement.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 12,
+    "python_file": "data/generated/elisha_nrts_announcement.png",
+    "js": [
+      "tgcloud/lib/yakeen_planner.js",
+      "tgcloud/lib/phase14_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 12,
+    "python_file": "data/generated/elisha_yakeen_announcement.png",
+    "js": [
+      "tgcloud/lib/yakeen_planner.js",
+      "tgcloud/lib/phase14_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "data/generated_pdfs/c22165f24d868ae4c2132769__Physics mix _20 Qs_.pdf",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "data/generated_practice_pdfs/All-Subjects Mix 10 Qs_8949872235_20261201_183729.pdf",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "data/generated_practice_pdfs/All-Subjects Mix 10 Qs_8949872235_20261201_183743.pdf",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "data/generated_practice_pdfs/Botany 1 ch_8949872235_20261130_203249.pdf",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "data/generated_practice_pdfs/Botany 2 ch_8735384132_20261130_203906.pdf",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "data/generated_practice_pdfs/Hard 80 ch_8949872235_20261201_124515.pdf",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "data/generated_practice_pdfs/Hard 80 ch_8949872235_20261201_124526.pdf",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "data/generated_practice_pdfs/Mathematics 1 ch_8949872235_20261201_173923.pdf",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "data/generated_practice_pdfs/Mixed All Hard_8949872235_20261130_222724.pdf",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "data/generated_practice_pdfs/Mixed Hard 3 subjects  4 ch_8949872235_20261130_235520.pdf",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 2,
+    "python_file": "data/menu_pro_studio.db",
+    "js": [
+      "tgcloud/lib/menu_pro.js",
+      "tgcloud/lib/help_center.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "data/miniapp_audit.jsonl",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "data/miniapp_pdfs/doc_electrochemistry_500q_5565.pdf",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "data/miniapp_public_url.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "data/owner_phase_sync.db",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "data/premium_pack_store.json",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "data/promo_hub.db",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 8,
+    "python_file": "data/quiz_alert_state.json",
+    "js": [
+      "tgcloud/lib/quiz_engine.js",
+      "tgcloud/lib/ui_clone_p5_quiz_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "data/scholars_dm_batch_state.json",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 13,
+    "python_file": "data/scholars_dm_profiles.json",
+    "js": [
+      "tgcloud/lib/phase6_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "data/scholars_dm_recipients.json",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "data/scholars_dm_reports/PREMIUM_DESIGN_TEST.pdf",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "data/scholars_dm_reports/SCHOLARS_DESIGN_SAMPLE.pdf",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "data/scholars_dm_reports/Scholars_DM_Analytics_SK-261125-001_120908.pdf",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "data/scholars_dm_reports/scholars_dm_20261014_163318.txt",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "data/scholars_dm_reports/scholars_dm_20261014_163926.pdf",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "data/scholars_dm_reports/scholars_dm_20261016_141626.pdf",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "data/scholars_dm_reports/scholars_dm_20261017_181651.pdf",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "data/scholars_dm_reports/scholars_dm_20261110_185227.pdf",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 18,
+    "python_file": "data/scholars_dm_reports/scholars_dm_20261125_113536.pdf",
+    "js": [
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/lib/owner_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 14,
+    "python_file": "data/study_tracker.sqlite3",
+    "js": [
+      "tgcloud/lib/study_tracker.js",
+      "tgcloud/lib/miniapp_tracker.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 3,
+    "python_file": "data/tag_mention_settings.json",
+    "js": [
+      "tgcloud/lib/settings_ui.js",
+      "tgcloud/lib/deep_p1_settings_live.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "data/web_avatars/u_900000000001.jpg",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 12,
+    "python_file": "data/yakeen_announcement_pro.json",
+    "js": [
+      "tgcloud/lib/yakeen_planner.js",
+      "tgcloud/lib/phase14_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "data/ypt_registrations.json",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "edge_autodm_service.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 14,
+    "python_file": "elisha_neet_tracker/__init__.py",
+    "js": [
+      "tgcloud/lib/study_tracker.js",
+      "tgcloud/lib/miniapp_tracker.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 14,
+    "python_file": "elisha_neet_tracker/neet_tracker.sqlite3",
+    "js": [
+      "tgcloud/lib/study_tracker.js",
+      "tgcloud/lib/miniapp_tracker.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 14,
+    "python_file": "elisha_neet_tracker/tracker.py",
+    "js": [
+      "tgcloud/lib/study_tracker.js",
+      "tgcloud/lib/miniapp_tracker.js"
+    ],
+    "count": "1 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 6,
+    "python_file": "elisha_rejoin_links.json",
+    "js": [
+      "tgcloud/handlers/chat_member.js",
+      "tgcloud/handlers/chat_join_request.js",
+      "tgcloud/lib/join_verify.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 15,
+    "python_file": "generated_study_pdfs/NEET_Formula_Sheet_Newton_s_Laws_of_Motion_Elisha_20261029_110508.pdf",
+    "js": [
+      "tgcloud/lib/study_pdf.js",
+      "tgcloud/lib/miniapp_files.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/TEST_Biology_Cell_Structure.pdf",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/TEST_Cover_Font_FIXED.pdf",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/TEST_Diagram_Final_QA.pdf",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/TEST_Diagram_KeepTogether_QA.pdf",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/TEST_Diagram_Render.pdf",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/TEST_Diagram_Render_FIXED.pdf",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/TEST_Math_Symbols.pdf",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/TEST_Math_Symbols_FIXED.pdf",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/TEST_Responsive_Layout.pdf",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/TEST_Roboto_Math.pdf",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/TEST_Watermark_QA.pdf",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/diagram_Cell_structure.png",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/diagram_Cell_structure_0fb12251db.png",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/diagram_Cell_structure_3bd4a57545.png",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/diagram_Cell_structure_5d69234e5c.png",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/diagram_Ecological_pyramid.png",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/diagram_Mitochondrion.png",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/diagram_Mitochondrion_604dff6b71.png",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/diagram_Mitochondrion_72cbbe3e38.png",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/diagram_Mitochondrion_c16377af13.png",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/diagram_Plant_cell_structure.png",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/diagram_qa/cell.png",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/diagram_qa/cell_structure.png",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/diagram_qa/mitochondrion.png",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/diagram_qa/regression_test.png",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/elisha_biology_diagram_test.png",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/elisha_pdf_image_test.pdf",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "generated_study_pdfs/unicode_test.pdf",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 12,
+    "python_file": "info_announcements.db",
+    "js": [
+      "tgcloud/lib/yakeen_planner.js",
+      "tgcloud/lib/phase14_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 22,
+    "python_file": "login_telethon.py",
+    "js": [
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 9,
+    "python_file": "manage_groq_keys.py",
+    "js": [
+      "tgcloud/lib/ai_client.js",
+      "tgcloud/lib/deep_p6_guard_vault.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 2,
+    "python_file": "menu_access.json",
+    "js": [
+      "tgcloud/lib/menu_pro.js",
+      "tgcloud/lib/help_center.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "migrations/env.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "migrations/script.py.mako",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 13,
+    "python_file": "migrations/versions/014c072e4ab9_add_group_profile_toggle.py",
+    "js": [
+      "tgcloud/lib/phase6_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "migrations/versions/2029433c1988_add_group_member_tracking.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "migrations/versions/2d9782fb6b48_add_personal_auto_delete_mutes.py",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "migrations/versions/3a1f8c9d7e21_add_quiz_alert_message_id.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "migrations/versions/4c2e7f91ab36_add_live_leaderboard_message_id.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "migrations/versions/4dddc9a19533_add_muted_group_permissions.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 12,
+    "python_file": "migrations/versions/5ae0479d7fc6_add_yakeen_announcement_settings.py",
+    "js": [
+      "tgcloud/lib/yakeen_planner.js",
+      "tgcloud/lib/phase14_studios.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "migrations/versions/5c1757a93101_initial_schema.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "migrations/versions/5f8a2d1c7b34_add_quiz_thread_ids.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "migrations/versions/69678c68a814_add_quiz_groups_and_target_chat.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "migrations/versions/712ecd3f0910_add_bot_messages.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 11,
+    "python_file": "migrations/versions/7c91e4b2a6d8_add_scheduled_quiz_alert_state.py",
+    "js": [
+      "tgcloud/lib/autoquiz_daily.js",
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/tasks/scheduler_tick.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "migrations/versions/8b72f1c4d901_add_night_mode_topics.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "migrations/versions/9c83d5e1f204_add_day_mode_to_night_topics.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "migrations/versions/a7b8c9d0e1f2_add_quiz_manager_access.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "migrations/versions/a959c4d4ddee_add_mute_expiry.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "migrations/versions/ace0f3d88647_add_quiz_poll_mappings.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "migrations/versions/b7d8e9f0a1b2_add_dynamic_day_mode_times.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 3,
+    "python_file": "migrations/versions/c1d2e3f4a5b6_add_dynamic_mode_settings.py",
+    "js": [
+      "tgcloud/lib/settings_ui.js",
+      "tgcloud/lib/deep_p1_settings_live.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "migrations/versions/d4e5f6a7b8c9_add_autoquiz_jobs.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 2,
+    "python_file": "migrations/versions/e9c54329c1b4_add_group_ai_memory.py",
+    "js": [
+      "tgcloud/lib/menu_pro.js",
+      "tgcloud/lib/help_center.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "migrations/versions/f1a7c9d2e4b6_add_question_image_file_id.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 6,
+    "python_file": "migrations/versions/f2c7a91d4e6b_add_group_welcome.py",
+    "js": [
+      "tgcloud/handlers/chat_member.js",
+      "tgcloud/handlers/chat_join_request.js",
+      "tgcloud/lib/join_verify.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "miniapp_tunnel.sh",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 3,
+    "python_file": "more_settings_pun_dur.json",
+    "js": [
+      "tgcloud/lib/settings_ui.js",
+      "tgcloud/lib/deep_p1_settings_live.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/README.md",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/botany/anatomy_of_flowering_plants.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/botany/biodiversity_and_conservation.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/botany/biological_classification.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/botany/biomolecules.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/botany/cell_cycle_and_cell_division.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/botany/cell_the_unit_of_life.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/botany/ecosystem.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/botany/microbes_in_human_welfare.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/botany/molecular_basis_of_inheritance.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/botany/morphology_of_flowering_plants.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/botany/organisms_and_populations.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/botany/photosynthesis_in_higher_plants.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/botany/plant_growth_and_development.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/botany/plant_kingdom.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/botany/principles_of_inheritance_and_variation.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/botany/respiration_in_plants.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/botany/sexual_reproduction_in_flowering_plants.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/botany/the_living_world.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/physics/thermal_properties_of_matter.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/zoology/animal_kingdom.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/zoology/biotechnology_and_its_applications.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/zoology/biotechnology_principles_and_processes.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/zoology/body_fluids_and_circulation.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/zoology/breathing_and_exchange_of_gases.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/zoology/chemical_coordination_and_integration.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/zoology/evolution.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/zoology/excretory_products_and_their_elimination.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/zoology/human_health_and_disease.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/zoology/human_reproduction.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/zoology/locomotion_and_movement.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/zoology/neural_control_and_coordination.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/zoology/reproductive_health.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ncert_reference/zoology/structural_organisation_in_animals.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 21,
+    "python_file": "owner_group_commands.json",
+    "js": [
+      "tgcloud/lib/owner_tools.js",
+      "tgcloud/lib/owner_nl_engine.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "pdf_index.db",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 13,
+    "python_file": "profile_fonts/Allura-Regular.ttf",
+    "js": [
+      "tgcloud/lib/phase6_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 13,
+    "python_file": "profile_fonts/GreatVibes-Regular.ttf",
+    "js": [
+      "tgcloud/lib/phase6_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 13,
+    "python_file": "profile_fonts/NotoSansCherokee-Regular.ttf",
+    "js": [
+      "tgcloud/lib/phase6_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 13,
+    "python_file": "profile_fonts/NotoSansEgyptianHieroglyphs-Regular.ttf",
+    "js": [
+      "tgcloud/lib/phase6_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 13,
+    "python_file": "profile_fonts/NotoSansMath-Regular.ttf",
+    "js": [
+      "tgcloud/lib/phase6_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 13,
+    "python_file": "profile_fonts/PatrickHand-Regular.ttf",
+    "js": [
+      "tgcloud/lib/phase6_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 13,
+    "python_file": "profile_fonts/Roboto-Bold.ttf",
+    "js": [
+      "tgcloud/lib/phase6_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 13,
+    "python_file": "profile_fonts/Satisfy-Regular.ttf",
+    "js": [
+      "tgcloud/lib/phase6_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 10,
+    "python_file": "qb_auto_audit.py",
+    "js": [
+      "tgcloud/lib/deep_p2_library_pro.js",
+      "tgcloud/lib/deep_p3_quiz_deep.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 10,
+    "python_file": "qb_quarantine_gate.py",
+    "js": [
+      "tgcloud/lib/deep_p2_library_pro.js",
+      "tgcloud/lib/deep_p3_quiz_deep.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "qgate.sh",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 7,
+    "python_file": "reaction_lock_users.json",
+    "js": [
+      "tgcloud/lib/smart_reactions.js",
+      "tgcloud/lib/phase12_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 22,
+    "python_file": "reauthorize_telethon.py",
+    "js": [
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 2,
+    "python_file": "render_start.py",
+    "js": [
+      "tgcloud/lib/menu_pro.js",
+      "tgcloud/lib/help_center.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "repair_sessions.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "requirements-edge.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "requirements.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "requirements_exact_freeze.txt",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 13,
+    "python_file": "sangmata.db",
+    "js": [
+      "tgcloud/lib/phase6_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 16,
+    "python_file": "scan_group_pdfs.py",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 14,
+    "python_file": "schedule_ypt_card.py",
+    "js": [
+      "tgcloud/lib/study_tracker.js",
+      "tgcloud/lib/miniapp_tracker.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 14,
+    "python_file": "schedule_ypt_general.py",
+    "js": [
+      "tgcloud/lib/study_tracker.js",
+      "tgcloud/lib/miniapp_tracker.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 17,
+    "python_file": "scripts/install_pdf_unicode_fix.py",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js",
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 14,
+    "python_file": "scripts/migrate_study_tracker.py",
+    "js": [
+      "tgcloud/lib/study_tracker.js",
+      "tgcloud/lib/miniapp_tracker.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 17,
+    "python_file": "scripts/test_pdf_unicode_fix.py",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js",
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "send_ypt_card_topic.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 16,
+    "python_file": "sendfile.db",
+    "js": [
+      "tgcloud/lib/deep_p10_rebrand_final.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "sync_guard.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 23,
+    "python_file": "sync_state.py",
+    "js": [
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 23,
+    "python_file": "sync_state.py.pre_guard_bak",
+    "js": [
+      "tgcloud/lib/worker_client.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "termux_reel_uploader.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "termux_upi_watcher.sh",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "tests/__init__.py",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 3,
+    "python_file": "tests/test_group_ai_settings.py",
+    "js": [
+      "tgcloud/lib/settings_ui.js",
+      "tgcloud/lib/deep_p1_settings_live.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 14,
+    "python_file": "tests/test_study_tracker_native_poll.py",
+    "js": [
+      "tgcloud/lib/study_tracker.js",
+      "tgcloud/lib/miniapp_tracker.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 11,
+    "python_file": "tools/requeue_drip_questions_35662_35688.py",
+    "js": [
+      "tgcloud/lib/autoquiz_daily.js",
+      "tgcloud/lib/phase4_studios.js",
+      "tgcloud/tasks/scheduler_tick.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "tools/restore_drip_false_positive_questions.py",
+    "js": [
+      "tgcloud/lib/miniapp_files.js",
+      "tgcloud/lib/miniapp_payments.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "tools/restore_drip_recent_false_positives.py",
+    "js": [
+      "tgcloud/lib/miniapp_files.js",
+      "tgcloud/lib/miniapp_payments.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 27,
+    "python_file": "tools/restore_drip_review_false_positives.py",
+    "js": [
+      "tgcloud/lib/miniapp_files.js",
+      "tgcloud/lib/miniapp_payments.js"
+    ],
+    "count": "0 / 0",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 12,
+    "python_file": "total_silence_announcement_ids.json",
+    "js": [
+      "tgcloud/lib/yakeen_planner.js",
+      "tgcloud/lib/phase14_studios.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 19,
+    "python_file": "voting_system.db",
+    "js": [
+      "tgcloud/lib/phase13_studios.js",
+      "tgcloud/lib/settings_engagement.js"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  },
+  {
+    "phase": 30,
+    "python_file": "ypt_general_last_message.json",
+    "js": [
+      "tgcloud.jsonc",
+      "docs/30-phase-parity-matrix.md"
+    ],
+    "count": "N/A",
+    "status": "TODO",
+    "fix": "Not audited in this phase."
+  }
+]

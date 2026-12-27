@@ -57,11 +57,11 @@ export async function isMemberExemptFor(chatId, userId, permKey) {
   return Boolean(perms[permKey]);
 }
 
-export async function approveMemberWithDefaults(chatId, userId) {
+export async function approveMemberWithDefaults(chatId, userId, approvedBy) {
   await safeRun(
     db
       .insert(approvedMembers)
-      .values({ chatId, userId, addedAt: nowSec() })
+      .values({ chatId, userId, approvedBy, addedAt: nowSec() })
       .onConflictDoUpdate({ target: [approvedMembers.chatId, approvedMembers.userId], set: { addedAt: nowSec() } })
   );
   const existing = await kv.get(PERMS_KEY(chatId, userId)).catch(() => null);
@@ -118,7 +118,7 @@ export async function handleApprovePermsCallback(cq) {
     return true;
   }
 
-  let perms = (await getMemberApprovePerms(chatId, targetId)) || (await approveMemberWithDefaults(chatId, targetId));
+  let perms = (await getMemberApprovePerms(chatId, targetId)) || (await approveMemberWithDefaults(chatId, targetId, actorId));
   if (act === 'tog' && parts[4]) {
     const key = parts[4];
     perms[key] = !Boolean(perms[key]);

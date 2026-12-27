@@ -1,3 +1,4 @@
+import { isPowerEnabled } from '../lib/power.js';
 import { db, kv } from 'sdk';
 import { api } from '../lib/tg_api.js';
 import { whispers } from '../schema.js';
@@ -9,6 +10,7 @@ import { workerResolveEntity } from '../lib/worker_client.js';
 import { isSilentlyBlocked } from '../lib/owner_tools.js';
 
 export default async function (iq) {
+  if (!await isPowerEnabled()) return;
   if (!iq || !iq.id) return;
   const q = String(iq.query || '').trim();
   const uid = iq.from?.id || 0;

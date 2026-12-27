@@ -1,3 +1,4 @@
+import { questionHash } from './question_hash.js';
 import { uploadPdf, svgImage } from './miniapp_files.js';
 import { db, kv } from 'sdk';
 import { api } from './tg_api.js';
@@ -493,6 +494,7 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
                   chapter: chap.slice(0, 120),
                   topic: 'v37 MiniApp Studio',
                   questionText: qt,
+        questionHash: questionHash(qt, [it.option_a,it.option_b,it.option_c,it.option_d], corr),
                   optionA: String(it.option_a || ''),
                   optionB: String(it.option_b || ''),
                   optionC: String(it.option_c || ''),

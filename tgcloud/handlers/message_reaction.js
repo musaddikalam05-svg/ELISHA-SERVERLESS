@@ -1,8 +1,10 @@
+import { isPowerEnabled } from '../lib/power.js';
 import { cache } from 'sdk';
 import { api } from '../lib/tg_api.js';
 import { escapeHtml, getGroupSetting, isOwner, notifyOwnerDm, parseBoolSetting, sendTempReply } from '../lib/config.js';
 
 export default async function (mr) {
+  if (!await isPowerEnabled()) return;
   if (!mr || !mr.chat || !mr.user) return;
   const chatId = mr.chat.id;
   const uid = mr.user.id;

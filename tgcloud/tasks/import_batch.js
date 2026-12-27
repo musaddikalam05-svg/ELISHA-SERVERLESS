@@ -1,3 +1,5 @@
+import { questionHash } from '../lib/question_hash.js';
+import { isPowerEnabled } from '../lib/power.js';
 import { db, kv } from 'sdk';
 import {
   questionBank,
@@ -22,6 +24,7 @@ import {
 import { setEnvMap } from '../lib/config.js';
 
 export default async function (input) {
+  if (!await isPowerEnabled()) return;
   const kind = String(input?.kind || '');
   const rows = Array.isArray(input?.rows) ? input.rows : [];
 
@@ -43,12 +46,12 @@ export default async function (input) {
   let n = 0;
   if (kind === 'question_bank') {
     for (const r of rows) {
-      await db.insert(questionBank).values(r).onConflictDoUpdate({
+      await db.insert(questionBank).values({...r,questionHash:r.questionHash || questionHash(r.questionText,[r.optionA,r.optionB,r.optionC,r.optionD],r.correctOption)}).onConflictDoUpdate({
         target: questionBank.id,
         set: {
           subject: r.subject, chapter: r.chapter, topic: r.topic, questionText: r.questionText,
           optionA: r.optionA, optionB: r.optionB, optionC: r.optionC, optionD: r.optionD,
-          correctOption: r.correctOption, explanation: r.explanation, imageFileId: r.imageFileId,
+          correctOption: r.correctOption, questionHash: r.questionHash || questionHash(r.questionText,[r.optionA,r.optionB,r.optionC,r.optionD],r.correctOption), explanation: r.explanation, imageFileId: r.imageFileId,
           difficulty: r.difficulty, examType: r.examType,
         },
       });
@@ -101,7 +104,7 @@ export default async function (input) {
     }
   } else if (kind === 'all_day_quiz_configs') {
     for (const r of rows) {
-      await db.insert(allDayQuizConfigs).values(r).onConflictDoUpdate({ target: allDayQuizConfigs.id, set: { active: r.active, nextIndex: r.nextIndex, subjectsJson: r.subjectsJson, questionIdsJson: r.questionIdsJson } });
+      await db.insert(allDayQuizConfigs).values({...r,chapterPairsJson:r.chapterPairsJson || "[]"}).onConflictDoUpdate({ target: allDayQuizConfigs.id, set: { active: r.active, nextIndex: r.nextIndex, subjectsJson: r.subjectsJson, questionIdsJson: r.questionIdsJson } });
       n += 1;
     }
   } else if (kind === 'promo_campaigns') {

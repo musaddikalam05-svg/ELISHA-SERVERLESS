@@ -772,7 +772,7 @@ export async function handleUiCloneP6ModCallback(cq) {
       await safeRun(db.delete(groupWarnings).where(and(eq(groupWarnings.chatId, cid), eq(groupWarnings.userId, tid))));
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: '🧹 Warnings cleared!' }).catch(() => {});
     } else if (act === 'approve') {
-      const perms = await approveMemberWithDefaults(cid, tid);
+      const perms = await approveMemberWithDefaults(cid, tid, uid);
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: '🛡️ Approved!' }).catch(() => {});
       await edit(buildApprovePermsPanel(cid, tid, `User ${tid}`, perms));
       return true;

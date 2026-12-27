@@ -1,3 +1,4 @@
+import { isPowerEnabled } from '../lib/power.js';
 import { importLegacyUsers } from '../lib/legacy_import.js';
 import { studyPdfResult } from '../lib/study_pdf.js';
 import { db, kv, cache, EndpointError } from 'sdk';
@@ -320,6 +321,7 @@ async function getOrCreateDailyQotd(ist) {
 }
 
 export default async function (input, ctx) {
+  if (!await isPowerEnabled()) return {ok:false,error:'Bot power is OFF.'};
   const tgUser = ctx?.initData?.user;
   if (!Number.isSafeInteger(Number(tgUser?.id)) || Number(tgUser.id) <= 0) {
     throw new EndpointError('Invalid Telegram Mini App session', { code: 'UNAUTHORIZED' });

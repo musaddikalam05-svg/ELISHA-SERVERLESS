@@ -1,3 +1,4 @@
+import { isPowerEnabled, handlePowerCommand } from '../lib/power.js';
 import { startStudyPdf } from '../lib/study_pdf.js';
 import { db, kv, tasks } from 'sdk';
 import { api } from '../lib/tg_api.js';
@@ -281,6 +282,8 @@ async function upsertUserAndGroup(msg) {
 }
 
 export default async function (msg) {
+  if (await handlePowerCommand(msg)) return;
+  if (!await isPowerEnabled()) return;
   if (!msg || !msg.chat) return;
   const chatId = msg.chat.id;
   const isPrivate = msg.chat.type === 'private';
@@ -432,6 +435,7 @@ export default async function (msg) {
     const cmd = cmdMatch[1].toLowerCase();
     const arg = (cmdMatch[3] || '').trim();
     const owner = await isOwner(userId);
+    if (['give','livequestions'].includes(cmd) && !owner) return;
     if (await startStudyPdf(msg,cmd,arg)) return;
     const admin = isPrivate ? owner : await isChatAdmin(chatId, userId);
 
@@ -717,7 +721,7 @@ export default async function (msg) {
       return;
     }
 
-    if (['qbstats', 'aibank', 'livequestions'].includes(cmd)) {
+    if (['qbstats', 'aibank'].includes(cmd)) {
       const s = await getQbSummary();
       const rows = s.bySubject.map((r) => `• <b>${escapeHtml(r.subject || 'Other')}:</b> <code>${r.cnt}</code>`).join('\n');
       await api.sendMessage({ chat_id: chatId, text: `📚 <b>ELISHA QUESTION BANK</b>\nTotal: <code>${s.total.toLocaleString('en-IN')}</code>\n━━━━━━━━━━━━━━━━━━\n${rows || 'No questions yet.'}`, parse_mode: 'HTML', ...(threadId ? { message_thread_id: threadId } : {}) });
@@ -1005,7 +1009,7 @@ export default async function (msg) {
       if (existing) {
         await safeRun(db.update(allDayQuizConfigs).set({ active: enable, threadId, intervalMinutes: mins }).where(eq(allDayQuizConfigs.id, existing.id)));
       } else {
-        await safeRun(db.insert(allDayQuizConfigs).values({ id: Math.abs(chatId) % 100000000, ownerId: userId, chatId, threadId, title: 'Daily All-Day Quiz', active: enable, intervalMinutes: mins, lastSentTs: 0 }));
+        await safeRun(db.insert(allDayQuizConfigs).values({ chapterPairsJson: '[]', id: Math.abs(chatId) % 100000000, ownerId: userId, chatId, threadId, title: 'Daily All-Day Quiz', active: enable, intervalMinutes: mins, lastSentTs: 0 }));
       }
       await api.sendMessage({ chat_id: chatId, text: enable ? `🧠 <b>All-Day Quiz ON!</b> Every <code>${mins} min</code> new poll posted.` : '🛑 <b>All-Day Quiz OFF.</b>', parse_mode: 'HTML', ...(threadId ? { message_thread_id: threadId } : {}) });
       return;
@@ -1133,7 +1137,7 @@ export default async function (msg) {
         const realRep = getRealReplyUser(msg);
         const effId = realRep?.id || targetId;
         const effName = realRep?.first_name || tName;
-        const perms = await approveMemberWithDefaults(chatId, effId);
+        const perms = await approveMemberWithDefaults(chatId, effId, userId);
         const panel = buildApprovePermsPanel(chatId, effId, effName, perms);
         await api.sendMessage({ chat_id: chatId, text: panel.text, parse_mode: 'HTML', reply_markup: panel.reply_markup, ...(threadId ? { message_thread_id: threadId } : {}) });
       } else if (cmd === 'unapprove') {
@@ -1172,7 +1176,7 @@ export default async function (msg) {
     }
 
     if (!isPrivate && admin && (cmd === 'addban' || cmd === 'banword') && arg) {
-      await safeRun(db.insert(bannedWords).values({ chatId, word: arg.toLowerCase() }).onConflictDoUpdate({ target: [bannedWords.chatId, bannedWords.word], set: { word: arg.toLowerCase() } }));
+      await safeRun(db.insert(bannedWords).values({ chatId, word: arg.toLowerCase(), createdAt: new Date().toISOString() }).onConflictDoUpdate({ target: [bannedWords.chatId, bannedWords.word], set: { word: arg.toLowerCase() } }));
       await setGroupSetting(chatId, 'banned_words_enabled', '1');
       await sendTempReply(chatId, `🚫 Added banned word: <code>${escapeHtml(arg.toLowerCase())}</code>`, { threadId });
       return;

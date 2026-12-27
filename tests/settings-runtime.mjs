@@ -52,8 +52,8 @@ const fetch=async(url,init)=>{
 globalThis.mock={api,db,kv,cache:kv,fetch,tasks:{async enqueue(){}}};
 const modules={
  'sdk':'export const {db,api,kv,tasks,cache,fetch}=globalThis.mock;export class EndpointError extends Error{};export class InputFile{constructor(a,b){this.bytes=a;this.name=b}}',
- 'sdk/db':`const col=()=>({default(){return this},notNull(){return this},primaryKey(){return this},on(){return this}});
- export const table=(n,v)=>({tableName:n,...Object.fromEntries(Object.keys(v).map(key=>[key,{key}]))}),integer=col,text=col,real=col,boolean=col,json=col,index=col,primaryKey=col,eq=(c,v)=>r=>r[c.key]===v,and=(...preds)=>r=>preds.every(p=>p(r)),desc=col,asc=col,lt=col;`
+ 'sdk/db':`const col=()=>({default(){return this},notNull(){return this},primaryKey(){return this},on(){return this},unique(){return this},constraint(){return this}});
+ export const table=(n,v)=>({tableName:n,...Object.fromEntries(Object.keys(v).map(key=>[key,{key}]))}),integer=col,text=col,real=col,boolean=col,json=col,index=col,uniqueIndex=col,sql=(strings,...values)=>({sql:String.raw({raw:strings},...values)}),primaryKey=col,eq=(c,v)=>r=>r[c.key]===v,and=(...preds)=>r=>preds.every(p=>p(r)),desc=col,asc=col,lt=col;`
 };
 registerHooks({resolve(s,c,n){return Object.hasOwn(modules,s)?{url:'data:text/javascript,'+encodeURIComponent(modules[s]),shortCircuit:true}:n(s,c)}});
 const {default:apiRoute}=await import(entry('endpoints/api'));
@@ -128,4 +128,28 @@ await verify('notification errors propagate instead of reporting success',async(
  rejectNotice=true;
  await assert.rejects(guard(msg(student,{photo:[{}]})),/notification refused/);
  rejectNotice=false;
+});
+
+await verify('master power stops real message, callback and scheduled dispatch and recovers by Owner DM',async()=>{
+ const {default:message}=await import(entry('handlers/message'));
+ const {default:tick}=await import(entry('tasks/scheduler_tick'));
+ await kv.set('elisha:master_power',false);
+ logs.length=0;
+ await message(msg(student,{text:'/help'}));
+ await click('adv:'+group+':page:home');
+ await tick();
+ assert.equal(logs.length,0);
+ await message({text:'/power ON',chat:{id:owner,type:'private'},from:{id:owner}});
+ assert.equal(await kv.get('elisha:master_power'),true);
+ assert(logs.some(l=>l.m==='sendMessage'&&l.p.text==='Power is ON.'));
+});
+await verify('Python root dispatch keeps give silent and acknowledges inert announcement buttons',async()=>{
+ const {default:message}=await import(entry('handlers/message'));
+ logs.length=0;
+ await message({text:'/give 10',chat:{id:student,type:'private'},from:{id:student}});
+ assert(!logs.some(l=>l.m==='sendMessage'));
+ await click('elisha_inert_yakeen');
+ assert(logs.some(l=>l.m==='answerCallbackQuery'));
+ const source=readFileSync('tgcloud/handlers/message.js','utf8');
+ assert(!source.includes("['qbstats', 'aibank', 'livequestions']"));
 });

@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 import json
 import shutil
 import sqlite3
@@ -23,8 +24,22 @@ from typing import Any
 
 PROGRESS_FILE = Path("migration_progress.json")
 
+def orm_time_fields(row: dict) -> dict:
+    fields = {}
+    if row.get("created_at"):
+        fields["createdAt"] = str(row["created_at"])
+    if row.get("updated_at"):
+        value = row["updated_at"]
+        if isinstance(value, (int, float)):
+            fields["updatedAt"] = float(value)
+        else:
+            date = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+            fields["updatedAt"] = (date if date.tzinfo else date.replace(tzinfo=timezone.utc)).timestamp()
+    return fields
+
+
 ALLOWED_ENV_KEYS = {
-    "OWNER_ID", "OWNER_IDS", "MINIAPP_URL",
+    "OWNER_ID", "OWNER_IDS", "ELISHA_OWNER_ID", "ELISHA_OWNER_IDS", "MINIAPP_URL",
     "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN",
     "ELISHA_AI_PROVIDER_ORDER", "ELISHA_CLOUDFLARE_MODEL", "ELISHA_CLOUDFLARE_TIMEOUT",
     "ELISHA_STUDY_PDF_API_BASE", "ELISHA_STUDY_PDF_API_KEY", "ELISHA_STUDY_PDF_MODEL", "ELISHA_STUDY_PDF_OWNER_ID",
@@ -233,25 +248,25 @@ def main() -> int:
 
     u_rows = [
         {
-            "id": int(r["id"]), "username": str(r.get("username") or ""),
-            "firstName": str(r.get("first_name") or ""), "lastName": str(r.get("last_name") or ""),
-            "points": 0, "bonusPoints": 0, "correctCount": 0, "attemptCount": 0,
-            "streakDays": 0, "protectedUntil": 0, "customRole": "", "updatedAt": time.time(),
+            "id": int(r["id"]), "username": r.get("username"),
+            "firstName": r.get("first_name"), "lastName": r.get("last_name"),
+            **orm_time_fields(r),
         }
-        for r in fetch_rows(qdb, "SELECT id, username, first_name, last_name FROM users")
+        for r in fetch_rows(qdb, "SELECT * FROM users")
     ]
     push_table("users", u_rows, args.batch, prog, args.dry_run)
 
     g_rows = [
         {
             "id": int(r["id"]), "title": str(r.get("title") or ""), "chatType": str(r.get("chat_type") or "supergroup"),
-            "isBotAdmin": bool(r.get("is_bot_admin")), "isApproved": bool(r.get("is_approved", 1)),
+            "isBotAdmin": bool(r.get("is_bot_admin")), "isApproved": bool(r.get("is_approved", 0)),
             "muteEnabled": bool(r.get("mute_enabled")), "welcomeEnabled": bool(r.get("welcome_enabled")),
-            "welcomeText": "", "quizThreadId": int(r.get("quiz_thread_id") or 0),
-            "leaderboardThreadId": int(r.get("live_leaderboard_thread_id") or 0),
+            "welcomeText": "", "quizThreadId": r.get("quiz_thread_id"),
+            "leaderboardThreadId": r.get("live_leaderboard_thread_id"),
             "dripEnabled": bool(r.get("drip_enabled")), "dripMode": str(r.get("drip_mode") or "off"),
             "dripThreadId": int(r.get("drip_thread_id") or 0), "profileEnabled": bool(r.get("profile_enabled", 1)),
-            "aiEnabled": True, "updatedAt": time.time(),
+            "aiEnabled": True, "muteUntil": r.get("mute_until"), "mutedPermissions": r.get("muted_permissions"),
+            "memberIds": r.get("member_ids"), **orm_time_fields(r),
         }
         for r in fetch_rows(qdb, "SELECT * FROM groups")
     ]
@@ -265,7 +280,7 @@ def main() -> int:
         ("total_silence_settings", "SELECT chat_id, enabled FROM total_silence_settings",
          lambda r: {"chatId": int(r["chat_id"]), "enabled": bool(r.get("enabled")), "updatedAt": time.time()}),
         ("night_mode_topics", "SELECT * FROM night_mode_topics",
-         lambda r: {"chatId": int(r["chat_id"]), "threadId": int(r.get("thread_id") or 0), "enabled": bool(r.get("enabled")), "dayEnabled": bool(r.get("day_enabled")), "nightStartMinute": int(r.get("night_start_minute") or 1380), "nightEndMinute": int(r.get("night_end_minute") or 360), "dayStartMinute": int(r.get("day_start_minute") or 480), "dayEndMinute": int(r.get("day_end_minute") or 1080), "adminsExempt": bool(r.get("admins_exempt", 1)), "lastState": "open", "updatedAt": time.time()}),
+         lambda r: {"chatId": int(r["chat_id"]), "threadId": int(r.get("thread_id") or 0), "enabled": bool(r.get("enabled")), "dayEnabled": bool(r.get("day_enabled")), "nightStartMinute": int(r["night_start_minute"] if r.get("night_start_minute") is not None else 1320), "nightEndMinute": int(r["night_end_minute"] if r.get("night_end_minute") is not None else 420), "dayStartMinute": int(r["day_start_minute"] if r.get("day_start_minute") is not None else 540), "dayEndMinute": int(r["day_end_minute"] if r.get("day_end_minute") is not None else 900), "adminsExempt": bool(r.get("admins_exempt", 1)), "lastState": "open", "updatedAt": time.time()}),
         ("group_quiet_mode_settings", "SELECT * FROM group_quiet_mode_settings",
          lambda r: {"chatId": int(r["chat_id"]), "dayEnabled": bool(r.get("day_enabled")), "dayStartMinute": int(r.get("day_start_minute") or 480), "dayEndMinute": int(r.get("day_end_minute") or 1080), "dayAdminsExempt": bool(r.get("day_admins_exempt", 1)), "nightEnabled": bool(r.get("night_enabled")), "nightStartMinute": int(r.get("night_start_minute") or 1380), "nightEndMinute": int(r.get("night_end_minute") or 360), "nightAdminsExempt": bool(r.get("night_admins_exempt", 1)), "lastState": "open", "updatedAt": time.time()}),
         ("member_sticker_settings", "SELECT chat_id, enabled FROM member_sticker_settings",

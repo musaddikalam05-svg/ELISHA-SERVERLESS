@@ -208,7 +208,7 @@ export async function tryHandleOwnerNlAction(msg) {
     return true;
   }
   if (/\bapprove\b/i.test(low)) {
-    const perms = await approveMemberWithDefaults(chatId, repUser.id);
+    const perms = await approveMemberWithDefaults(chatId, repUser.id, msg.from.id);
     const panel = buildApprovePermsPanel(chatId, repUser.id, repUser.first_name || String(repUser.id), perms);
     await api.sendMessage({ chat_id: chatId, text: panel.text, parse_mode: 'HTML', reply_markup: panel.reply_markup, ...(threadId ? { message_thread_id: threadId } : {}) });
     return true;

@@ -1,3 +1,4 @@
+import { isPowerEnabled } from '../lib/power.js';
 import { db, tasks } from 'sdk';
 import { api } from '../lib/tg_api.js';
 import { eq, asc, and, gt } from 'sdk/db';
@@ -6,6 +7,7 @@ import { dmContacts } from '../schema.js';
 const CHUNK = 20;
 
 export default async function (input, ctx) {
+  if (!await isPowerEnabled()) return;
   let cursor = Number(input?.cursor || 0);
   let sent = Number(input?.sent || 0);
   let failed = Number(input?.failed || 0);

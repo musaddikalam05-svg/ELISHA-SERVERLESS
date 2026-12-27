@@ -1,3 +1,4 @@
+import { questionHash } from './question_hash.js';
 import { db, kv } from 'sdk';
 import { api } from './tg_api.js';
 import { eq } from 'sdk/db';
@@ -641,6 +642,7 @@ export async function handleDeepP2LibraryCallback(cq) {
                 chapter: sc.chapter,
                 topic: 'Library Pro Gen',
                 questionText: String(it.question_text).trim(),
+        questionHash: questionHash(String(it.question_text).trim(), [it.option_a,it.option_b,it.option_c,it.option_d], corr),
                 optionA: String(it.option_a || ''),
                 optionB: String(it.option_b || ''),
                 optionC: String(it.option_c || ''),

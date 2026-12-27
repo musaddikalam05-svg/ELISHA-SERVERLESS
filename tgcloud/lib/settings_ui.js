@@ -906,7 +906,7 @@ export async function tryConsumeAdvSettingsWizard(msg) {
   if (wiz.field === 'add_words') {
     const words = raw.split(/[\n,]+/).map((w) => w.trim().toLowerCase()).filter(Boolean);
     for (const w of words.slice(0, 30)) {
-      await safeRun(db.insert(bannedWords).values({ chatId: cid, word: w }).onConflictDoUpdate({ target: [bannedWords.chatId, bannedWords.word], set: { word: w } }));
+      await safeRun(db.insert(bannedWords).values({ chatId: cid, word: w, createdAt: new Date().toISOString() }).onConflictDoUpdate({ target: [bannedWords.chatId, bannedWords.word], set: { word: w } }));
     }
     await setGroupSetting(cid, 'banned_words_enabled', '1');
     const v = await renderMoreSettingsPage(cid, 'words');

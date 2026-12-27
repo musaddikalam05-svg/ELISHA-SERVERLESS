@@ -1,8 +1,10 @@
+import { isPowerEnabled } from '../lib/power.js';
 import { getMainUrls } from '../lib/config.js';
 import { syncAll4TierMenus } from '../lib/command_menus.js';
 import { syncConfigFromMain } from '../lib/state.js';
 
 export default async function () {
+  if (!await isPowerEnabled()) return;
   if (getMainUrls().baseUrl) {
     const result = await syncConfigFromMain();
     if (!result.ok) throw new Error(result.reason || 'Configuration sync failed');
