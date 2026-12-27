@@ -142,3 +142,11 @@ export async function enforceParentLock(cq, chatId, key, label) {
   return allowed;
 }
 export const advToggleIsTurningOn = (key, value) => ['media_', 'alpha_', 'permission_'].some(p => String(key).startsWith(p)) || key === 'forwards_allowed' ? !Boolean(value) : Boolean(value);
+
+// Pending input is re-authorized at consumption, not merely when the prompt was opened.
+// No callback answer is sent from a message consumer.
+export async function canApplySettingsInput(chatId, userId, parentKey = null, parentLabel = '') {
+  const role = await getSettingsActorRole(chatId, userId, { force: true });
+  if (!role) return false;
+  return parentKey ? (await checkCanDisableSetting(chatId, parentKey, parentLabel, userId, role, 'change this setting'))[0] : true;
+}

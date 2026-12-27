@@ -1,3 +1,4 @@
+import { canApplySettingsInput } from './settings_rbac.js';
 import { db, kv } from 'sdk';
 import { api } from './tg_api.js';
 import { eq } from 'sdk/db';
@@ -212,6 +213,10 @@ export async function tryConsumePhase4Wizard(msg) {
 
   const qWiz = await kv.get(QM_WIZ_KEY(uid)).catch(() => null);
   if (qWiz && qWiz.targetChatId) {
+    if (!await canApplySettingsInput(qWiz.targetChatId, uid, qWiz.mode === 'night' ? 'night_mode' : 'class_mode', qWiz.mode === 'night' ? 'Night Mode' : 'Class Mode')) {
+      await safeKvDel(QM_WIZ_KEY(uid));
+      return true;
+    }
     await safeKvDel(QM_WIZ_KEY(uid));
     const m = raw.match(/(\d{1,2}):(\d{2})\s*(?:-|to|se)\s*(\d{1,2}):(\d{2})/i);
     if (!m) {

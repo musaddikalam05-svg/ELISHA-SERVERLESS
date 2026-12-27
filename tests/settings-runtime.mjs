@@ -162,3 +162,23 @@ await verify('QR callback records Owner lock and rejects lower-role mutation bef
  assert.equal((await getGroupSettingsMap(group)).block_qr,'1');
  assert(logs.some(l=>l.m==='answerCallbackQuery'&&l.p.show_alert));
 });
+const {tryConsumePhase4Wizard}=await import(entry('lib/phase4_studios'));
+const {tryConsumeDeepP1Wizard}=await import(entry('lib/deep_p1_settings_live'));
+await verify('Quiet-time and deep-settings member inputs silently stop before mutation',async()=>{
+ await kv.set('elisha:qm_time_wiz:'+student,{targetChatId:group,mode:'night'});
+ logs.length=0;
+ assert.equal(await tryConsumePhase4Wizard({from:{id:student},chat:{id:student,type:'private'},text:'23:00 - 06:00'}),true);
+ assert.equal(await kv.get('elisha:qm_time_wiz:'+student),null);
+ assert(!logs.some(l=>l.m==='sendMessage'));
+ await kv.set('elisha:dp1_wiz:'+student,{gid:group,kind:'edit_rules'});
+ assert.equal(await tryConsumeDeepP1Wizard({from:{id:student},chat:{id:student,type:'private'},text:'New rules'}),true);
+ assert.equal(await kv.get('elisha:dp1_wiz:'+student),null);
+ assert(!logs.some(l=>l.m==='sendMessage'));
+});
+await verify('Night/Class mutations reject members at callback entry',async()=>{
+ for(const prefix of ['nightmode_detail','daymode_detail','nightmode_admins','daymode_admins','nightmode_custom','daymode_custom','emergency_mute_action','total_silence_action']){
+  logs.length=0;await click(prefix+':'+group+':toggle',student);
+  assert(logs.some(l=>l.m==='answerCallbackQuery'&&l.p.show_alert));
+  assert(!logs.some(l=>l.m==='editMessageText'||l.m==='sendMessage'));
+ }
+});

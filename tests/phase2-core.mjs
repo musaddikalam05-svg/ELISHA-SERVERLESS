@@ -188,4 +188,18 @@ await verify('Live native quiz telemetry uses quiz and run tables rather than Al
   const rows=native.prepare('SELECT LOWER(status) AS status FROM quiz_runs').all();assert.equal(stats[key],rows.filter(r=>statuses.includes(r.status)).length);
  }
 });
+await verify('Night/Class/Emergency/Silence parent locks and pending-input revocation',async()=>{
+ for(const [key,label] of [['night_mode','Night Mode'],['class_mode','Class Mode'],['emergency_mute','Emergency Mute'],['total_silence','Total Silence']]){
+  await rbac.recordSettingEnabled(gid,key,label,owner,'bot_owner','Owner');
+  assert.equal(await rbac.canApplySettingsInput(gid,33,key,label),false);
+  assert.equal(await rbac.canApplySettingsInput(gid,owner,key,label),true);
+  assert.equal(await rbac.enforceParentLock(cq('test',33),gid,key,label),false);
+  assert(apiCalls.at(-1).p.text.startsWith('✨ Locked!'));
+  await rbac.clearSettingLock(gid,key);
+ }
+ assert.equal(await rbac.canApplySettingsInput(gid,33),true);
+ memberships.set(`${gid}:33`,{status:'member'});
+ assert.equal(await rbac.canApplySettingsInput(gid,33),false);
+ memberships.set(`${gid}:33`,{status:'administrator',can_change_info:true});
+});
 console.log(`${passed} Phase 2 groups passed (${ui.help.length} source-derived help views, ${ui.buttons.length} button cases, ${ui.quotes.length} quotes).`);

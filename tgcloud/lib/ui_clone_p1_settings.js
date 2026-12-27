@@ -795,19 +795,23 @@ export async function handleUiCloneP1SettingsCallback(cq) {
   // 2. Night Mode & Class Mode
   if (prefix === 'settings_nightmode' || prefix === 'nightmode_detail' || prefix === 'nightmode_admins' || prefix === 'nightmode_action' || prefix === 'nightmode_custom') {
     if (prefix === 'nightmode_custom') {
+      if (!await enforceParentLock(cq, cid, 'night_mode', 'Night Mode')) return true;
       await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
       await startCustomQuietTimeWizard(uid, cq.message.chat.id, cid, 'night');
       return true;
     }
     if (prefix === 'nightmode_detail') {
       const qm = await getQuietRow(cid);
+      if (!await enforceToggleLock(cq, cid, 'night_mode', 'Night Mode', !qm.nightEnabled)) return true;
       await saveQuietPatch(cid, { nightEnabled: !qm.nightEnabled });
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Night Mode ${!qm.nightEnabled ? 'ON 🟢' : 'OFF 🔴'}` }).catch(() => {});
     } else if (prefix === 'nightmode_admins') {
+      if (!await enforceParentLock(cq, cid, 'night_mode', 'Night Mode')) return true;
       const cur = parseBoolSetting(await getGroupSetting(cid, 'night_admins_exempt', '1'), true);
       await setGroupSetting(cid, 'night_admins_exempt', cur ? '0' : '1');
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Admins Exempt ${!cur ? 'ON' : 'OFF'}` }).catch(() => {});
     } else if (prefix === 'nightmode_action' && parts[2]) {
+      if (!await enforceParentLock(cq, cid, 'night_mode', 'Night Mode')) return true;
       const [sh, eh] = parts[2].split('-').map(Number);
       await saveQuietPatch(cid, { nightStartMinute: sh * 60, nightEndMinute: eh * 60, nightEnabled: true });
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Night Mode hours updated 🌙' }).catch(() => {});
@@ -819,19 +823,23 @@ export async function handleUiCloneP1SettingsCallback(cq) {
   }
   if (prefix === 'settings_daymode' || prefix === 'daymode_detail' || prefix === 'daymode_admins' || prefix === 'daymode_action' || prefix === 'daymode_custom') {
     if (prefix === 'daymode_custom') {
+      if (!await enforceParentLock(cq, cid, 'class_mode', 'Class Mode')) return true;
       await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
       await startCustomQuietTimeWizard(uid, cq.message.chat.id, cid, 'day');
       return true;
     }
     if (prefix === 'daymode_detail') {
       const qm = await getQuietRow(cid);
+      if (!await enforceToggleLock(cq, cid, 'class_mode', 'Class Mode', !qm.dayEnabled)) return true;
       await saveQuietPatch(cid, { dayEnabled: !qm.dayEnabled });
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Class Mode ${!qm.dayEnabled ? 'ON 🟢' : 'OFF 🔴'}` }).catch(() => {});
     } else if (prefix === 'daymode_admins') {
+      if (!await enforceParentLock(cq, cid, 'class_mode', 'Class Mode')) return true;
       const cur = parseBoolSetting(await getGroupSetting(cid, 'day_admins_exempt', '1'), true);
       await setGroupSetting(cid, 'day_admins_exempt', cur ? '0' : '1');
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Admins Exempt ${!cur ? 'ON' : 'OFF'}` }).catch(() => {});
     } else if (prefix === 'daymode_action' && parts[2]) {
+      if (!await enforceParentLock(cq, cid, 'class_mode', 'Class Mode')) return true;
       const [sh, eh] = parts[2].split('-').map(Number);
       await saveQuietPatch(cid, { dayStartMinute: sh * 60, dayEndMinute: eh * 60, dayEnabled: true });
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Class Mode hours updated ☀️' }).catch(() => {});
@@ -848,9 +856,11 @@ export async function handleUiCloneP1SettingsCallback(cq) {
       const act = parts[2];
       if (act === 'toggle') {
         const cur = hydrateAdvSettings(await getGroupSettingsMap(cid)).emergency_mute;
+        if (!await enforceToggleLock(cq, cid, 'emergency_mute', 'Emergency Mute', !cur)) return true;
         await setGroupSetting(cid, 'emergency_mute', cur ? '0' : '1');
         await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Emergency Mute ${!cur ? 'ON 🟢' : 'OFF 🔴'}` }).catch(() => {});
       } else if (act === 'admins') {
+        if (!await enforceParentLock(cq, cid, 'emergency_mute', 'Emergency Mute')) return true;
         const cur = parseBoolSetting(await getGroupSetting(cid, 'emergency_admins_exempt', '1'), true);
         await setGroupSetting(cid, 'emergency_admins_exempt', cur ? '0' : '1');
         await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Admins Exempt ${!cur ? 'ON' : 'OFF'}` }).catch(() => {});
@@ -858,6 +868,7 @@ export async function handleUiCloneP1SettingsCallback(cq) {
     } else if (prefix === 'total_silence_action') {
       const cur = await db.select().from(totalSilenceSettings).where(eq(totalSilenceSettings.chatId, cid)).get().catch(() => null);
       const nxt = !(cur && cur.enabled);
+      if (!await enforceToggleLock(cq, cid, 'total_silence', 'Total Silence', nxt)) return true;
       await safeRun(db.insert(totalSilenceSettings).values({ chatId: cid, enabled: nxt, updatedAt: nowSec() }).onConflictDoUpdate({ target: totalSilenceSettings.chatId, set: { enabled: nxt, updatedAt: nowSec() } }));
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: `TOTAL SILENCE ${nxt ? 'ON 🔴' : 'OFF ⚪'}` }).catch(() => {});
     } else {

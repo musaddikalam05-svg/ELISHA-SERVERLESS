@@ -1,3 +1,4 @@
+import { canApplySettingsInput, enforceParentLock } from './settings_rbac.js';
 import { db, kv, tasks, cache } from 'sdk';
 import { api } from './tg_api.js';
 import { eq, and } from 'sdk/db';
@@ -635,6 +636,8 @@ export async function tryConsumeDeepP1Wizard(msg) {
   if (!wiz || !wiz.kind || !wiz.gid) return false;
 
   const gid = Number(wiz.gid);
+  const parent = wiz.kind.startsWith('qbtn_') ? (wiz.mode === 'day' ? ['class_mode', 'Class Mode'] : ['night_mode', 'Night Mode']) : [];
+  if (!await canApplySettingsInput(gid, uid, ...parent)) { await clearDeepP1Wizards(uid); return true; }
   const raw = (msg.text || msg.caption || '').trim();
   if (raw.toLowerCase() === 'cancel' || raw.startsWith('/cancel')) {
     await clearDeepP1Wizards(uid);
@@ -1110,6 +1113,7 @@ export async function handleDeepP1Callback(cq) {
   // Quiet Mode Custom ON Button (`nightmode_btn:`, `daymode_btn:`)
   if (prefix === 'nightmode_btn' || prefix === 'daymode_btn') {
     const mode = prefix === 'daymode_btn' ? 'day' : 'night';
+    if (parts[2] && parts[2] !== 'open' && !await enforceParentLock(cq, effGid, mode === 'day' ? 'class_mode' : 'night_mode', mode === 'day' ? 'Class Mode' : 'Night Mode')) return true;
     const act = parts[2] || 'open';
     if (act === 'toggle') {
       const cur = (await kv.get(QBTN_KEY(effGid, mode)).catch(() => null)) || { enabled: false, name: '💬 DOUBTS DISCUSSION', url: 'https://t.me/Elisha_m_bot' };
