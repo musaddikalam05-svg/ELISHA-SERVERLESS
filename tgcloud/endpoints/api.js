@@ -1,3 +1,4 @@
+import { studyPdfResult } from '../lib/study_pdf.js';
 import { db, kv, EndpointError } from 'sdk';
 import { eq, and } from 'sdk/db';
 import {
@@ -334,6 +335,7 @@ export default async function (input, ctx) {
       route.startsWith('/api/v53/notifications/news') || route === '/api/v24/pay/owner_tap')) {
     throw new EndpointError('Owner access required', { code: 'FORBIDDEN' });
   }
+  if (route === '/api/owner/study_pdf') return studyPdfResult(uid,String(query.id || body.id || ''));
   if (route === '/api/v24/pay/owner_tap') return confirmPayment(true,query);
   if (route === '/api/v24/pay/upi_webhook') {
     if (method !== 'POST') return { ok: false, error: 'POST required.' };

@@ -1,3 +1,4 @@
+import { handleStudyPdfCallback } from '../lib/study_pdf.js';
 import { reviewPayment } from '../lib/miniapp_payments.js';
 import { db, kv } from 'sdk';
 import { api } from '../lib/tg_api.js';
@@ -135,6 +136,7 @@ const CYCLE_TABLES = {
 
 export default async function (cq) {
   if (!cq || !cq.data) return;
+  if (await handleStudyPdfCallback(cq)) return;
   const data = String(cq.data);
   const uid = cq.from?.id || 0;
   const owner = await isOwner(uid);

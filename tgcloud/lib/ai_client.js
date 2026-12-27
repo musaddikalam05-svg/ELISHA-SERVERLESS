@@ -115,12 +115,14 @@ export async function rotateProviderOrder() {
 
 export async function askElishaAi({ chatId, userName, prompt, mode = 'group', threadTag = '', maxTokens = 550, personality = 'neutral' }) {
   const memKey = threadTag ? `ai_mem:${chatId}:${threadTag}` : `ai_mem:${chatId}`;
-  const history = (await kv.get(memKey).catch(() => null)) || [];
+  const history = mode === 'study_pdf' ? [] : (await kv.get(memKey).catch(() => null)) || [];
   const msgs = [...history.slice(-8), { role: 'user', content: `${userName}: ${prompt}` }];
 
   let systemPrompt =
     'You are ELISHA, a warm, witty, grounded AI companion in an Indian NEET/JEE study group. Reply naturally in 2-4 crisp lines matching the user language (Hinglish or English). Never be preachy.';
-  if (mode === 'dm_owner') {
+  if (mode === 'study_pdf') {
+    systemPrompt = 'You are an NCERT-aligned NEET/JEE study editor. Return only valid JSON matching the requested schema. Give substantive academic content, accurate formulas, worked solutions and no conversational filler. Never copy protected textbook passages. Follow the requested topic and section.';
+  } else if (mode === 'dm_owner') {
     systemPrompt =
       'You are Elisha — Musaddik\'s smart, warm, sharp Indian female AI companion chatting privately with him in DM. ' +
       'Reply in natural everyday Indian Roman Hinglish by default (never Devanagari unless asked). ' +
@@ -175,6 +177,6 @@ export async function askElishaAi({ chatId, userName, prompt, mode = 'group', th
 
   if (!result) return null;
   const updated = [...history.slice(-8), { role: 'user', content: prompt }, { role: 'assistant', content: result.text }];
-  await kv.set(memKey, updated, { ttl: 86400 * 3 }).catch(() => {});
+  if (mode !== 'study_pdf') await kv.set(memKey, updated, { ttl: 86400 * 3 }).catch(() => {});
   return result;
 }

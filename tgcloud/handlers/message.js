@@ -1,3 +1,4 @@
+import { startStudyPdf } from '../lib/study_pdf.js';
 import { db, kv, tasks } from 'sdk';
 import { api } from '../lib/tg_api.js';
 import { eq, and } from 'sdk/db';
@@ -431,6 +432,7 @@ export default async function (msg) {
     const cmd = cmdMatch[1].toLowerCase();
     const arg = (cmdMatch[3] || '').trim();
     const owner = await isOwner(userId);
+    if (await startStudyPdf(msg,cmd,arg)) return;
     const admin = isPrivate ? owner : await isChatAdmin(chatId, userId);
 
     // Anti-Hijack: ANY slash command other than /buttons clears Easy Buttons wizard!
