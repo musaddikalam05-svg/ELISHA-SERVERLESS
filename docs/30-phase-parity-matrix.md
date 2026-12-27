@@ -905,3 +905,11 @@ Main `/menu` text rendering now uses `menu_display.js`, directly compared with P
 Verification run once after coding: six Python-rendered menu display cases, six Python uptime cases, 15 Phase 2 groups, 8 Phase 1 groups, 13 Settings runtime groups, two JS syntax checks and git diff --check all pass. No new delegate inventory or Phase 3–30 audit was performed.
 
 Phase 2 remains incomplete because Menu Pro Studio interactive wizard/templates/parser/AI-generation/batch-launch/session behavior still contains simplified paths. These are Phase 2 deliverables and are not reclassified as a runtime boundary. Phase 3–30 delegates remain assigned to their respective phases; whole-second animation and uncached Drip→Phase 11 boundaries remain documented. No phase-wide DONE claim is made. No deploy/live migration; python-ref untouched.
+
+## Menu Pro Studio poll paste port
+
+Ported `parse_poll_or_quiz_batch` (menu_pro_studio.py:539–641) to `menu_poll_parser.js` and replaced the existing pipe-only paste parser with it. Supports source numbered/blank-line batches, labeled/unlabeled options, answers, explanations, invalid-answer fallback, Unicode codepoint truncation and the 25-poll cap. Paste input now retains pending state after invalid input with Python's exact retry text, derives the source title and applies the 30-second quiz default. Existing Studio screen/callback bodies remain otherwise unchanged.
+
+Verification run once after coding: six source-derived parser fixtures; six menu-display and six uptime cases; 15 Phase 2 groups; 8 Phase 1 groups; 13 Settings runtime groups; two modified/new JS syntax checks; git diff --check, all passed. No completed helpers or main-menu rendering were edited.
+
+Phase 2 remains TODO because templates/preview/destination/full batch-session and callback/layout parity is not implemented. These remain in-scope Studio work, not a fabricated runtime boundary or downstream deferral. No phase-wide COMPLETE/DONE claim is made. Existing documented animation/Drip/downstream boundaries are unchanged; no deployment or live migration; python-ref untouched.

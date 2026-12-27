@@ -1,3 +1,4 @@
+import { parsePollOrQuizBatch } from './menu_poll_parser.js';
 import { logProLaunch, recentProLaunches, countProLaunches } from './menu_telemetry.js';
 import { db, kv } from 'sdk';
 import { api } from './tg_api.js';
@@ -328,26 +329,18 @@ export async function tryConsumeUiCloneP3Wizard(msg) {
   }
 
   if (wiz.step === 'p_paste') {
-    const lines = raw.split('\n').map((l) => l.trim()).filter(Boolean);
-    const parsed = [];
-    for (const ln of lines.slice(0, 15)) {
-      const parts = ln.split('|').map((x) => x.trim()).filter(Boolean);
-      if (parts.length < 3) continue;
-      const question = parts[0].slice(0, 290);
-      let correctIdx = null;
-      const options = parts.slice(1, 11).map((o, idx) => {
-        if (o.startsWith('*')) {
-          correctIdx = idx;
-          return o.slice(1).trim().slice(0, 96);
-        }
-        return o.slice(0, 96);
-      });
-      parsed.push({ question, options, correct_idx: correctIdx });
+    const parsed = parsePollOrQuizBatch(raw);
+    if (!parsed.length) {
+      await kv.set(MPRO_WIZ_KEY(uid), wiz, { ttl: 1200 });
+      await api.sendMessage({ chat_id: msg.chat.id, text: "⚠️ Couldn't detect a valid poll (need a question + at least 2 options).\n\n<b>Quick Example:</b>\n<code>Which chapter next?\nElectrostatics\nOptics\nGenetics\nOrganic Chem</code>\n\nTry again or send /cancel.", parse_mode: 'HTML' });
+      return true;
     }
     const d = await getPollDraft(uid);
     d.items = parsed;
+    d.title = parsed.length === 1 ? Array.from(parsed[0].question).slice(0,42).join('') : `Pro Batch (${parsed.length} Polls)`;
+    if (parsed.some(item => item.correct_idx !== null) && d.timer === 0) d.timer = 30;
     await kv.set(POLL_DRAFT_KEY(uid), d, { ttl: 3600 }).catch(() => {});
-    const v = await renderExactPollStudio(uid, parsed.length ? `✅ Loaded ${parsed.length} poll(s)!` : '⚠️ Format: Question? | Opt1 | *CorrectOpt | Opt3');
+    const v = await renderExactPollStudio(uid, `✅ Loaded <b>${parsed.length}</b> poll(s) cleanly! Ready to preview or launch.`);
     await api.sendMessage({ chat_id: msg.chat.id, text: v.text, parse_mode: 'HTML', reply_markup: v.reply_markup }).catch(() => {});
     return true;
   }

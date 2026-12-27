@@ -1,0 +1,310 @@
+[
+  {
+    "input": "",
+    "output": []
+  },
+  {
+    "input": "Q?\nOne\nTwo",
+    "output": [
+      {
+        "question": "Q?",
+        "options": [
+          "One",
+          "Two"
+        ],
+        "correct_idx": null,
+        "explanation": ""
+      }
+    ]
+  },
+  {
+    "input": "Q1: One?\nA) x\nB) y\nAnswer: B\nExplanation: Why\nQ2: Two?\nA) a\nB) b\nAnswer: 99",
+    "output": [
+      {
+        "question": "One?",
+        "options": [
+          "x",
+          "y"
+        ],
+        "correct_idx": 1,
+        "explanation": "Why"
+      },
+      {
+        "question": "Two?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      }
+    ]
+  },
+  {
+    "input": "Pick?\nYes\nNo\n\nOther?\nUp\nDown",
+    "output": [
+      {
+        "question": "Pick?",
+        "options": [
+          "Yes",
+          "No"
+        ],
+        "correct_idx": null,
+        "explanation": ""
+      },
+      {
+        "question": "Other?",
+        "options": [
+          "Up",
+          "Down"
+        ],
+        "correct_idx": null,
+        "explanation": ""
+      }
+    ]
+  },
+  {
+    "input": "Q?\nA) 𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩\nB) y\nAnswer: 1",
+    "output": [
+      {
+        "question": "Q?",
+        "options": [
+          "𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩𓆩",
+          "y"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      }
+    ]
+  },
+  {
+    "input": "Q0: Question?\nA) a\nB) b\nAnswer: A\nQ1: Question?\nA) a\nB) b\nAnswer: A\nQ2: Question?\nA) a\nB) b\nAnswer: A\nQ3: Question?\nA) a\nB) b\nAnswer: A\nQ4: Question?\nA) a\nB) b\nAnswer: A\nQ5: Question?\nA) a\nB) b\nAnswer: A\nQ6: Question?\nA) a\nB) b\nAnswer: A\nQ7: Question?\nA) a\nB) b\nAnswer: A\nQ8: Question?\nA) a\nB) b\nAnswer: A\nQ9: Question?\nA) a\nB) b\nAnswer: A\nQ10: Question?\nA) a\nB) b\nAnswer: A\nQ11: Question?\nA) a\nB) b\nAnswer: A\nQ12: Question?\nA) a\nB) b\nAnswer: A\nQ13: Question?\nA) a\nB) b\nAnswer: A\nQ14: Question?\nA) a\nB) b\nAnswer: A\nQ15: Question?\nA) a\nB) b\nAnswer: A\nQ16: Question?\nA) a\nB) b\nAnswer: A\nQ17: Question?\nA) a\nB) b\nAnswer: A\nQ18: Question?\nA) a\nB) b\nAnswer: A\nQ19: Question?\nA) a\nB) b\nAnswer: A\nQ20: Question?\nA) a\nB) b\nAnswer: A\nQ21: Question?\nA) a\nB) b\nAnswer: A\nQ22: Question?\nA) a\nB) b\nAnswer: A\nQ23: Question?\nA) a\nB) b\nAnswer: A\nQ24: Question?\nA) a\nB) b\nAnswer: A\nQ25: Question?\nA) a\nB) b\nAnswer: A\nQ26: Question?\nA) a\nB) b\nAnswer: A\nQ27: Question?\nA) a\nB) b\nAnswer: A\nQ28: Question?\nA) a\nB) b\nAnswer: A\nQ29: Question?\nA) a\nB) b\nAnswer: A",
+    "output": [
+      {
+        "question": "Question?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      },
+      {
+        "question": "Question?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      },
+      {
+        "question": "Question?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      },
+      {
+        "question": "Question?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      },
+      {
+        "question": "Question?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      },
+      {
+        "question": "Question?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      },
+      {
+        "question": "Question?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      },
+      {
+        "question": "Question?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      },
+      {
+        "question": "Question?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      },
+      {
+        "question": "Question?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      },
+      {
+        "question": "Question?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      },
+      {
+        "question": "Question?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      },
+      {
+        "question": "Question?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      },
+      {
+        "question": "Question?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      },
+      {
+        "question": "Question?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      },
+      {
+        "question": "Question?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      },
+      {
+        "question": "Question?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      },
+      {
+        "question": "Question?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      },
+      {
+        "question": "Question?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      },
+      {
+        "question": "Question?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      },
+      {
+        "question": "Question?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      },
+      {
+        "question": "Question?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      },
+      {
+        "question": "Question?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      },
+      {
+        "question": "Question?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      },
+      {
+        "question": "Question?",
+        "options": [
+          "a",
+          "b"
+        ],
+        "correct_idx": 0,
+        "explanation": ""
+      }
+    ]
+  }
+]
