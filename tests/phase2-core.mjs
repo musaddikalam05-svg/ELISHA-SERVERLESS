@@ -181,4 +181,11 @@ await verify('Drip start seam exact answer authorization, private routing, cache
  await drip.deliverDripStartDeepLink(msg,'dripexp_ABC');assert.equal(apiCalls.at(-1).p.text,'✅ Your Drip Practice explanation has been sent above.');
  assert(apiCalls.at(-2).p.text.includes('A&amp;B?'));
 });
+await verify('Live native quiz telemetry uses quiz and run tables rather than All-Day configuration counts',async()=>{
+ const expected=native.prepare('SELECT COUNT(*) AS n FROM quizzes').get().n;
+ const stats=await telemetry.readMenuQuizTelemetry();assert.equal(stats.quizzesSaved,expected);
+ for(const [key,statuses] of [['runsActive',['running','active','in_progress','live']],['runsScheduled',['scheduled','pending']],['runsCompleted',['completed','finished','done']]]){
+  const rows=native.prepare('SELECT LOWER(status) AS status FROM quiz_runs').all();assert.equal(stats[key],rows.filter(r=>statuses.includes(r.status)).length);
+ }
+});
 console.log(`${passed} Phase 2 groups passed (${ui.help.length} source-derived help views, ${ui.buttons.length} button cases, ${ui.quotes.length} quotes).`);

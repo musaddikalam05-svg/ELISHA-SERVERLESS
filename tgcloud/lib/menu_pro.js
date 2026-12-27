@@ -1,3 +1,4 @@
+import { readMenuQuizTelemetry } from './menu_telemetry.js';
 import { db, kv } from 'sdk';
 import { api } from './tg_api.js';
 import { eq } from 'sdk/db';
@@ -94,7 +95,7 @@ export async function buildExactStartView(user) {
 }
 
 export async function collectLiveMenuSnapshot() {
-  const [grpRows, dmRow, adqRows, promoRows, qb, wk, envMap] = await Promise.all([
+  const [grpRows, dmRow, adqRows, promoRows, qb, wk, envMap, nativeQuiz] = await Promise.all([
     db.select().from(groups).all().catch(() => []),
     db.get('SELECT COUNT(*) as c FROM dm_contacts').catch(() => ({ c: 0 })),
     db.select().from(allDayQuizConfigs).all().catch(() => []),
@@ -107,6 +108,7 @@ export async function collectLiveMenuSnapshot() {
       getEnv('GEMINI_API_KEY'),
       getEnv('ELISHA_STUDY_PDF_API_KEY'),
     ]),
+    readMenuQuizTelemetry(),
   ]);
 
   const approvedGroups = grpRows.filter((g) => g.isApproved !== false);
@@ -121,9 +123,9 @@ export async function collectLiveMenuSnapshot() {
     totalGroupsCount: grpRows.length,
     scholarsDmCount: Number(dmRow?.c || 0),
     qbTotal: qb.total,
-    quizzesSaved: adqRows.length,
-    runsActive: activeRuns,
-    runsScheduled: Math.max(0, adqRows.length - activeRuns),
+    quizzesSaved: nativeQuiz.quizzesSaved,
+    runsActive: nativeQuiz.runsActive,
+    runsScheduled: nativeQuiz.runsScheduled,
     promoActive: activePromos,
     promoTotal: promoRows.length,
     aiKeys: aiKeyCount,

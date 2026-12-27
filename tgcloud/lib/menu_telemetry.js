@@ -19,3 +19,13 @@ export async function countProLaunches() {
   try { return Number((await db.get('SELECT COUNT(*) AS n FROM pro_launches'))?.n || 0); }
   catch { return 0; }
 }
+
+// menu_pro_studio.py:310–356. Native quiz_runs are distinct from All-Day Quiz configs.
+export async function readMenuQuizTelemetry() {
+  const [quizzes, runs] = await Promise.all([
+    db.get('SELECT COUNT(*) AS n FROM quizzes'),
+    db.all('SELECT LOWER(status) AS status, COUNT(*) AS n FROM quiz_runs GROUP BY LOWER(status)'),
+  ]);
+  const sum = statuses => runs.filter(row => statuses.includes(row.status)).reduce((total,row) => total + Number(row.n),0);
+  return { quizzesSaved:Number(quizzes?.n || 0), runsActive:sum(['running','active','in_progress','live']), runsScheduled:sum(['scheduled','pending']), runsCompleted:sum(['completed','finished','done']) };
+}
