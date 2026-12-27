@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-scale="normal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>✨ELISHA ACADEMY</title>
+  <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+  <link rel="stylesheet" href="/assets/bundle.css?v=67.2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Poppins:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer crossorigin="anonymous"></script>
+</head>
+<body>
+  <!-- ELISHA_ANIMATED_SPLASH_V14 -->
+  <div id="elisha-splash" class="elisha-splash">
+    <div class="elisha-splash-orb o1"></div>
+    <div class="elisha-splash-orb o2"></div>
+    <div class="elisha-splash-core">
+      <div class="elisha-orbit-stage">
+        <div class="elisha-ring-outer"></div>
+        <div class="elisha-ring-inner"></div>
+        <div class="elisha-splash-logo"><img src="/api/avatar/bot" alt="ELISHA" /></div>
+      </div>
+      <div class="elisha-splash-title">✨ELISHA ACADEMY</div>
+      <div class="elisha-splash-sub">✦ by 𓆩𝓜𝓾𝓼𝓪𝓭𝓭𝓲𝓴𓆪</div>
+      <div class="elisha-splash-bar-wrap"><div id="elisha-splash-bar" class="elisha-splash-bar-fill"></div></div>
+      <div id="elisha-splash-step" class="elisha-splash-step">Connecting to ELISHA Question Bank...</div>
+    </div>
+  </div>
+  <!-- ELISHA_SPLASH_FAILSAFE_V18_1 -->
+  <script>
+    (function () {
+      var sp = document.getElementById("elisha-splash");
+      if (!sp) return;
+      var stepEl = document.getElementById("elisha-splash-step");
+      var barEl = document.getElementById("elisha-splash-bar");
+      var steps = [
+        "Connecting to ELISHA Question Bank...",
+        "Syncing AI Guard & Study Profile...",
+        "Opening ✨ELISHA ACADEMY..."
+      ];
+      var i = 0, done = false, t0 = Date.now();
+      var iv = setInterval(function () {
+        if (done) return;
+        i = Math.min(steps.length - 1, i + 1);
+        if (stepEl) stepEl.textContent = steps[i];
+      }, 550);
+      function hideSplash() {
+        if (done) return;
+        done = true;
+        clearInterval(iv);
+        if (barEl) barEl.classList.add("full");
+        if (stepEl) stepEl.textContent = "Ready ✨";
+        var wait = Math.max(0, 220 - (Date.now() - t0));
+        setTimeout(function () {
+          sp.classList.add("done");
+          setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 240);
+        }, wait);
+      }
+      window.__ELISHA_HIDE_SPLASH__ = hideSplash;
+      var vr = document.getElementById("view-root");
+      var ov = document.getElementById("overlay-root");
+      function checkReady() {
+        if (done) return;
+        var hasHome = vr && vr.children.length > 0 && !vr.querySelector(".loader-wrap");
+        var hasOv = ov && !ov.classList.contains("hidden") && ov.children.length > 0;
+        var hasLock = !!document.getElementById("elisha-laptop-lock") || !!document.getElementById("elisha-global-lock-screen");
+        if (hasHome || hasOv || hasLock) hideSplash();
+      }
+      if (typeof MutationObserver !== "undefined") {
+        var obs = new MutationObserver(checkReady);
+        if (vr) obs.observe(vr, { childList: true, subtree: true });
+        if (ov) obs.observe(ov, { childList: true, attributes: true });
+        obs.observe(document.body, { childList: true });
+      }
+      // Absolute failsafe: NEVER stay stuck on splash!
+      setTimeout(hideSplash, 2600);
+    })();
+  </script>
+
+
+  <div id="app-shell" class="app-shell">
+    <!-- Redesigned Zoomed Tablet / Desktop Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="brand-row">
+        <div class="brand-logo"><img id="brand-logo-img" src="/api/avatar/bot" alt="ELISHA" /></div>
+        <div style="min-width:0">
+          <div class="brand-title" id="brand-title">✨ELISHA ACADEMY</div>
+          <div class="brand-sub">✦ by 𓆩𝓜𝓾𝓼𝓪𝓭𝓭𝓲𝓴𓆪</div>
+        </div>
+      </div>
+      <nav class="side-nav" id="side-nav">
+        <button class="nav-item active" data-tab="home"><span class="nav-ico">🏠</span><span>Home</span></button>
+        <button class="nav-item" data-tab="practice"><span class="nav-ico">📖</span><span>Practice</span></button>
+        <button class="nav-item" data-tab="tests"><span class="nav-ico">📝</span><span>Tests</span></button>
+        <button class="nav-item" data-tab="store"><span class="nav-ico">🛍</span><span>Store</span></button>
+        <button class="nav-item" data-tab="library"><span class="nav-ico">📚</span><span>Library</span></button>
+        <button class="nav-item owner-only hidden" data-tab="ranks"><span class="nav-ico">🏆</span><span>Ranks (Owner)</span></button>
+        <button class="nav-item" data-tab="profile"><span class="nav-ico">👤</span><span>Profile</span></button>
+        <button class="nav-item owner-only hidden" id="side-owner-btn" data-tab="owner"><span class="nav-ico">👑</span><span>Owner Studio</span></button>
+      </nav>
+      <div class="side-footer">
+        <button class="btn btn-soft btn-sm" style="flex:1" id="side-theme-btn">🎨 Themes</button>
+        <button class="btn btn-ghost btn-sm" id="side-zoom-btn" title="Adjust UI Zoom">🔍 Zoom</button>
+      </div>
+    </aside>
+
+    <!-- Smooth Scrollable Main Viewport -->
+    <div id="main-scroll" class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left" id="top-profile-tap" style="cursor:pointer">
+          <div class="avatar-sm" id="top-avatar">S</div>
+          <div style="min-width:0">
+            <div class="greet-sub" id="top-greet">Good afternoon</div>
+            <div class="greet-name" id="top-name">Scholar</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="pill-btn owner-only hidden" id="top-owner-btn">👑 Studio</button>
+          <button class="pill-btn" id="top-pay-btn">💳 Pass</button>
+          <button class="pill-btn" id="top-zoom-btn" title="Text Zoom">Aa</button>
+          <button class="pill-btn" id="top-theme-btn" title="Themes">🎨</button>
+          <div class="points-pill"><span>✦</span><span id="top-points">0</span></div>
+          <button class="pill-btn fs-toggle-btn" id="top-fs-btn" type="button" title="Full Screen" aria-label="Enter Full Screen"></button>
+        </div>
+      </header>
+
+      <div id="owner-maint-bar" class="announcement-bar maint-bar hidden"></div>
+      <div id="announcement-bar" class="announcement-bar hidden"></div>
+
+      <main id="view-root" class="view-root">
+        <div class="loader-wrap"><div class="spinner"></div><div class="muted">Loading ELISHA Academy Pro...</div></div>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" id="bottom-nav">
+      <button class="bnav-item active" data-tab="home"><span>🏠</span><small>Home</small></button>
+      <button class="bnav-item" data-tab="practice"><span>📖</span><small>Practice</small></button>
+      <button class="bnav-item" data-tab="tests"><span>📝</span><small>Tests</small></button>
+      <button class="bnav-item" data-tab="store"><span>🛍</span><small>Store</small></button>
+      <button class="bnav-item" data-tab="library"><span>📚</span><small>Library</small></button>
+      <button class="bnav-item" data-tab="profile"><span>👤</span><small>You</small></button>
+    </nav>
+  </div>
+
+  <!-- Fullscreen Overlay (Practice / NTA CBT / PDF Reader / Study Planner / Maintenance) -->
+  <div id="overlay-root" class="overlay-root hidden"></div>
+
+  <!-- Modal Dialog -->
+  <div id="modal-root" class="modal-root hidden"></div>
+
+  <!-- Toast Stack -->
+  <div id="toast-root" class="toast-root"></div>
+  <script src="/assets/ultra_v52_boot.js?v=52.0" defer></script>
+
+  <script src="/assets/turbo_boot_v18.js?v=50.0" defer></script>
+  <script src="/assets/app.js?v=50.0" defer></script>
+  <script src="/assets/owner_link.js?v=64.0" defer></script>
+  <script src="/assets/qotd_who.js?v=18.1" defer></script>
+  <script src="/assets/owner_reports.js?v=18.1" defer></script>
+  <script src="/assets/svg_nav_icons.js?v=18.1" defer></script>
+  <script src="/assets/owner_bot_center_v11.js?v=18.1" defer></script>
+  <script src="/assets/applock_v15.js?v=18.1" defer></script>
+  <script src="/assets/lock_state_tagger_v18_4.js?v=18.4" defer></script>
+  <script src="/assets/profile_pro_v18_5.js?v=18.5" defer></script>
+  <script src="/assets/mock_syllabus_v19.js?v=19.0" defer></script>
+  <script src="/assets/studio_v20_pro.js?v=50.0" defer></script>
+  <script src="/assets/cbt_nta_v21.js?v=63.0" defer></script>
+  <script src="/assets/syllabus_pdf_v22.js?v=22.1" defer></script>
+  <script src="/assets/web_auth_v23.js?v=24.1" defer></script>
+  <script src="/assets/autopay_support_v24.js?v=61.0" defer></script>
+  <script src="/assets/neet_jee_math_v26.js?v=31.0" defer></script>
+  <script src="/assets/smart_guard_math_v27.js?v=27.0" defer></script>
+  <script src="/assets/ultra_ui_v29.js?v=67.2" defer></script>
+  <script src="/assets/practice_studio_v28.js?v=67.1" defer></script>
+  <script src="/assets/rich_qformat_v32.js?v=36.0" defer></script>
+  <script src="/assets/chat_history_v34.js?v=34.0" defer></script>
+  <script src="/assets/ai_10type_v37.js?v=37.1" defer></script>
+  <script src="/assets/tunnel_switcher_v38.js?v=38.0" defer></script>
+  <script src="/assets/fullscreen_toggle_v39.js?v=58.0" defer></script>
+  <script src="/assets/shine_profile_v49.js?v=58.0" defer></script>
+  <script src="/assets/font_studio_v51.js?v=51.0" defer></script>
+  <script src="/assets/ultra_v52.js?v=52.0" defer></script>
+  <script src="/assets/notif_hub_v53.js?v=58.0" defer></script>
+  <script src="/assets/prep_vault_v56.js?v=66.0" defer></script>
+  <script src="/assets/universal_fx_v60.js?v=60.1" defer></script>
+  <script src="/assets/support_pro_v61.js?v=61.0" defer></script>
+  <script src="/assets/qotd_pro_v62.js?v=67.1" defer></script>
+  <script src="/assets/owner_studio_v62.js?v=64.0" defer></script>
+  <script src="/assets/studio_polish_v64.js?v=64.0" defer></script>
+  <script src="/assets/home_hero_motion_v67.js?v=67.2" defer></script>
+</body>
+</html>

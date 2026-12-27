@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "times": [
+    "09:00",
+    "17:00"
+  ],
+  "default_batch": "auto",
+  "auto_pin": false,
+  "ui_theme": "royal",
+  "expandable_syllabus": true,
+  "custom_footer": "",
+  "last_sent_at": "03 Dec, 09:00 AM IST",
+  "last_sent_batch": "YAKEEN 2.0",
+  "last_sent_count": 1
+}

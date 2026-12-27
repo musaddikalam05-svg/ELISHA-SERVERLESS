@@ -1,0 +1,203 @@
+{
+  "notifications": [],
+  "notify_history": {
+    "groq:openai/gpt-oss-120b:07d81a10c0808944:daily_quota_exhausted": 1796269322.239623,
+    "groq:openai/gpt-oss-120b:29e6a4f0ff70dafa:daily_quota_exhausted": 1796269302.1085641,
+    "groq:openai/gpt-oss-120b:2be0e92145bdeb1e:daily_quota_exhausted": 1796269359.7817984,
+    "groq:openai/gpt-oss-120b:5ae709c757ff0d8d:daily_quota_exhausted": 1796269544.977601,
+    "groq:openai/gpt-oss-120b:820bb42b5be80da4:daily_quota_exhausted": 1796269354.3102584,
+    "groq:openai/gpt-oss-120b:9c501a2b1ca66f15:daily_quota_exhausted": 1796269445.8891346,
+    "groq:openai/gpt-oss-120b:a3d29182807fdb76:daily_quota_exhausted": 1796269544.516777,
+    "groq:openai/gpt-oss-120b:a515f5e4d50254ef:daily_quota_exhausted": 1796269433.5552492,
+    "groq:openai/gpt-oss-120b:e0bb2dba62500e95:daily_quota_exhausted": 1796269433.968408,
+    "groq:openai/gpt-oss-120b:e46c946ed69123d7:daily_quota_exhausted": 1796269574.4445577,
+    "groq:openai/gpt-oss-20b:07d81a10c0808944:daily_quota_exhausted": 1796296109.5681748,
+    "groq:openai/gpt-oss-20b:29e6a4f0ff70dafa:daily_quota_exhausted": 1796268780.4732435,
+    "groq:openai/gpt-oss-20b:2be0e92145bdeb1e:daily_quota_exhausted": 1796269008.2850435,
+    "groq:openai/gpt-oss-20b:5ae709c757ff0d8d:daily_quota_exhausted": 1796296146.5775692,
+    "groq:openai/gpt-oss-20b:820bb42b5be80da4:daily_quota_exhausted": 1796296109.9992502,
+    "groq:openai/gpt-oss-20b:9c501a2b1ca66f15:daily_quota_exhausted": 1796269346.0352821,
+    "groq:openai/gpt-oss-20b:a3d29182807fdb76:daily_quota_exhausted": 1796269217.9873734,
+    "groq:openai/gpt-oss-20b:a515f5e4d50254ef:daily_quota_exhausted": 1796296110.4176865,
+    "groq:openai/gpt-oss-20b:e0bb2dba62500e95:daily_quota_exhausted": 1796269135.052091,
+    "groq:openai/gpt-oss-20b:e46c946ed69123d7:daily_quota_exhausted": 1796269215.9229212,
+    "groq:qwen/qwen3.8-27b:07d81a10c0808944:daily_quota_exhausted": 1795807749.1009877,
+    "groq:qwen/qwen3.8-27b:820bb42b5be80da4:daily_quota_exhausted": 1795808550.662857,
+    "groq:qwen/qwen3.8-27b:a3d29182807fdb76:daily_quota_exhausted": 1795783587.3023863
+  },
+  "org_map": {
+    "07d81a10c08089445076687bfe9745760a134fe5647a0e001f8881c5242f36ee": "org_01m1kerkedev9aav2tfa6efqg5",
+    "29e6a4f0ff70dafac6876ca26c5b1dc4b827197a842830f0c9b89af698c24898": "org_01m70cz4j6e16sky2fm2vzee9y",
+    "2be0e92145bdeb1ed34332a49aca6dc7046c8f32d5a30514213a2de00901c956": "org_01m72k75xsebg9fv5q9fps0q2f",
+    "5ae709c757ff0d8da8b8af87ccb95517b8f78b086fe236a982e4e09da16e249a": "org_01m3epbh5fep9v7n02nn8449vm",
+    "820bb42b5be80da44de22a53b91006648732d72433ee94f80185e6de12a5ac5f": "org_01m70drexbej7tgv3jf0whny4m",
+    "9c501a2b1ca66f1551f34c542f2056c0d393e6a443d8163cf79db80621444b6e": "org_01m74fty3ees0rb8125cx6kv56",
+    "a3d29182807fdb76034df69eb345833ff6d8f1f674d387fe46116577ebdd5418": "org_01m3ecd0j4ehjr3mytb3gzvape",
+    "a515f5e4d50254efcd09d1e2ff5094d6ea54fa7994f992cdbb77e885083e7ba4": "org_01m32gsbp2ee6vmmfv1jpqavks",
+    "e0bb2dba62500e958f22f78385744c5285aaaf6114dcca4d13b10015b44a5c39": "org_01m72kdvwhe1rs2c9np15ts9x6",
+    "e46c946ed69123d751b0beab1c69e714fe6704e730a7bb06710f17bfe0cec65d": "org_01m1kn9fk3evj97mh86wakqxzf"
+  },
+  "providers": {
+    "gemini": {
+      "cursor": 7,
+      "keys": {
+        "0a09e15f424a0b7e0d6d5aef3d905d8e5e00146c1c096387d73d78b5ae6673e2": {
+          "cooldown_until": 1795430450.6455562,
+          "event_id": "0a09e15f424a0b7e:1795430430",
+          "last_notified_at": 1795430430.6455562,
+          "last_probe_at": 1795430430.6455562,
+          "notification_recorded": true,
+          "reason": "server",
+          "slot": 4
+        },
+        "400e943260bc0f8e303a38ac27e1dd7ab5b3b05e902adaa96db9bfcb03711b90": {
+          "cooldown_until": 1795430455.345099,
+          "event_id": "400e943260bc0f8e:1795430435",
+          "last_notified_at": 1795430435.345099,
+          "last_probe_at": 1795430435.345099,
+          "notification_recorded": true,
+          "reason": "server",
+          "slot": 1
+        },
+        "6055704cc2b3cd652a3beb8383ce41b155a21ca26e3d4aa7fc5ab3452a3a44dc": {
+          "cooldown_until": 1796287822.4544203,
+          "event_id": "6055704cc2b3cd65:1796287792",
+          "last_probe_at": 1796287792.4544203,
+          "org_id": "",
+          "reason": "rate_limit",
+          "rl_hits": 1,
+          "slot": 2
+        },
+        "85498a3e09d2454a2902ba3765381b41e1621f50f388ef40d9f5468aa796b0c7": {
+          "cooldown_until": 1795430458.8619695,
+          "event_id": "85498a3e09d2454a:1795430438",
+          "last_notified_at": 1795430438.8619695,
+          "last_probe_at": 1795430438.8619695,
+          "notification_recorded": true,
+          "reason": "server",
+          "slot": 2
+        },
+        "c3a2721bb2f067043da8c4cca4aea1d0a8ef16661a04cf811f7b9ac843a79fa9": {
+          "cooldown_until": 1795430453.081999,
+          "event_id": "c3a2721bb2f06704:1795430433",
+          "last_notified_at": 1795430433.081999,
+          "last_probe_at": 1795430433.081999,
+          "notification_recorded": true,
+          "reason": "server",
+          "slot": 5
+        },
+        "d0a4986581660537b1cb5e63d6b933967dc066fe2628eb9f4a32d79d36efd9bf": {
+          "cooldown_until": 1795430447.4580052,
+          "event_id": "d0a4986581660537:1795430427",
+          "last_notified_at": 1795430427.4580052,
+          "last_probe_at": 1795430427.4580052,
+          "notification_recorded": true,
+          "reason": "server",
+          "slot": 3
+        },
+        "d4ebea5cd9d80388ec82a1ed031a6cdc2b974bafdc574da441d46c172daa575c": {
+          "cooldown_until": 1796287821.435696,
+          "event_id": "d4ebea5cd9d80388:1796287791",
+          "last_probe_at": 1796287791.435696,
+          "org_id": "",
+          "reason": "rate_limit",
+          "rl_hits": 1,
+          "slot": 1
+        }
+      }
+    },
+    "groq": {
+      "cursor": 3,
+      "keys": {}
+    },
+    "groq:groq/compound": {
+      "cursor": 6,
+      "keys": {}
+    },
+    "groq:llama-3.3-70b-versatile": {
+      "cursor": 7,
+      "keys": {}
+    },
+    "groq:openai/gpt-oss-120b": {
+      "cursor": 7,
+      "keys": {}
+    },
+    "groq:openai/gpt-oss-20b": {
+      "cursor": 4,
+      "keys": {
+        "07d81a10c08089445076687bfe9745760a134fe5647a0e001f8881c5242f36ee": {
+          "cooldown_until": 1796297909.5681748,
+          "event_id": "07d81a10c0808944:1796296109",
+          "last_probe_at": 1796296109.5681748,
+          "org_id": "org_01m1kerkedev9aav2tfa6efqg5",
+          "reason": "daily_quota",
+          "rl_hits": 0,
+          "slot": 1
+        },
+        "5ae709c757ff0d8da8b8af87ccb95517b8f78b086fe236a982e4e09da16e249a": {
+          "cooldown_until": 1796297946.5775692,
+          "event_id": "5ae709c757ff0d8d:1796296146",
+          "last_probe_at": 1796296146.5775692,
+          "org_id": "org_01m3epbh5fep9v7n02nn8449vm",
+          "reason": "daily_quota",
+          "rl_hits": 0,
+          "slot": 9
+        },
+        "820bb42b5be80da44de22a53b91006648732d72433ee94f80185e6de12a5ac5f": {
+          "cooldown_until": 1796297909.9992502,
+          "event_id": "820bb42b5be80da4:1796296109",
+          "last_probe_at": 1796296109.9992502,
+          "org_id": "org_01m70drexbej7tgv3jf0whny4m",
+          "reason": "daily_quota",
+          "rl_hits": 0,
+          "slot": 2
+        },
+        "a3d29182807fdb76034df69eb345833ff6d8f1f674d387fe46116577ebdd5418": {
+          "cooldown_until": 1796342429.9998977,
+          "event_id": "a3d29182807fdb76:1796287217",
+          "last_probe_at": 1796287559.0636518,
+          "org_id": "org_01m3ecd0j4ehjr3mytb3gzvape",
+          "reason": "daily_quota",
+          "rl_hits": 0,
+          "slot": 8
+        },
+        "a515f5e4d50254efcd09d1e2ff5094d6ea54fa7994f992cdbb77e885083e7ba4": {
+          "cooldown_until": 1796297910.4176865,
+          "event_id": "a515f5e4d50254ef:1796296110",
+          "last_probe_at": 1796296110.4176865,
+          "org_id": "org_01m32gsbp2ee6vmmfv1jpqavks",
+          "reason": "daily_quota",
+          "rl_hits": 0,
+          "slot": 3
+        },
+        "e0bb2dba62500e958f22f78385744c5285aaaf6114dcca4d13b10015b44a5c39": {
+          "cooldown_until": 1796342429.9998975,
+          "event_id": "e0bb2dba62500e95:1796287245",
+          "last_probe_at": 1796287558.6083395,
+          "org_id": "org_01m72kdvwhe1rs2c9np15ts9x6",
+          "reason": "daily_quota",
+          "rl_hits": 0,
+          "slot": 6
+        },
+        "e46c946ed69123d751b0beab1c69e714fe6704e730a7bb06710f17bfe0cec65d": {
+          "cooldown_until": 1796342429.9998999,
+          "event_id": "e46c946ed69123d7:1796287235",
+          "last_probe_at": 1796287559.466893,
+          "org_id": "org_01m1kn9fk3evj97mh86wakqxzf",
+          "reason": "daily_quota",
+          "rl_hits": 0,
+          "slot": 7
+        }
+      }
+    },
+    "groq:qwen/qwen3-32b": {
+      "cursor": 6,
+      "keys": {}
+    },
+    "groq:qwen/qwen3.8-27b": {
+      "cursor": 3,
+      "keys": {}
+    }
+  },
+  "version": 2
+}

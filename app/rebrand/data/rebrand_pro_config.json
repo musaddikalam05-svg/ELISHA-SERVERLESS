@@ -1,0 +1,24 @@
+{
+  "dm_error_alerts": true,
+  "filename_suffix": "『𝓜𝓾𝓼𝓪𝓭𝓭𝓲𝓴』",
+  "last_success": null,
+  "previous_suffixes": [
+    "『𝓜𝓾𝓼𝓪𝓭𝓭𝓲𝓴』",
+    "𝓜𝓾𝓼𝓪𝓭𝓭𝓲𝓴"
+  ],
+  "recent_errors": [],
+  "saved_forum_groups": [
+    {
+      "chat_id": -1004424008724,
+      "title": "✨𝚂𝙲𝙷𝙾𝙻𝙰𝚁'𝚂 𝙺𝙸𝙽𝙶𝙳𝙾𝙼 ✨"
+    }
+  ],
+  "smart_clean_enabled": true,
+  "stats": {
+    "day_ist": "2026-11-27",
+    "errors_today": 3,
+    "processed_today": 0
+  },
+  "suffix_enabled": true,
+  "version": 1
+}

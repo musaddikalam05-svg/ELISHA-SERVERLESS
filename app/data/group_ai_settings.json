@@ -1,0 +1,46 @@
+{
+  "-999999999": false,
+  "-1004498879766": {
+    "text": true,
+    "groupchatty": false,
+    "ultraflirtmode": false,
+    "jumpin": true,
+    "flirtmode": true,
+    "roastmode": false,
+    "jumpinnudge": false,
+    "jumpin_nudge": false
+  },
+  "-1004424008724": {
+    "text": true,
+    "voice": false,
+    "jumpin_nudge": false,
+    "groupchatty": false,
+    "flirtmode": true,
+    "ultraflirtmode": false,
+    "roastmode": false,
+    "jumpin": false,
+    "jumpinnudge": false
+  },
+  "-1004330276886": {
+    "text": false,
+    "voice": false
+  },
+  "-1004360764494": {
+    "groupchatty": false,
+    "roastmode": false,
+    "flirtmode": false,
+    "ultraflirtmode": true,
+    "text": true,
+    "jumpinnudge": true
+  },
+  "-1004417352247": {
+    "text": true,
+    "groupchatty": false,
+    "roastmode": false,
+    "flirtmode": true,
+    "ultraflirtmode": false,
+    "jumpinnudge": false,
+    "jumpin_nudge": false,
+    "jumpin": false
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "enabled": false,
+  "chat_id": -1004424008724,
+  "topic_id": 1,
+  "topic_name": "CHIT CHAT",
+  "owner_id": 8949872235,
+  "topics": [
+    {
+      "topic_id": 1,
+      "topic_name": "CHIT CHAT"
+    },
+    {
+      "topic_id": 19,
+      "topic_name": "QUIZ"
+    }
+  ]
+}

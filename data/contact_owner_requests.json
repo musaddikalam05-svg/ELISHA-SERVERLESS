@@ -1,0 +1,92 @@
+{
+  "requests": {
+    "73c73ebd6e93": {
+      "request_id": "73c73ebd6e93",
+      "user_id": 8733100826,
+      "first_name": "🥀💋 𝑻𝒐𝒐 𝒈𝒍𝒂𝒎 𝒕𝒐 𝒈𝒊𝒗𝒆 𝒂 𝒅𝒂𝒎𝒏 🖤👠✨ 𝑩𝒐𝒓𝒏 𝒕𝒐 𝒔𝒕𝒂𝒏𝒅 𝒐𝒖𝒕, 𝒏𝒐𝒕 𝒇𝒊𝒕 𝒊𝒏 💅🏻💌",
+      "last_name": "🥀🌷🌺🌼💐💮🌸🪷🌹🌷🌺🌷🌺💐🌸🪷🌹🥀𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫𒐫",
+      "username": "Scholarskingdom",
+      "method": "1 Telegram Star",
+      "status": "awaiting_payment",
+      "created_at": "2026-11-09T09:25:48.126181+00:00"
+    },
+    "5959f62b111a": {
+      "request_id": "5959f62b111a",
+      "user_id": 8898755864,
+      "first_name": "Shaidai",
+      "last_name": null,
+      "username": null,
+      "method": "Free request",
+      "status": "approved",
+      "created_at": "2026-11-10T10:35:03.301369+00:00"
+    },
+    "b2ba7a96f37d": {
+      "request_id": "b2ba7a96f37d",
+      "user_id": 8898755864,
+      "first_name": "Shaidai",
+      "last_name": null,
+      "username": null,
+      "method": "1 Telegram Star",
+      "status": "cancelled",
+      "created_at": "2026-11-10T10:36:32.632362+00:00",
+      "cancelled_at": "2026-11-10T10:36:40.738338+00:00"
+    },
+    "a26c507601ef": {
+      "request_id": "a26c507601ef",
+      "user_id": 8898755864,
+      "first_name": "Shaidai",
+      "last_name": null,
+      "username": null,
+      "method": "Free request",
+      "status": "rejected",
+      "created_at": "2026-11-10T10:36:45.029444+00:00"
+    },
+    "46e8a513b289": {
+      "request_id": "46e8a513b289",
+      "user_id": 7297303930,
+      "first_name": "||ᎻᎯᏒᏕᎻ~ᏋᏉᏋᏒ||",
+      "last_name": "🍁",
+      "username": "Harsh_Ever",
+      "method": "1 Telegram Star",
+      "status": "awaiting_payment",
+      "created_at": "2026-11-15T03:24:16.195049+00:00"
+    },
+    "a4c5ea58c1a2": {
+      "request_id": "a4c5ea58c1a2",
+      "user_id": 8898755864,
+      "first_name": "SHAIDAI",
+      "last_name": null,
+      "username": null,
+      "method": "Free request",
+      "status": "approved",
+      "created_at": "2026-11-27T16:00:40.434524+00:00"
+    },
+    "d9d07856ae24": {
+      "request_id": "d9d07856ae24",
+      "user_id": 7444436460,
+      "first_name": "King👑👑",
+      "last_name": null,
+      "username": "Jeemission1",
+      "method": "Free request",
+      "status": "approved",
+      "created_at": "2026-12-01T10:11:29.074457+00:00"
+    }
+  },
+  "permissions": {
+    "8898755864": {
+      "request_id": "a4c5ea58c1a2",
+      "granted_at": "2026-11-27T16:00:48.602023+00:00",
+      "used": true,
+      "processing": false,
+      "used_at": "2026-11-27T16:00:59.637584+00:00"
+    },
+    "7444436460": {
+      "request_id": "d9d07856ae24",
+      "granted_at": "2026-12-01T10:11:33.107502+00:00",
+      "used": true,
+      "processing": false,
+      "used_at": "2026-12-01T10:11:47.914009+00:00"
+    }
+  },
+  "deletions": {}
+}

@@ -1,0 +1,1201 @@
+/* ✨ ELISHA ACADEMY v57.0 — ELISHA Prep Vault (Silk-Matte Studio Edition · Real KaTeX · Lucide SVG · Cinema Theater)
+   Matches ELISHA Practice Tab (`v29/v31`) Silk-Matte aesthetic natively across Light, Dark, Midnight, AMOLED & Paper themes.
+*/
+
+/* ── 1. NATIVE TAB INTEGRATION (Mobile 7-Tab Bottom Nav + Desktop Sidebar + Home Banner) ── */
+.bottom-nav.pv56-has-tab {
+  grid-template-columns: repeat(7, 1fr) !important;
+  padding: 6px 3px !important;
+}
+.bottom-nav.pv56-has-tab .bnav-item small {
+  font-size: 9.8px !important;
+  letter-spacing: -0.01em;
+}
+.bnav-item.pv56-bnav-tab.active,
+.nav-item.pv56-snav-tab.active {
+  color: var(--primary) !important;
+  background: var(--primary-soft) !important;
+}
+.pv56-ico-svg {
+  width: 19px; height: 19px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.pv56-ico-svg svg {
+  width: 100%; height: 100%; stroke: currentColor; fill: none;
+  stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+}
+.pv56-ico-sm { width: 15px; height: 15px; }
+
+/* Home Screen Silk-Matte Launch Row */
+.pv56-home-launch {
+  position: relative;
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: radial-gradient(circle at 0% 0%, rgba(79, 70, 229, 0.13) 0%, #ffffff 55%);
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv56-home-launch {
+  border-color: var(--border);
+  background: radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.22) 0%, var(--card) 58%);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+}
+.pv56-home-launch:hover {
+  transform: translateY(-2px);
+  border-color: rgba(79, 70, 229, 0.32);
+  box-shadow: 0 10px 26px rgba(79, 70, 229, 0.12);
+}
+.pv56-home-launch:active { transform: scale(0.988); }
+
+/* ── 2. MAIN WORKSPACE CONTAINER ── */
+#pv56-root {
+  position: relative;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 6px 4px 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: pv57ViewIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#pv56-root.hidden { display: none !important; }
+@keyframes pv57ViewIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── 3. HEADER & TYPOGRAPHY (Clean Dark-Ink / High-Contrast, Zero Rainbow Noise) ── */
+.pv57-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pv57-head-left {
+  display: flex; align-items: flex-start; gap: 11px; min-width: 0;
+}
+.pv57-back-btn {
+  width: 36px; height: 36px; border-radius: 12px; margin-top: 2px;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  background: #ffffff; color: #0f172a;
+  display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-back-btn {
+  background: var(--card); border-color: var(--border); color: var(--text);
+}
+.pv57-back-btn:hover { border-color: #4f46e5; transform: translateX(-2px); }
+.pv57-back-btn:active { transform: scale(0.93); }
+
+.pv57-title {
+  margin: 0;
+  font-family: "Plus Jakarta Sans", "Outfit", sans-serif;
+  font-size: 25px; font-weight: 800; letter-spacing: -0.028em; line-height: 1.15;
+  color: var(--text);
+}
+.pv57-sub {
+  margin-top: 4px; font-size: 13.5px; font-weight: 500; color: var(--muted); line-height: 1.38;
+}
+.pv57-head-pills {
+  display: flex; align-items: center; gap: 6px; flex-shrink: 0; padding-top: 3px;
+}
+.pv57-stat-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 10px; border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: #ffffff; color: #334155;
+  font-size: 12px; font-weight: 700;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-stat-chip {
+  background: var(--card); border-color: var(--border); color: var(--text);
+}
+
+/* ── 4. SEARCH BAR & CONTINUE ROW ── */
+.pv57-search-wrap { position: relative; display: flex; align-items: center; }
+.pv57-search-ico {
+  position: absolute; left: 15px; color: var(--muted); pointer-events: none;
+  display: inline-flex; align-items: center;
+}
+.pv57-search {
+  width: 100%; padding: 13px 40px 13px 42px; border-radius: 15px;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  background: #ffffff; color: var(--text);
+  font-size: 14px; font-weight: 500; outline: none;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.025);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-search {
+  background: var(--card); border-color: var(--border);
+}
+.pv57-search:focus {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+.pv57-search-clr {
+  position: absolute; right: 11px; width: 24px; height: 24px; border-radius: 50%;
+  border: 0; background: var(--card-2); color: var(--muted);
+  display: grid; place-items: center; cursor: pointer; font-size: 12px;
+}
+
+/* Clean Horizontal Action / Continue Row (Matches Practice tab 00:40 & Video 00:00) */
+.pv57-row-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 15px 18px; border-radius: 18px;
+  border: 1px solid rgba(15, 23, 42, 0.075);
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03), 0 4px 14px rgba(15, 23, 42, 0.02);
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-row-card {
+  background: var(--card); border-color: var(--border);
+}
+.pv57-row-card:hover {
+  transform: translateY(-1px);
+  border-color: rgba(79, 70, 229, 0.28);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+.pv57-row-card:active { transform: scale(0.99); }
+.pv57-row-left { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.pv57-kicker {
+  font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted);
+}
+.pv57-row-title { font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.25; }
+.pv57-row-sub { font-size: 12.5px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+.pv57-chev { color: var(--muted); flex-shrink: 0; opacity: 0.72; }
+
+/* ── 5. 2-COLUMN SILK-MATTE BENTO & SUBJECT CARDS (Exact Practice Tab + Video Corner Pastel Wash) ── */
+.pv57-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+@media (max-width: 540px) {
+  .pv57-grid-2 { gap: 10px; }
+}
+.pv57-bento-card {
+  position: relative;
+  overflow: hidden;
+  padding: 18px 18px 16px;
+  border-radius: 20px;
+  border: 1px solid rgba(15, 23, 42, 0.075);
+  background: radial-gradient(circle at 0% 0%, var(--pv-wash, rgba(59,130,246,0.14)) 0%, #ffffff 55%);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03), 0 4px 14px rgba(15, 23, 42, 0.025);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+  min-height: 140px;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-bento-card {
+  border-color: var(--border);
+  background: radial-gradient(circle at 0% 0%, var(--pv-wash-d, rgba(59,130,246,0.22)) 0%, var(--card) 58%);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+}
+.pv57-bento-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--pv-col, #4f46e5) 40%, var(--border));
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.07);
+}
+.pv57-bento-card:active { transform: scale(0.985); }
+.pv57-bento-card.span-2 { grid-column: span 2; min-height: 112px; }
+.pv57-bento-card.selected {
+  border-color: var(--pv-col, #4f46e5);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--pv-col, #4f46e5) 28%, transparent);
+}
+.pv57-bento-ico {
+  width: 38px; height: 38px; border-radius: 12px;
+  display: grid; place-items: center; flex-shrink: 0;
+  color: var(--pv-col, #4f46e5);
+  background: color-mix(in srgb, var(--pv-col, #4f46e5) 14%, transparent);
+}
+.pv57-bento-name {
+  font-family: "Plus Jakarta Sans", "Outfit", sans-serif;
+  font-size: 16px; font-weight: 800; color: var(--text); letter-spacing: -0.015em; line-height: 1.2;
+}
+.pv57-bento-desc {
+  font-size: 12.5px; font-weight: 500; color: var(--muted); line-height: 1.38; margin-top: 3px;
+}
+.pv57-bento-meta {
+  font-size: 12px; font-weight: 700; color: var(--pv-col, #4f46e5); margin-top: 8px;
+}
+
+/* KPI Strip (3 or 4 Clean White Cards) */
+.pv57-kpi-row {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px;
+}
+.pv57-kpi-row.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 520px) {
+  .pv57-kpi-row.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.pv57-kpi {
+  padding: 15px 12px; border-radius: 16px; text-align: center;
+  border: 1px solid rgba(15, 23, 42, 0.075);
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.025);
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-kpi {
+  background: var(--card); border-color: var(--border);
+}
+.pv57-kpi-val {
+  font-family: "Plus Jakarta Sans", "Outfit", sans-serif;
+  font-size: 22px; font-weight: 800; color: #2563eb; line-height: 1.15;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-kpi-val { color: #60a5fa; }
+.pv57-kpi-lbl { font-size: 11.5px; font-weight: 600; color: var(--muted); margin-top: 4px; }
+
+/* ── 6. NUMBERED CHAPTER ROWS (Exact 00:10 Video Style: [01] Title / N formulas ... [402 Q >]) ── */
+.pv57-ch-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 16px; border-radius: 16px;
+  border: 1px solid rgba(15, 23, 42, 0.075);
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.025);
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-ch-row {
+  background: var(--card); border-color: var(--border);
+}
+.pv57-ch-row:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--pv-col, #4f46e5) 45%, var(--border));
+}
+.pv57-ch-num {
+  width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+  display: grid; place-items: center;
+  font-size: 12.5px; font-weight: 800;
+  color: var(--pv-col, #3b82f6);
+  background: color-mix(in srgb, var(--pv-col, #3b82f6) 11%, transparent);
+}
+.pv57-ch-mcq {
+  padding: 4px 10px; border-radius: 999px; flex-shrink: 0;
+  font-size: 11.5px; font-weight: 700;
+  color: #3b82f6; background: rgba(59, 130, 246, 0.10);
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-ch-mcq {
+  color: #93c5fd; background: rgba(59, 130, 246, 0.18);
+}
+
+/* ── 7. PRESENT CHAPTER BANNER + SEGMENTED FILTER + UTILITY BUTTONS ── */
+.pv57-present-bar {
+  width: 100%; border: 0; padding: 15px 18px; border-radius: 18px;
+  background: linear-gradient(135deg, #2f6bff 0%, #4f46e5 100%);
+  color: #ffffff; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  box-shadow: 0 8px 22px rgba(47, 107, 255, 0.28);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.pv57-present-bar:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(47, 107, 255, 0.34); }
+.pv57-present-bar:active { transform: scale(0.988); }
+.pv57-present-play {
+  width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.22); display: grid; place-items: center; color: #fff;
+}
+
+/* Clean Segmented Bar (All | Key | Saved | Left) */
+.pv57-seg {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  padding: 4px; border-radius: 14px;
+  background: rgba(15, 23, 42, 0.055);
+  border: 1px solid rgba(15, 23, 42, 0.05);
+}
+.pv57-seg.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.pv57-seg.cols-2 { grid-template-columns: repeat(2, 1fr); }
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-seg {
+  background: var(--card-2); border-color: var(--border);
+}
+.pv57-seg-btn {
+  border: 0; background: transparent; color: var(--muted);
+  padding: 9px 6px; border-radius: 10px;
+  font-size: 12.5px; font-weight: 700; cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+.pv57-seg-btn.active {
+  background: #ffffff; color: #0f172a;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.09);
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-seg-btn.active {
+  background: var(--card); color: var(--text);
+}
+
+/* Clean Utility Buttons & Chips */
+.pv57-util-row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.pv57-util-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 14px; border-radius: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.11);
+  background: #ffffff; color: var(--text);
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.15s ease;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-util-btn {
+  background: var(--card); border-color: var(--border);
+}
+.pv57-util-btn:hover { border-color: #4f46e5; }
+.pv57-util-btn:active { transform: scale(0.96); }
+.pv57-util-btn.active {
+  background: rgba(79, 70, 229, 0.10); border-color: #4f46e5; color: #4f46e5;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-util-btn.active { color: #a5b4fc; }
+
+.pv57-chip-row {
+  display: flex; align-items: center; gap: 8px; overflow-x: auto; padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.pv57-chip-row::-webkit-scrollbar { display: none; }
+.pv57-chip {
+  flex-shrink: 0; padding: 7px 13px; border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  background: #ffffff; color: var(--muted);
+  font-size: 12.5px; font-weight: 600; cursor: pointer;
+  transition: all 0.16s ease;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-chip {
+  background: var(--card); border-color: var(--border);
+}
+.pv57-chip.active {
+  background: #1d4ed8; border-color: #1d4ed8; color: #ffffff;
+}
+
+/* ── 8. FORMULA / REACTION / NOTE CARDS WITH REAL KaTeX SLAB ── */
+.pv57-sec-hdr {
+  display: flex; align-items: center; gap: 9px; margin-top: 6px;
+  font-size: 14px; font-weight: 800; color: var(--text);
+}
+.pv57-sec-hdr::before {
+  content: ""; width: 3.5px; height: 17px; border-radius: 99px;
+  background: var(--pv-col, #3b82f6);
+}
+
+.pv57-fcard {
+  padding: 18px; border-radius: 18px;
+  border: 1px solid rgba(15, 23, 42, 0.075);
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+  display: flex; flex-direction: column; gap: 12px;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-fcard {
+  background: var(--card); border-color: var(--border);
+}
+.pv57-fcard.learned {
+  border-color: rgba(16, 185, 129, 0.42);
+}
+.pv57-fcard-top {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+}
+.pv57-fcard-title { font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.3; }
+.pv57-key-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  background: rgba(245, 158, 11, 0.12); color: #b45309; flex-shrink: 0;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-key-pill {
+  color: #fbbf24; background: rgba(245, 158, 11, 0.18);
+}
+
+/* Soft Tinted KaTeX Math Slab (Exact Video 00:20 & 03:00 look!) */
+.pv57-math-slab {
+  position: relative;
+  padding: 16px 14px; border-radius: 14px;
+  background: #f5f7fc;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  text-align: center;
+  overflow-x: auto;
+  font-size: 15.5px; color: #0f172a;
+  transition: filter 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-math-slab {
+  background: var(--card-2); border-color: var(--border); color: #f8fafc;
+}
+.pv57-math-slab .katex-display { margin: 0 !important; }
+.pv57-math-slab .katex { font-size: 1.06em; }
+.pv57-math-slab.blurred { filter: blur(9px); user-select: none; cursor: pointer; }
+.pv57-math-wrap { position: relative; }
+.pv57-peek-overlay {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 12px; font-weight: 700; color: #2563eb; pointer-events: none;
+}
+
+.pv57-fcard-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding-top: 6px; border-top: 1px solid rgba(15, 23, 42, 0.055);
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-fcard-foot {
+  border-top-color: var(--border);
+}
+.pv57-learn-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px; border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.11);
+  background: transparent; color: var(--muted);
+  font-size: 12.5px; font-weight: 700; cursor: pointer;
+  transition: all 0.16s ease;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-learn-btn { border-color: var(--border); }
+.pv57-learn-btn.on {
+  background: rgba(16, 185, 129, 0.12); border-color: #10b981; color: #059669;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-learn-btn.on { color: #34d399; }
+
+.pv57-ico-btn {
+  width: 32px; height: 32px; border-radius: 9px;
+  border: 1px solid rgba(15, 23, 42, 0.09); background: transparent; color: var(--muted);
+  display: grid; place-items: center; cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-ico-btn { border-color: var(--border); }
+.pv57-ico-btn:hover { color: var(--text); border-color: #4f46e5; }
+.pv57-ico-btn.saved { color: #d97706; border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.12); }
+
+/* Refined Callouts (NCERT / TRAP / TRICK — Exact Video 01:00 & 01:30!) */
+.pv57-callout {
+  padding: 12px 14px; border-radius: 13px;
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 13px; line-height: 1.48;
+}
+.pv57-callout-lbl {
+  font-size: 10.5px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 2px;
+}
+.pv57-callout.trap {
+  background: #fef2f2; border: 1px solid #fecdd3; color: #881337;
+}
+.pv57-callout.trick {
+  background: #fffbeb; border: 1px solid #fde68a; color: #78350f;
+}
+.pv57-callout.ncert {
+  background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-callout.trap {
+  background: rgba(244, 63, 94, 0.12); border-color: rgba(244, 63, 94, 0.30); color: #fecdd3;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-callout.trick {
+  background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.30); color: #fde68a;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-callout.ncert {
+  background: rgba(59, 130, 246, 0.13); border-color: rgba(59, 130, 246, 0.32); color: #bfdbfe;
+}
+
+/* Tables inside Notes & Reference Tables */
+.pv57-tbl-wrap {
+  overflow-x: auto; border-radius: 14px;
+  border: 1px solid rgba(15, 23, 42, 0.08); background: #ffffff;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-tbl-wrap {
+  background: var(--card); border-color: var(--border);
+}
+.pv57-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.pv57-tbl th {
+  text-align: left; padding: 10px 12px; font-weight: 700; color: var(--muted);
+  background: rgba(15, 23, 42, 0.025); border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-tbl th {
+  background: var(--card-2); border-bottom-color: var(--border);
+}
+.pv57-tbl td {
+  padding: 10px 12px; border-bottom: 1px solid rgba(15, 23, 42, 0.055); color: var(--text); line-height: 1.42;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-tbl td { border-bottom-color: var(--border); }
+.pv57-tbl tr:last-child td { border-bottom: 0; }
+
+/* Log & Reference Underline Tabs (Matches Video 02:20) */
+.pv57-utabs {
+  display: flex; align-items: center; gap: 18px; overflow-x: auto;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08); scrollbar-width: none;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-utabs { border-bottom-color: var(--border); }
+.pv57-utabs::-webkit-scrollbar { display: none; }
+.pv57-utab {
+  flex-shrink: 0; border: 0; background: transparent; padding: 10px 2px;
+  font-size: 13.5px; font-weight: 600; color: var(--muted); cursor: pointer;
+  border-bottom: 2.5px solid transparent; margin-bottom: -1px;
+  transition: color 0.16s ease, border-color 0.16s ease;
+}
+.pv57-utab.active { color: #2563eb; border-bottom-color: #2563eb; font-weight: 700; }
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-utab.active { color: #60a5fa; border-bottom-color: #60a5fa; }
+
+.pv57-calc-strip {
+  padding: 13px 15px; border-radius: 14px;
+  background: #f0fdf4; border: 1px solid #bbf7d0;
+  font-family: "JetBrains Mono", monospace; font-size: 12.8px; color: #14532d; line-height: 1.5;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-calc-strip {
+  background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.32); color: #a7f3d0;
+}
+.pv57-log-scroll {
+  overflow: auto; max-height: 58vh; border-radius: 14px;
+  border: 1px solid rgba(15, 23, 42, 0.08); background: #ffffff;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-log-scroll {
+  background: var(--card); border-color: var(--border);
+}
+.pv57-log-tbl {
+  border-collapse: collapse; width: 100%;
+  font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; font-size: 12px;
+}
+.pv57-log-tbl th {
+  position: sticky; top: 0; z-index: 3; background: var(--bg-elev);
+  color: var(--muted); padding: 8px 6px; border-bottom: 1px solid var(--border); font-weight: 700;
+}
+.pv57-log-tbl td { padding: 7px 6px; border-bottom: 1px solid rgba(15,23,42,0.045); text-align: center; color: var(--text); }
+.pv57-log-tbl td.pv-rh { position: sticky; left: 0; z-index: 2; background: var(--bg-elev); font-weight: 800; color: var(--text); border-right: 1px solid var(--border); }
+.pv57-log-tbl td.pv-md { background: rgba(16, 185, 129, 0.06); }
+.pv57-log-tbl tr.pv-hl td { background: rgba(37, 99, 235, 0.11); }
+.pv57-log-tbl td.pv-hl-c { background: #2563eb !important; color: #fff !important; font-weight: 800; border-radius: 5px; }
+.pv57-log-tbl td.pv-hl-m { background: #10b981 !important; color: #fff !important; font-weight: 800; border-radius: 5px; }
+
+/* ── 9. CINEMA-GRADE DARK PRESENTATION THEATER (Exact 58648.mp4 00:30, 00:40, 00:50, 03:20!) ── */
+#pv57-theater {
+  position: fixed; inset: 0; z-index: 9998;
+  background: #060914; color: #f8fafc;
+  display: flex; flex-direction: column; overflow: hidden;
+  animation: pv57ThIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes pv57ThIn { from { opacity: 0; } to { opacity: 1; } }
+.pv57-th-spot {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 86% 86%, var(--th-spot, rgba(59,130,246,0.34)) 0%, transparent 48%),
+    radial-gradient(circle at 14% 12%, rgba(99,102,241,0.16) 0%, transparent 42%);
+  transition: background 0.5s ease;
+}
+.pv57-th-prog { height: 3px; width: 100%; background: rgba(255,255,255,0.08); position: relative; z-index: 3; }
+.pv57-th-prog-fill {
+  height: 100%; background: linear-gradient(90deg, #60a5fa, #818cf8);
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pv57-th-top {
+  position: relative; z-index: 3;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px;
+}
+.pv57-th-meta {
+  display: flex; align-items: center; gap: 10px; font-size: 13px; color: #94a3b8; font-weight: 600;
+  min-width: 0;
+}
+.pv57-th-count {
+  padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.08); color: #e2e8f0;
+  font-family: "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 700; flex-shrink: 0;
+}
+.pv57-th-circle {
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.07);
+  backdrop-filter: blur(10px); color: #f8fafc;
+  display: grid; place-items: center; cursor: pointer;
+  transition: background 0.18s ease, transform 0.16s ease, border-color 0.18s ease;
+}
+.pv57-th-circle:hover { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.3); }
+.pv57-th-circle:active { transform: scale(0.92); }
+.pv57-th-circle.active { background: #2563eb; border-color: #60a5fa; }
+
+.pv57-th-edge {
+  position: absolute; bottom: 26px; z-index: 4;
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.07);
+  color: #f8fafc; display: grid; place-items: center; cursor: pointer;
+  backdrop-filter: blur(10px); transition: transform 0.16s ease, background 0.16s ease;
+}
+.pv57-th-edge.left { left: 20px; }
+.pv57-th-edge.right { right: 20px; background: var(--th-accent, #2563eb); border-color: transparent; }
+.pv57-th-edge:disabled { opacity: 0.28; pointer-events: none; }
+.pv57-th-edge:active { transform: scale(0.92); }
+
+.pv57-th-stage {
+  position: relative; z-index: 2; flex: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 20px 26px 86px; text-align: center; cursor: pointer; overflow-y: auto;
+}
+.pv57-th-slide {
+  width: 100%; max-width: 680px;
+  display: flex; flex-direction: column; align-items: center; gap: 20px;
+  animation: pv57CrossBlur 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes pv57CrossBlur {
+  from { opacity: 0; filter: blur(14px); transform: scale(0.96); }
+  to   { opacity: 1; filter: blur(0); transform: scale(1); }
+}
+.pv57-th-kicker {
+  font-size: 11.5px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+  color: #93c5fd;
+}
+.pv57-th-cover-title {
+  font-family: "Plus Jakarta Sans", "Outfit", sans-serif;
+  font-size: clamp(28px, 6vw, 46px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.12;
+  background: linear-gradient(125deg, #ffffff 35%, #93c5fd 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.pv57-th-slide-title {
+  font-family: "Plus Jakarta Sans", "Outfit", sans-serif;
+  font-size: clamp(20px, 4vw, 28px); font-weight: 700; color: #f8fafc; line-height: 1.25;
+}
+.pv57-th-math {
+  width: 100%; padding: 24px 20px; border-radius: 20px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  color: #ffffff; font-size: clamp(16px, 3vw, 22px); overflow-x: auto;
+}
+.pv57-th-math .katex { color: #ffffff; }
+.pv57-th-reveal {
+  max-width: 560px; font-size: 15.5px; line-height: 1.58; color: #cbd5e1;
+  transition: filter 0.44s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease;
+}
+.pv57-th-reveal.blurred {
+  filter: blur(12px); opacity: 0.48; user-select: none;
+}
+.pv57-th-halo {
+  width: 64px; height: 64px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: radial-gradient(circle, rgba(244,63,94,0.28) 0%, rgba(244,63,94,0.04) 70%);
+  border: 1px solid rgba(244,63,94,0.35); color: #fda4af;
+}
+.pv57-th-halo.trick {
+  background: radial-gradient(circle, rgba(245,158,11,0.28) 0%, rgba(245,158,11,0.04) 70%);
+  border-color: rgba(245,158,11,0.38); color: #fcd34d;
+}
+.pv57-th-halo.done {
+  background: radial-gradient(circle, rgba(16,185,129,0.28) 0%, rgba(16,185,129,0.04) 70%);
+  border-color: rgba(16,185,129,0.4); color: #6ee7b7;
+}
+.pv57-th-hint {
+  position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%); z-index: 3;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: rgba(148, 163, 184, 0.72); pointer-events: none; white-space: nowrap;
+}
+
+/* ── 10. 3D FLASHCARD PLAYER (Matches 58648.mp4 02:00 Clean Elevated White Card) ── */
+.pv57-fc-scene { perspective: 1200px; width: 100%; max-width: 620px; margin: 10px auto; }
+.pv57-fc-card {
+  position: relative; width: 100%; min-height: 290px;
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1);
+  cursor: pointer;
+}
+.pv57-fc-card.flipped { transform: rotateY(180deg); }
+.pv57-fc-face {
+  position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border-radius: 22px; padding: 28px 24px;
+  border: 1px solid rgba(15, 23, 42, 0.08); background: #ffffff;
+  box-shadow: 0 12px 34px rgba(15, 23, 42, 0.07);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: 14px;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-fc-face {
+  background: var(--card); border-color: var(--border); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
+}
+.pv57-fc-back { transform: rotateY(180deg); border-color: rgba(16, 185, 129, 0.35); }
+
+.pv57-srs-row {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  max-width: 620px; width: 100%; margin: 10px auto 0;
+}
+.pv57-srs-btn {
+  padding: 12px 10px; border-radius: 14px; border: 1px solid transparent;
+  font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  transition: transform 0.16s ease;
+}
+.pv57-srs-btn:active { transform: scale(0.96); }
+.pv57-srs-btn.again { background: #fef2f2; border-color: #fecdd3; color: #be123c; }
+.pv57-srs-btn.good  { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+.pv57-srs-btn.easy  { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-srs-btn.again { background: rgba(244,63,94,0.16); border-color: rgba(244,63,94,0.38); color: #fda4af; }
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-srs-btn.good  { background: rgba(59,130,246,0.16); border-color: rgba(59,130,246,0.38); color: #93c5fd; }
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-srs-btn.easy  { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.38); color: #6ee7b7; }
+
+/* ── 11. PERIODIC TABLE (Exact Pastel Cells + Dim/Spotlight + Clean Glass Bottom Sheet) ── */
+.pv57-pt-scroll { overflow-x: auto; padding: 6px 2px 10px; -webkit-overflow-scrolling: touch; }
+.pv57-pt-grid { display: grid; grid-template-columns: repeat(18, minmax(42px, 1fr)); gap: 4px; min-width: 820px; }
+.pv57-el {
+  padding: 5px 3px; border-radius: 8px; min-height: 48px; cursor: pointer; text-align: center;
+  border: 1px solid color-mix(in srgb, var(--el-col, #3b82f6) 35%, transparent);
+  background: color-mix(in srgb, var(--el-col, #3b82f6) 12%, #ffffff);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: transform 0.16s ease, opacity 0.22s ease, box-shadow 0.16s ease;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-el {
+  background: color-mix(in srgb, var(--el-col, #3b82f6) 18%, var(--card));
+}
+.pv57-el:hover { transform: scale(1.12); z-index: 4; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16); }
+.pv57-el.dimmed { opacity: 0.16; filter: grayscale(0.7); }
+.pv57-el-z { font-size: 9px; font-weight: 700; color: var(--muted); line-height: 1; }
+.pv57-el-sym { font-size: 13.5px; font-weight: 800; color: var(--text); line-height: 1.15; }
+.pv57-el-nm { font-size: 7.8px; font-weight: 600; color: var(--muted); max-width: 38px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.pv57-sheet-bg {
+  position: fixed; inset: 0; z-index: 9996;
+  background: rgba(15, 23, 42, 0.56); backdrop-filter: blur(6px);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.pv57-sheet {
+  width: 100%; max-width: 560px; max-height: 82dvh; overflow-y: auto;
+  background: var(--bg-elev); border: 1px solid var(--border);
+  border-radius: 24px 24px 0 0; padding: 18px 20px max(24px, env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 14px;
+  animation: pv57SheetUp 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes pv57SheetUp { from { transform: translateY(36px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.pv57-sheet-bar { width: 42px; height: 4px; border-radius: 99px; background: var(--border); margin: 0 auto 4px; }
+
+
+/* ============================================================================
+   12. 60FPS CURSOR-TRACKING LUMINOUS SHINE & SUBTLE SILK-MATTE ANIMATIONS (v57.1)
+   Matches ELISHA Profile/Home cursor-tracking spotlight & glossy button sweep!
+   ============================================================================ */
+#pv56-root,
+.pv56-home-launch {
+  --pv-shine-rgb: 56, 189, 248;
+  --pv-shine-rgb2: 99, 102, 241;
+}
+html[data-theme="light"] #pv56-root,
+html[data-theme="light"] .pv56-home-launch,
+html[data-theme="paper"] #pv56-root,
+html[data-theme="paper"] .pv56-home-launch {
+  --pv-shine-rgb: 37, 99, 235;
+  --pv-shine-rgb2: 6, 182, 212;
+}
+
+/* Smooth staggered entrance for cards & rows (subtle, zero dizzy motion) */
+@keyframes pv57CardRise {
+  from { opacity: 0; transform: translateY(8px) scale(0.992); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+#pv56-root.pv59-enter .pv57-bento-card,
+#pv56-root.pv59-enter .pv57-ch-row,
+#pv56-root.pv59-enter .pv57-fcard,
+#pv56-root.pv59-enter .pv57-kpi {
+  animation: pv57CardRise 0.26s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.pv57-grid-2 > .pv57-bento-card:nth-child(2),
+.pv57-kpi-row > .pv57-kpi:nth-child(2) { animation-delay: 25ms; }
+.pv57-grid-2 > .pv57-bento-card:nth-child(3),
+.pv57-kpi-row > .pv57-kpi:nth-child(3) { animation-delay: 50ms; }
+.pv57-grid-2 > .pv57-bento-card:nth-child(4),
+.pv57-kpi-row > .pv57-kpi:nth-child(4) { animation-delay: 75ms; }
+.pv57-grid-2 > .pv57-bento-card:nth-child(5) { animation-delay: 100ms; }
+.pv57-grid-2 > .pv57-bento-card:nth-child(6) { animation-delay: 125ms; }
+.pv57-grid-2 > .pv57-bento-card:nth-child(7) { animation-delay: 150ms; }
+
+/* Base cursor-tracked surfaces */
+.pv57-bento-card,
+.pv57-row-card,
+.pv57-ch-row,
+.pv57-kpi,
+.pv57-fcard,
+.pv56-home-launch,
+.pv57-present-bar,
+.pv57-util-btn,
+.pv57-chip,
+.pv57-seg-btn,
+.pv57-learn-btn,
+.pv57-ico-btn,
+.pv57-back-btn,
+.pv57-srs-btn {
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease,
+    background-color 0.22s ease;
+}
+
+/* Soft radial spotlight following mouse cursor on ALL Prep Vault cards */
+.pv57-bento-card::before,
+.pv57-row-card::before,
+.pv57-ch-row::before,
+.pv57-kpi::before,
+.pv57-fcard::before,
+.pv56-home-launch::before::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.26s ease;
+  background: radial-gradient(
+    340px circle at var(--mx) var(--my),
+    rgba(var(--pv-shine-rgb), 0.14),
+    rgba(var(--pv-shine-rgb2), 0.055) 42%,
+    transparent 72%
+  );
+}
+html[data-theme="light"] .pv57-bento-card::before,
+html[data-theme="light"] .pv57-row-card::before,
+html[data-theme="light"] .pv57-ch-row::before,
+html[data-theme="light"] .pv57-kpi::before,
+html[data-theme="light"] .pv57-fcard::before,
+html[data-theme="light"] .pv56-home-launch::before,
+html[data-theme="light"] .pv57-fc-face::before,
+html[data-theme="paper"] .pv57-bento-card::before,
+html[data-theme="paper"] .pv57-row-card::before,
+html[data-theme="paper"] .pv57-ch-row::before,
+html[data-theme="paper"] .pv57-kpi::before,
+html[data-theme="paper"] .pv57-fcard::before,
+html[data-theme="paper"] .pv56-home-launch::before,
+html[data-theme="paper"] .pv57-fc-face::before {
+  background: radial-gradient(
+    320px circle at var(--mx) var(--my),
+    rgba(37, 99, 235, 0.095),
+    rgba(6, 182, 212, 0.04) 44%,
+    transparent 72%
+  );
+}
+
+/* Crisp 1.5px glowing border rim following mouse cursor on cards */
+.pv57-bento-card::after,
+.pv57-row-card::after,
+.pv57-ch-row::after,
+.pv57-kpi::after,
+.pv57-fcard::after,
+.pv56-home-launch::after::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.26s ease;
+  background: radial-gradient(
+    230px circle at var(--mx) var(--my),
+    rgba(var(--pv-shine-rgb), 0.72),
+    rgba(var(--pv-shine-rgb2), 0.28) 45%,
+    transparent 74%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.pv57-lit::before,
+.pv57-lit::after {
+  opacity: 1 !important;
+}
+
+/* Subtle premium elevation on card hover (exact Profile card feel in video) */
+.pv57-bento-card:hover,
+.pv57-row-card:hover,
+.pv57-ch-row:hover,
+.pv57-kpi:hover,
+.pv56-home-launch:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 12px 28px rgba(37, 99, 235, 0.10),
+    0 2px 8px rgba(15, 23, 42, 0.05);
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-bento-card:hover,
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-row-card:hover,
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-ch-row:hover,
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-kpi:hover,
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv56-home-launch:hover {
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.30),
+    0 0 0 1px rgba(var(--pv-shine-rgb), 0.24);
+}
+.pv57-fcard:hover {
+  box-shadow:
+    0 8px 22px rgba(37, 99, 235, 0.07),
+    0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+/* Gentle icon & chevron glide on card hover */
+.pv57-row-card .pv57-chev,
+.pv57-ch-row .pv57-chev,
+.pv56-home-launch .pv57-chev {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+}
+.pv57-row-card:hover .pv57-chev,
+.pv57-ch-row:hover .pv57-chev,
+.pv56-home-launch:hover .pv57-chev {
+  transform: translateX(3px);
+  color: rgba(var(--pv-shine-rgb), 0.95);
+}
+.pv57-bento-card .pv57-bento-ico {
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.pv57-bento-card:hover .pv57-bento-ico {
+  transform: scale(1.07);
+}
+
+/* Glossy white cursor-following specular shine on Primary Action Buttons (exact "Open Website" button effect!) */
+.pv57-present-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  background: radial-gradient(
+    180px circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.44),
+    rgba(255, 255, 255, 0.12) 45%,
+    transparent 75%
+  );
+}
+.pv57-present-bar:hover::after,
+.pv57-present-bar.pv57-lit::after {
+  opacity: 1;
+}
+.pv57-present-bar:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 10px 26px rgba(37, 99, 235, 0.40), 0 0 18px rgba(6, 182, 212, 0.20);
+}
+.pv57-present-bar:active {
+  transform: scale(0.98);
+}
+
+/* Subtle cursor highlight on secondary buttons, chips, segmented tabs, learn/icon/SRS buttons */
+.pv57-util-btn::after,
+.pv57-chip::after,
+.pv57-seg-btn::after,
+.pv57-learn-btn::after,
+.pv57-ico-btn::after,
+.pv57-back-btn::after,
+.pv57-srs-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  background: radial-gradient(
+    140px circle at var(--mx) var(--my),
+    rgba(var(--pv-shine-rgb), 0.22),
+    transparent 72%
+  );
+}
+.pv57-util-btn:hover::after,
+.pv57-chip:hover::after,
+.pv57-seg-btn:hover::after,
+.pv57-learn-btn:hover::after,
+.pv57-ico-btn:hover::after,
+.pv57-back-btn:hover::after,
+.pv57-srs-btn:hover::after,
+.pv57-util-btn.pv57-lit::after,
+.pv57-chip.pv57-lit::after,
+.pv57-seg-btn.pv57-lit::after,
+.pv57-learn-btn.pv57-lit::after,
+.pv57-ico-btn.pv57-lit::after,
+.pv57-back-btn.pv57-lit::after,
+.pv57-srs-btn.pv57-lit::after {
+  opacity: 1;
+}
+.pv57-util-btn:hover,
+.pv57-chip:hover:not(.active),
+.pv57-learn-btn:hover,
+.pv57-ico-btn:hover,
+.pv57-srs-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(var(--pv-shine-rgb), 0.52);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv57-bento-card, .pv57-ch-row, .pv57-fcard, .pv57-kpi { animation: none !important; }
+}
+
+/* ============================================================================
+   13. v58 NEW BADGE + v59.0 PRO ULTRA UPGRADES (3D Flashcard Fix, Reactions UI, Periodic 5-Mode, Cinema Theater FX)
+   ============================================================================ */
+.pv58-new-pill {
+  display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
+  font-size: 9.5px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase;
+  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%); color: #ffffff;
+  box-shadow: 0 3px 10px rgba(79, 70, 229, 0.32); margin-left: auto; flex-shrink: 0;
+}
+.bnav-item.pv56-bnav-tab { position: relative; }
+.bnav-item.pv56-bnav-tab .pv58-bnav-new {
+  position: absolute; top: 2px; right: 4px; padding: 1px 4px; border-radius: 999px;
+  font-size: 7.5px; font-weight: 900; letter-spacing: 0.04em;
+  background: linear-gradient(135deg, #2563eb, #7c3aed); color: #ffffff; line-height: 1.25;
+}
+
+/* ── FLASHCARDS: TRUE 3D FLIP + QUICK START DECK CONTROLS ── */
+.pv59-fc-topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 14px 16px; border-radius: 18px;
+  border: 1px solid rgba(37, 99, 235, 0.22);
+  background: radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.13) 0%, #ffffff 62%);
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv59-fc-topbar {
+  border-color: var(--border);
+  background: radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.20) 0%, var(--card) 62%);
+}
+.pv59-deck-play {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 11px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--pv-col, #3b82f6) 38%, transparent);
+  background: color-mix(in srgb, var(--pv-col, #3b82f6) 12%, transparent);
+  color: var(--pv-col, #2563eb); font-size: 11.5px; font-weight: 800; cursor: pointer;
+  transition: transform 0.15s ease, background 0.16s ease, color 0.16s ease;
+}
+.pv59-deck-play:hover { background: var(--pv-col, #2563eb); color: #ffffff; transform: scale(1.04); }
+
+.pv57-fc-scene { perspective: 1400px; width: 100%; max-width: 640px; margin: 10px auto; }
+.pv57-fc-card {
+  position: relative; width: 100%; min-height: 310px;
+  transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
+  transition: transform 0.56s cubic-bezier(0.32, 1.28, 0.58, 1);
+  cursor: pointer; will-change: transform;
+}
+.pv57-fc-card.flipped { transform: rotateY(180deg); }
+.pv57-fc-card.pv59-fc-enter { animation: pv59FcNext 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes pv59FcNext {
+  from { opacity: 0; transform: translateX(28px) scale(0.96); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+.pv57-fc-face {
+  position: absolute !important; inset: 0 !important;
+  backface-visibility: hidden !important; -webkit-backface-visibility: hidden !important;
+  overflow-y: auto; border-radius: 22px; padding: 26px 22px;
+  border: 1px solid rgba(15, 23, 42, 0.085); background: #ffffff;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: 14px;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv57-fc-face {
+  background: var(--card); border-color: var(--border); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38);
+}
+.pv57-fc-back {
+  transform: rotateY(180deg); -webkit-transform: rotateY(180deg);
+  border-color: rgba(16, 185, 129, 0.38);
+}
+.pv59-srs-wrap { transition: opacity 0.24s ease, transform 0.24s ease; }
+.pv59-srs-wrap.hidden-srs { opacity: 0; pointer-events: none; transform: translateY(8px); height: 0; overflow: hidden; margin: 0; }
+
+/* ── NAMED REACTIONS: PREMIUM STRUCTURED REAGENT/CONDITION PILLS ── */
+.pv59-rxn-meta {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+}
+.pv59-rxn-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+  border: 1px solid rgba(236, 72, 153, 0.28); background: rgba(236, 72, 153, 0.09); color: #be185d;
+}
+.pv59-rxn-pill.cond {
+  border-color: rgba(59, 130, 246, 0.26); background: rgba(59, 130, 246, 0.09); color: #1d4ed8;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv59-rxn-pill { color: #f9a8d4; background: rgba(236, 72, 153, 0.16); }
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv59-rxn-pill.cond { color: #93c5fd; background: rgba(59, 130, 246, 0.16); }
+
+/* ── PERIODIC TABLE: 5-MODE HEATMAP + TRENDS STRIP + PREV/NEXT INSPECTOR ── */
+.pv59-trends-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 9px;
+}
+.pv59-trend-card {
+  padding: 12px 13px; border-radius: 14px;
+  border: 1px solid rgba(15, 23, 42, 0.08); background: #ffffff;
+  display: flex; flex-direction: column; gap: 4px;
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv59-trend-card {
+  background: var(--card); border-color: var(--border);
+}
+.pv59-trend-t { font-size: 12.5px; font-weight: 800; color: var(--text); }
+.pv59-trend-d { font-size: 11.5px; font-weight: 600; color: var(--muted); line-height: 1.4; }
+.pv59-el-sub { font-size: 8px; font-weight: 700; color: var(--muted); line-height: 1.1; }
+
+/* ── CINEMA PRESENTATION THEATER v59 (Aurora Orbs + Directional Morph + Autoplay Sweep + Confetti!) ── */
+.pv59-th-aurora {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1;
+}
+.pv59-th-orb {
+  position: absolute; border-radius: 50%; filter: blur(88px); opacity: 0.42;
+  will-change: transform;
+}
+.pv59-th-orb.a {
+  width: 380px; height: 380px; top: -90px; left: -80px;
+  background: var(--th-accent, #2563eb);
+  animation: pv59OrbFloatA 12s ease-in-out infinite alternate;
+}
+.pv59-th-orb.b {
+  width: 420px; height: 420px; bottom: -120px; right: -90px;
+  background: color-mix(in srgb, var(--th-accent, #2563eb) 60%, #a855f7);
+  animation: pv59OrbFloatB 15s ease-in-out infinite alternate;
+}
+@keyframes pv59OrbFloatA {
+  0%   { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(65px, 45px) scale(1.16); }
+}
+@keyframes pv59OrbFloatB {
+  0%   { transform: translate(0, 0) scale(1.08); }
+  100% { transform: translate(-70px, -40px) scale(0.94); }
+}
+
+.pv59-th-auto-bar {
+  position: relative; z-index: 4; height: 2px; width: 100%; background: transparent; overflow: hidden;
+}
+.pv59-th-auto-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #38bdf8, #a78bfa, #f472b6);
+  animation: pv59AutoSweep var(--auto-ms, 3200ms) linear infinite;
+}
+@keyframes pv59AutoSweep { from { width: 0%; } to { width: 100%; } }
+
+.pv57-th-slide.dir-fwd {
+  animation: pv59SlideFwd 0.46s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.pv57-th-slide.dir-back {
+  animation: pv59SlideBack 0.46s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+@keyframes pv59SlideFwd {
+  from { opacity: 0; filter: blur(14px); transform: translateX(46px) scale(0.95); }
+  to   { opacity: 1; filter: blur(0); transform: translateX(0) scale(1); }
+}
+@keyframes pv59SlideBack {
+  from { opacity: 0; filter: blur(14px); transform: translateX(-46px) scale(0.95); }
+  to   { opacity: 1; filter: blur(0); transform: translateX(0) scale(1); }
+}
+.pv57-th-math.pv59-glow-pulse {
+  position: relative; overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.14), 0 18px 46px rgba(0, 0, 0, 0.42);
+}
+.pv57-th-math.pv59-glow-pulse::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 32%, rgba(255,255,255,0.11) 50%, transparent 68%);
+  animation: pv59Sheen 3.6s ease-in-out infinite;
+}
+@keyframes pv59Sheen {
+  0%, 100% { transform: translateX(-120%); }
+  50% { transform: translateX(120%); }
+}
+.pv59-th-tools {
+  display: flex; align-items: center; gap: 7px;
+}
+.pv59-th-spd {
+  padding: 5px 10px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.08);
+  color: #e2e8f0; font-size: 11.5px; font-weight: 800; cursor: pointer;
+}
+.pv59-confetti-wrap {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2;
+}
+.pv59-conf {
+  position: absolute; width: 8px; height: 8px; border-radius: 2px; top: -12px;
+  animation: pv59ConfDrop 2.4s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+@keyframes pv59ConfDrop {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(82vh) rotate(540deg); opacity: 0; }
+}
+
+/* ============================================================================
+   14. v66.0 2X MEGA PACK — CLEAN NCERT & ★ KEY PRIORITY BADGES (ZERO LIVE AI)
+   ============================================================================ */
+.pv66-src-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.28);
+}
+html:not([data-theme="light"]):not([data-theme="paper"]) .pv66-src-badge { color: #34d399; }

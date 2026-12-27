@@ -1,0 +1,7 @@
+[
+  {
+    "type": "table",
+    "name": "question_bank",
+    "sql": "CREATE TABLE IF NOT EXISTS question_bank (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    subject VARCHAR(100) NOT NULL,\n    chapter VARCHAR(255) NOT NULL,\n    question_text TEXT NOT NULL,\n    option_a TEXT NOT NULL,\n    option_b TEXT NOT NULL,\n    option_c TEXT NOT NULL,\n    option_d TEXT NOT NULL,\n    correct_option VARCHAR(1) NOT NULL,\n    explanation TEXT,\n    image_file_id TEXT,\n    question_hash VARCHAR(64) NOT NULL,\n    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, topic VARCHAR(255), difficulty VARCHAR(16) NOT NULL DEFAULT 'medium', exam_type VARCHAR(24) NOT NULL DEFAULT 'NEET', question_format VARCHAR(32) NOT NULL DEFAULT 'MCQ',\n    UNIQUE(subject, chapter, question_hash)\n)"
+  }
+]

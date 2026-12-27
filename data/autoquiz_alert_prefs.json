@@ -1,0 +1,14 @@
+{
+  "-1004330276886": {
+    "alert_start_time_ist": "08:00",
+    "alert_cadence_mode": "smart",
+    "alert_interval_minutes": 45,
+    "alert_delete_on_start": true
+  },
+  "-1004424008724": {
+    "alert_start_time_ist": "08:00",
+    "alert_cadence_mode": "smart",
+    "alert_interval_minutes": 45,
+    "alert_delete_on_start": true
+  }
+}

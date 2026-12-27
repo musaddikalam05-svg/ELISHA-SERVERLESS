@@ -1,0 +1,15 @@
+{
+  "utc_date": "2026-12-04",
+  "providers": {
+    "groq": {
+      "requests": 3,
+      "success": 3,
+      "failures": 0
+    },
+    "gemini": {
+      "requests": 2,
+      "success": 2,
+      "failures": 0
+    }
+  }
+}

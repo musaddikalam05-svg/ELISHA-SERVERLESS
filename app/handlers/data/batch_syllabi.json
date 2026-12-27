@@ -1,0 +1,537 @@
+{
+  "batches": {
+    "yakeen3": {
+      "filename": "Yakeen NEET 3.0 2027 - Test Planner (1).pdf",
+      "updated_at": "25 Nov 2026, 05:56 PM IST",
+      "raw_excerpt": "Yakeen NEET 3.0 2027 - Test Planner\nS.No. Batch Name Date Test Name Test Type Test Pattern Physics Chemistry Botany Zoology\n1 Yakeen NEET 3.0 2027 Sunday, September 13, 2026 NEET-1 Part Test NEET\nBasic Maths & Calculus\n(Mathematical Tools)\n(Complete Chapter)\nSome Basic Concept of Chemistry\n(Complete Chapter)\nCell - The Unit of Life \n(Complete Chapter)\nStructural Organization in Animals \n(Complete Chapter)\n2 Yakeen NEET 3.0 2027 Sunday, October 4, 2026 NEET-2 Part Test NEET\nUnits and Measurements\n(Complete Chapter)\nVectors\n(Complete Chapter)\nRedox Reaction\n(Complete Chapter)\nCell Cycle and Cell Division\n(Complete Chapter)\nThe Living World\n(Complete Chapter)\nBreathing and Exchange of Gases\n(Complete Chapter)\n3 Yakeen NEET 3.0 2027 Sunday, October 25, 2026 Rank Booster Test-1 Part Test Rank Booster Test\nBasic Maths & Calculus\n(Mathematical Tools)\n(Complete Chapter)\nUnits and Measurements\n(Complete Chapter)\nVectors\n(Complete Chapter)\nSome Basic Concept of Chemistry\n(Complete Chapter)\nRedox Reaction\n(Complete Chapter)\nCell - The Unit of Life \n(Complete Chapter)\nCell Cycle and Cell Division\n(Complete Chapter)\nThe Living World\n(Complete Chapter)\nStructural Organization in Animals \n(Complete Chapter)\nBreathing and Exchange of Gases\n(Complete Chapter)\n4 Yakeen NEET 3.0 2027 Sunday, November 22, 2026 NEET-3 Part Test NEET\nMotion in a straight line\n(Complete Chapter)\nMotion in a plane\n(Complete Chapter)\nLaws of motion\n(Complete Chapter)\nWork, energy and power\n(Complete Chapter)\nSolutions\n(Complete Chapter)\nThermodynamics\n(Complete Chapter)\nEquilibrium\n(Complete Chapter)\nElectrochemistry\n(Complete Chapter)\nBiological Classification \n(Complete Chapter)\nPlant Kingdom\n(Complete Chapter)\nBody Fluids and Circulation\n(Complete Chapter)\nExcretory Products & their Elimination\n(Complete Chapter)\n5 Yakeen NEET 3.0 2027 Sunday, December 6, 2026 NEET-4 Part Test NEET\nCentre of mass and System of Particles\n(Complete Chapter)\nRotational Motion\n(Complete Chapter)\nGravitation\n(Complete Chapter",
+      "tests": [
+        {
+          "test_name": "NEET 3",
+          "test_date": "2026-09-13",
+          "sections": [
+            [
+              "TEST PLANNER",
+              [
+                "Test Name Test Type Test Pattern Physics Chemistry Botany Zoology",
+                "1 Yakeen NEET 3.0 2027 Sunday",
+                "September 13",
+                "2026 NEET-1 Part Test NEET",
+                "Basic Maths & Calculus",
+                "(Mathematical Tools)",
+                "(Complete Chapter)",
+                "Some Basic Concept of Chemistry",
+                "Cell - The Unit of Life",
+                "Structural Organization in Animals",
+                "2 Yakeen NEET 3.0 2027"
+              ]
+            ]
+          ]
+        },
+        {
+          "test_name": "NEET 3",
+          "test_date": "2026-10-04",
+          "sections": [
+            [
+              "TEST PLANNER",
+              [
+                "te Chapter)",
+                "Structural Organization in Animals",
+                "(Complete Chapter)",
+                "2 Yakeen NEET 3.0 2027 Sunday",
+                "October 4",
+                "2026 NEET-2 Part Test NEET",
+                "Units and Measurements",
+                "Vectors",
+                "Redox Reaction",
+                "Cell Cycle and Cell Division",
+                "The Living World",
+                "Breathing and Exchange of Gases",
+                "3 Yakeen NEET 3.0 2027"
+              ]
+            ]
+          ]
+        },
+        {
+          "test_name": "NEET 3",
+          "test_date": "2026-10-25",
+          "sections": [
+            [
+              "TEST PLANNER",
+              [
+                "mplete Chapter)",
+                "Breathing and Exchange of Gases",
+                "(Complete Chapter)",
+                "3 Yakeen NEET 3.0 2027 Sunday",
+                "October 25",
+                "2026 Rank Booster Test-1 Part Test Rank Booster Test",
+                "Basic Maths & Calculus",
+                "(Mathematical Tools)",
+                "Units and Measurements",
+                "Vectors",
+                "Some Basic Concept of Chemistry",
+                "Redox Reaction",
+                "Cell - The Unit of Life",
+                "Cell Cycle and Cell Division",
+                "The Living World",
+                "Structural Organization in Animals",
+                "4 Yakeen NEET 3.0 2027"
+              ]
+            ]
+          ]
+        },
+        {
+          "test_name": "NEET 3",
+          "test_date": "2026-11-22",
+          "sections": [
+            [
+              "TEST PLANNER",
+              [
+                "mplete Chapter)",
+                "Breathing and Exchange of Gases",
+                "(Complete Chapter)",
+                "4 Yakeen NEET 3.0 2027 Sunday",
+                "November 22",
+                "2026 NEET-3 Part Test NEET",
+                "Motion in a straight line",
+                "Motion in a plane",
+                "Laws of motion",
+                "Work",
+                "energy and power",
+                "Solutions",
+                "Thermodynamics",
+                "Equilibrium",
+                "Electrochemistry",
+                "Biological Classification",
+                "Plant Kingdom",
+                "Body Fluids and Circulation",
+                "Excretory Products & their Elimination",
+                "5 Yakeen NEET 3.0 2027"
+              ]
+            ]
+          ]
+        },
+        {
+          "test_name": "NEET 3",
+          "test_date": "2026-12-06",
+          "sections": [
+            [
+              "TEST PLANNER",
+              [
+                "Chapter)",
+                "Excretory Products & their Elimination",
+                "(Complete Chapter)",
+                "5 Yakeen NEET 3.0 2027 Sunday",
+                "December 6",
+                "2026 NEET-4 Part Test NEET",
+                "Centre of mass and System of Particles",
+                "Rotational Motion",
+                "Gravitation",
+                "Mechanical Properties of Solids",
+                "Structure of Atom",
+                "Chemical Kinetics",
+                "Classification of Elements and Periodicity in Properties",
+                "Morphology of Flowering Plants",
+                "Anatomy of Flowering Plants",
+                "Locomotion & Movement",
+                "Neural Control & Coordination",
+                "6 Yakeen NEET 3.0 2027"
+              ]
+            ]
+          ]
+        },
+        {
+          "test_name": "NEET 3",
+          "test_date": "2026-12-20",
+          "sections": [
+            [
+              "TEST PLANNER",
+              [
+                "Complete Chapter)",
+                "Neural Control & Coordination",
+                "(Complete Chapter)",
+                "6 Yakeen NEET 3.0 2027 Sunday",
+                "December 20",
+                "2026 Rank Booster Test-2 Part Test Rank Booster Test",
+                "Basic Maths & Calculus",
+                "(Mathematical Tools)",
+                "Units and Measurements",
+                "Vectors",
+                "Motion in a straight line",
+                "Motion in a plane",
+                "Laws of motion",
+                "Work",
+                "energy and power",
+                "Centre of mass and System of Particles",
+                "Rotational Motion",
+                "Gravitation",
+                "Mechanical Properties of Solids",
+                "Some Basic Concept of Chemistry"
+              ]
+            ]
+          ]
+        },
+        {
+          "test_name": "NEET 3",
+          "test_date": "2027-01-03",
+          "sections": [
+            [
+              "TEST PLANNER",
+              [
+                "Complete Chapter)",
+                "Neural Control & Coordination",
+                "(Complete Chapter)",
+                "7 Yakeen NEET 3.0 2027 Sunday",
+                "January 3",
+                "2027 NEET-5 Part Test NEET",
+                "Mechanical Properties of Fluids",
+                "Thermal Properties of matter",
+                "Kinetic Theory",
+                "Thermodynamics",
+                "Oscillations",
+                "Chemical Bonding and Molecular Structure",
+                "Organic Chemistry: Some Basic principles and Techniques",
+                "(IUPAC Naming)",
+                "Respiration in Plants",
+                "Photosynthesis in Higher Plants",
+                "Chemical Coordination & Integration",
+                "Animal Kingdom",
+                "8 Yakeen NEET 3.0 2027"
+              ]
+            ]
+          ]
+        },
+        {
+          "test_name": "NEET 3",
+          "test_date": "2027-01-17",
+          "sections": [
+            [
+              "TEST PLANNER",
+              [
+                "& Integration",
+                "(Complete Chapter)",
+                "Animal Kingdom",
+                "8 Yakeen NEET 3.0 2027 Sunday",
+                "January 17",
+                "2027 NEET-6 Part Test NEET",
+                "Waves",
+                "Electric Charges and Fields",
+                "Organic Chemistry: Some Basic principles and Techniques",
+                "(Isomerism)",
+                "Plant Growth and Development",
+                "Biomolecules",
+                "9 Yakeen NEET 3.0 2027"
+              ]
+            ]
+          ]
+        },
+        {
+          "test_name": "NEET 3",
+          "test_date": "2027-01-31",
+          "sections": [
+            [
+              "TEST PLANNER",
+              [
+                "and Development",
+                "(Complete Chapter)",
+                "Biomolecules",
+                "9 Yakeen NEET 3.0 2027 Sunday",
+                "January 31",
+                "2027 Rank Booster Test-3 Part Test Rank Booster Test",
+                "Basic Maths & Calculus",
+                "(Mathematical Tools)",
+                "Units and Measurements",
+                "Vectors",
+                "Motion in a straight line",
+                "Motion in a plane",
+                "Laws of motion",
+                "Work",
+                "energy and power",
+                "Centre of mass and System of Particles",
+                "Rotational Motion",
+                "Gravitation",
+                "Mechanical Properties of Solids",
+                "Mechanical Properties of Fluids"
+              ]
+            ]
+          ]
+        },
+        {
+          "test_name": "NEET 3",
+          "test_date": "2027-02-14",
+          "sections": [
+            [
+              "TEST PLANNER",
+              [
+                "Animal Kingdom",
+                "(Complete Chapter)",
+                "Biomolecules",
+                "10 Yakeen NEET 3.0 2027 Sunday",
+                "February 14",
+                "2027 NEET-7 Part Test NEET",
+                "Electrostatic Potential",
+                "Current Electricity",
+                "Capacitance",
+                "Moving Charges and Magnetism",
+                "Organic Chemistry: Some Basic principles and Techniques",
+                "(GOC)",
+                "Sexual Reproduction in Flowering Plant",
+                "Human Reproduction",
+                "Reproductive Health",
+                "11 Yakeen NEET 3.0 2027"
+              ]
+            ]
+          ]
+        },
+        {
+          "test_name": "NEET 3",
+          "test_date": "2027-02-28",
+          "sections": [
+            [
+              "TEST PLANNER",
+              [
+                "duction",
+                "(Complete Chapter)",
+                "Reproductive Health",
+                "11 Yakeen NEET 3.0 2027 Sunday",
+                "February 28",
+                "2027 NEET-8 Part Test NEET",
+                "Magnetism and Matter",
+                "Electromagnetic Induction",
+                "Alternating Current",
+                "Electromagnetic Waves",
+                "Hydrocarbon",
+                "Haloalkanes and Haloarenes",
+                "Alcohols",
+                "Ethers and Phenols",
+                "Molecular Basis of Inheritance",
+                "Human Health and Diseases",
+                "12 Yakeen NEET 3.0 2027"
+              ]
+            ]
+          ]
+        },
+        {
+          "test_name": "NEET 3",
+          "test_date": "2027-03-14",
+          "sections": [
+            [
+              "TEST PLANNER",
+              [
+                "(Complete Chapter)",
+                "Human Health and Diseases",
+                "12 Yakeen NEET 3.0 2027 Sunday",
+                "March 14",
+                "2027 AITS-6 Part Test NEET",
+                "Electrostatic Potential and Capacitance",
+                "Current Electricity",
+                "Organic Chemistry - General Organic Chemistry",
+                "Hydrocarbon",
+                "Haloalkanes and Haloarenes Molecular Basis of Inheritance",
+                "Reproductive Health",
+                "Biomolecules",
+                "13 Yakeen NEET 3.0 2027"
+              ]
+            ]
+          ]
+        },
+        {
+          "test_name": "NEET 3",
+          "test_date": "2027-03-21",
+          "sections": [
+            [
+              "TEST PLANNER",
+              [
+                "s Molecular Basis of Inheritance",
+                "Reproductive Health",
+                "Biomolecules",
+                "13 Yakeen NEET 3.0 2027 Sunday",
+                "March 21",
+                "2027 AITS-7 Part Test NEET",
+                "Moving Charges and Magnetism",
+                "Magnetism and Matter",
+                "Electromagnetic Induction",
+                "Alcohols",
+                "Phenols and Ethers",
+                "Aldehydes",
+                "Ketones and Carboxylic Acids",
+                "Amines",
+                "Bio-molecules Principles of Inheritance and Variation Human Health and Disease",
+                "14 Yakeen NEET 3.0 2027"
+              ]
+            ]
+          ]
+        },
+        {
+          "test_name": "NEET 3",
+          "test_date": "2027-03-24",
+          "sections": [
+            [
+              "TEST PLANNER",
+              [
+                "Principles of Inheritance and Variation Human Health and Disease",
+                "14 Yakeen NEET 3.0 2027 Wednesday",
+                "March 24",
+                "2027 NEET-9 Full Test NEET Full Syllabus Full Syllabus Full Syllabus Full Syllabus",
+                "15 Yakeen NEET 3.0 2027"
+              ]
+            ]
+          ]
+        },
+        {
+          "test_name": "NEET 3",
+          "test_date": "2027-03-28",
+          "sections": [
+            [
+              "TEST PLANNER",
+              [
+                "est NEET Full Syllabus Full Syllabus Full Syllabus Full Syllabus",
+                "15 Yakeen NEET 3.0 2027 Sunday",
+                "March 28",
+                "2027 AITS-8 Part Test NEET",
+                "Alternating Current",
+                "Electromagnetic Waves",
+                "Ray Optics and Optical Instruments",
+                "Wave Optics",
+                "Purification and Analysis of Organic Compound",
+                "Classification of Elements and Periodicity in Properties",
+                "Chemical Bonding and Molecular Structure",
+                "Respiration in Plants",
+                "Photosynthesis in Higher Plants",
+                "Plant Growth and Development Evolution",
+                "16 Yakeen NEET 3.0 2027"
+              ]
+            ]
+          ]
+        },
+        {
+          "test_name": "NEET 3",
+          "test_date": "2027-03-31",
+          "sections": [
+            [
+              "TEST PLANNER",
+              [
+                "ynthesis in Higher Plants",
+                "Plant Growth and Development Evolution",
+                "16 Yakeen NEET 3.0 2027 Wednesday",
+                "March 31",
+                "2027 NEET-10 Full Test NEET Full Syllabus Full Syllabus Full Syllabus Full Syllabus",
+                "17 Yakeen NEET 3.0 2027"
+              ]
+            ]
+          ]
+        },
+        {
+          "test_name": "NEET 3",
+          "test_date": "2027-04-04",
+          "sections": [
+            [
+              "TEST PLANNER",
+              [
+                "Test NEET Full Syllabus Full Syllabus Full Syllabus Full Syllabus",
+                "17 Yakeen NEET 3.0 2027 Sunday",
+                "April 4",
+                "2027 AITS-9 Full Test NEET",
+                "Dual Nature of Radiation and Matter",
+                "Atoms",
+                "Nuclei",
+                "Semiconductor Electronics - Materials",
+                "Devices and Simple",
+                "Circuits",
+                "Coordination Compounds",
+                "The p-Block Elements",
+                "The d- and f- block Elements",
+                "Salt Analysis",
+                "Organisms and Population",
+                "Ecosystem",
+                "Biodiversity and Conservation",
+                "Biotechnology - Principles and Processes",
+                "Biotechnology and its Applications",
+                "18 Yakeen NEET 3.0 2027"
+              ]
+            ]
+          ]
+        },
+        {
+          "test_name": "NEET 3",
+          "test_date": "2027-04-11",
+          "sections": [
+            [
+              "TEST PLANNER",
+              [
+                "Principles and Processes",
+                "Biotechnology and its Applications",
+                "18 Yakeen NEET 3.0 2027 Sunday",
+                "April 11",
+                "2027 AITS-10 Full Test NEET Full Syllabus * As per NTA Full Syllabus * As per NTA Full Syllabus * As per NTA Full Syllabus * As per NTA",
+                "19 Yakeen NEET 3.0 2027"
+              ]
+            ]
+          ]
+        },
+        {
+          "test_name": "NEET 3",
+          "test_date": "2027-04-18",
+          "sections": [
+            [
+              "TEST PLANNER",
+              [
+                "As per NTA Full Syllabus * As per NTA Full Syllabus * As per NTA",
+                "19 Yakeen NEET 3.0 2027 Sunday",
+                "April 18",
+                "2027 AITS-11 Full Test NEET Full Syllabus * As per NTA Full Syllabus * As per NTA Full Syllabus * As per NTA Full Syllabus * As per NTA",
+                "20 Yakeen NEET 3.0 2027"
+              ]
+            ]
+          ]
+        },
+        {
+          "test_name": "NEET 3",
+          "test_date": "2027-04-21",
+          "sections": [
+            [
+              "TEST PLANNER",
+              [
+                "As per NTA Full Syllabus * As per NTA Full Syllabus * As per NTA",
+                "20 Yakeen NEET 3.0 2027 Wednesday",
+                "April 21",
+                "2027 AITS-12 Full Test NEET Full Syllabus * As per NTA Full Syllabus * As per NTA Full Syllabus * As per NTA Full Syllabus * As per NTA",
+                "21 Yakeen NEET 3.0 2027"
+              ]
+            ]
+          ]
+        },
+        {
+          "test_name": "NEET 3",
+          "test_date": "2027-04-25",
+          "sections": [
+            [
+              "TEST PLANNER",
+              [
+                "As per NTA Full Syllabus * As per NTA Full Syllabus * As per NTA",
+                "21 Yakeen NEET 3.0 2027 Sunday",
+                "April 25",
+                "2027 AITS-13 Full Test NEET Full Syllabus * As per NTA Full Syllabus * As per NTA Full Syllabus * As per NTA Full Syllabus * As per NTA",
+                "22 Yakeen NEET 3.0 2027"
+              ]
+            ]
+          ]
+        },
+        {
+          "test_name": "NEET 3",
+          "test_date": "2027-04-28",
+          "sections": [
+            [
+              "TEST PLANNER",
+              [
+                "As per NTA Full Syllabus * As per NTA Full Syllabus * As per NTA",
+                "22 Yakeen NEET 3.0 2027 Wednesday",
+                "April 28",
+                "2027 AITS-14 Full Test NEET Full Syllabus * As per NTA Full Syllabus * As per NTA Full Syllabus * As per NTA Full Syllabus * As per NTA"
+              ]
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

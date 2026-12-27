@@ -1,0 +1,82 @@
+/* ✨ELISHA ACADEMY v18.4 — Clean Bright Unlocked vs Soft-Muted Locked Cards (All Tabs: Practice, Mocks, Home, Store, Library) */
+
+/* === 1) UNLOCKED CARDS: CRISP, BRIGHT & CLEANLY ELEVATED === */
+[data-elisha-lock="unlocked"],
+.elisha-sub-card[data-sub-locked="0"] {
+  opacity: 1 !important;
+  filter: none !important;
+  transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease !important;
+}
+
+/* Light Mode — Bright Pure White Unlocked Cards */
+html[data-theme="light"] [data-elisha-lock="unlocked"],
+html[data-theme="light"] .elisha-sub-card[data-sub-locked="0"] {
+  background: #ffffff !important;
+  border-color: rgba(79, 70, 229, 0.22) !important;
+  box-shadow: 0 5px 18px rgba(15, 23, 42, 0.06), 0 1px 4px rgba(79, 70, 229, 0.07) !important;
+}
+
+/* Dark Themes — Crisp Bright Unlocked Cards */
+html:not([data-theme="light"]) [data-elisha-lock="unlocked"],
+html:not([data-theme="light"]) .elisha-sub-card[data-sub-locked="0"] {
+  background: color-mix(in srgb, var(--primary) 6%, var(--card)) !important;
+  border-color: color-mix(in srgb, var(--primary) 38%, var(--border)) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24) !important;
+}
+
+/* === 2) LOCKED CARDS: SOFT, CLEAN & SUBTLY DIMMED (NEVER MUDDY OR UGLY DARK!) === */
+[data-elisha-lock="locked"],
+.elisha-sub-card[data-sub-locked="1"] {
+  opacity: 0.72 !important;
+  filter: saturate(0.68) !important;
+  box-shadow: none !important;
+  transition: opacity 0.15s ease, filter 0.15s ease, border-color 0.15s ease !important;
+}
+
+/* Light Mode — Clean Soft Frosty White (Zero Muddy Dark Grey!) */
+html[data-theme="light"] [data-elisha-lock="locked"],
+html[data-theme="light"] .elisha-sub-card[data-sub-locked="1"] {
+  background: #f8fafc !important;
+  border: 1.5px dashed rgba(148, 163, 184, 0.48) !important;
+}
+html[data-theme="light"] .elisha-sub-card[data-sub-locked="1"] {
+  border-left-style: solid !important;
+  border-left-width: 4px !important;
+  border-left-color: rgba(148, 163, 184, 0.55) !important;
+}
+
+/* Dark Themes — Clean Muted Low-Brightness Card */
+html:not([data-theme="light"]) [data-elisha-lock="locked"],
+html:not([data-theme="light"]) .elisha-sub-card[data-sub-locked="1"] {
+  opacity: 0.62 !important;
+  filter: saturate(0.60) !important;
+  background: var(--card) !important;
+  border: 1.5px dashed color-mix(in srgb, var(--border) 95%, transparent) !important;
+}
+html:not([data-theme="light"]) .elisha-sub-card[data-sub-locked="1"] {
+  border-left-style: solid !important;
+  border-left-width: 4px !important;
+  border-left-color: color-mix(in srgb, var(--muted) 45%, var(--border)) !important;
+}
+
+/* Smooth lift on hover / tap so locked items feel responsive & inviting */
+[data-elisha-lock="locked"]:hover,
+[data-elisha-lock="locked"]:active,
+.elisha-sub-card[data-sub-locked="1"]:hover,
+.elisha-sub-card[data-sub-locked="1"]:active {
+  opacity: 0.92 !important;
+  filter: saturate(0.92) !important;
+}
+
+/* === 3) CLEAN WARM LOCK PILL (Readable in Light & Dark, never washed out!) === */
+.elisha-lock-pill {
+  background: rgba(245, 158, 11, 0.15) !important;
+  color: #b45309 !important;
+  border: 1px solid rgba(245, 158, 11, 0.34) !important;
+  font-weight: 800 !important;
+}
+html:not([data-theme="light"]) .elisha-lock-pill {
+  background: rgba(250, 204, 21, 0.14) !important;
+  color: #fde047 !important;
+  border: 1px solid rgba(250, 204, 21, 0.30) !important;
+}

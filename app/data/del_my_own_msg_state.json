@@ -1,0 +1,71 @@
+{
+  "-1004498879766": {
+    "last_message_id": 74802,
+    "initial_scan_complete": true,
+    "last_successful_scan_at": "2026-11-15T09:56:15.623670+00:00",
+    "pending_ids": []
+  },
+  "-1004424008724": {
+    "last_message_id": 219930,
+    "initial_scan_complete": true,
+    "last_successful_scan_at": "2026-11-15T09:59:17.782007+00:00",
+    "pending_ids": []
+  },
+  "-1004424008724:8949872235": {
+    "last_message_id": 250857,
+    "initial_scan_complete": true,
+    "last_successful_scan_at": "2026-11-23T18:31:28.450079+00:00",
+    "pending_ids": [
+      131137,
+      179219
+    ]
+  },
+  "-1004424008724:8898755864": {
+    "last_message_id": 219956,
+    "initial_scan_complete": true,
+    "last_successful_scan_at": "2026-11-15T10:33:29.040193+00:00",
+    "pending_ids": []
+  },
+  "-1004424008724:8993138511": {
+    "last_message_id": 220404,
+    "initial_scan_complete": true,
+    "last_successful_scan_at": "2026-11-15T12:28:29.409779+00:00",
+    "pending_ids": []
+  },
+  "-1004498879766:8949872235": {
+    "last_message_id": 75784,
+    "initial_scan_complete": true,
+    "last_successful_scan_at": "2026-11-15T18:21:45.845677+00:00",
+    "pending_ids": []
+  },
+  "-1004424008724:8432863303": {
+    "last_message_id": 250874,
+    "initial_scan_complete": true,
+    "last_successful_scan_at": "2026-11-23T18:39:39.535957+00:00",
+    "pending_ids": []
+  },
+  "-1004424008724:6303216519": {
+    "last_message_id": 228751,
+    "initial_scan_complete": true,
+    "last_successful_scan_at": "2026-11-16T16:25:04.335632+00:00",
+    "pending_ids": []
+  },
+  "-1004424008724:7536646394": {
+    "last_message_id": 228752,
+    "initial_scan_complete": true,
+    "last_successful_scan_at": "2026-11-16T16:27:39.833189+00:00",
+    "pending_ids": []
+  },
+  "-1004424008724:9024717907": {
+    "last_message_id": 228760,
+    "initial_scan_complete": true,
+    "last_successful_scan_at": "2026-11-16T16:35:39.356840+00:00",
+    "pending_ids": []
+  },
+  "-1004424008724:6201542083": {
+    "last_message_id": 250872,
+    "initial_scan_complete": true,
+    "last_successful_scan_at": "2026-11-23T18:38:27.258959+00:00",
+    "pending_ids": []
+  }
+}

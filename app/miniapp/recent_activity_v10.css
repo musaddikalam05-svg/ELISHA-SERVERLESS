@@ -1,0 +1,164 @@
+/* ELISHA Academy Pro v10.0 — Advanced Recent Practice & Recent Questions Hub */
+
+/* Fix sidebar brand title so "✨ELISHA ACADEMY" never truncates with "..." */
+.brand-title {
+  font-size: 14.5px !important;
+  letter-spacing: -0.25px !important;
+}
+
+.ra-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ra-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+}
+.ra-tab-btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 7px 10px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.ra-tab-btn.active {
+  background: var(--card);
+  color: var(--primary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* Recent Practice Session Item */
+.ra-sess-row {
+  background: var(--card-2);
+  border: 1.5px solid var(--border);
+  border-left-width: 4px;
+  border-radius: 14px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+.ra-sess-row:hover {
+  border-color: var(--primary);
+  background: var(--card);
+}
+.ra-sess-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ra-sess-ch {
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--text);
+}
+.ra-sess-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.ra-score-pill {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.ra-score-pill.good { background: rgba(16, 185, 129, 0.16); color: #10b981; }
+.ra-score-pill.mid  { background: rgba(245, 158, 11, 0.16); color: #d97706; }
+.ra-score-pill.low  { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+
+.ra-mini-bar {
+  height: 5px;
+  border-radius: 99px;
+  background: var(--card);
+  overflow: hidden;
+}
+.ra-mini-fill {
+  height: 100%;
+  border-radius: 99px;
+}
+
+/* Recent Question Item */
+.ra-q-row {
+  background: var(--card-2);
+  border: 1.5px solid var(--border);
+  border-radius: 13px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+.ra-q-row:hover {
+  border-color: var(--primary);
+  background: var(--card);
+}
+.ra-q-mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 900;
+  color: #fff;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.ra-q-mark.ok { background: #10b981; }
+.ra-q-mark.no { background: #ef4444; }
+
+.ra-q-snip {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ra-filter-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ra-fpill {
+  border: 1px solid var(--border);
+  background: var(--card-2);
+  color: var(--muted);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ra-fpill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}

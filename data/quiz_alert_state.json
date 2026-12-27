@@ -1,0 +1,24 @@
+{
+  "alerts": {
+    "-1004330276886:4": {
+      "chat_id": -1004330276886,
+      "thread_id": 4,
+      "message_id": null,
+      "scheduled_slot": "2026-12-02 10:34",
+      "alert_kind": "Count Updated",
+      "sent_ts": 1796018269.5468469,
+      "sent_at_ist": "02 Dec 10:33 AM IST",
+      "message_ids": []
+    },
+    "-1004424008724:19": {
+      "chat_id": -1004424008724,
+      "thread_id": 19,
+      "message_id": null,
+      "scheduled_slot": "2026-12-02 19:40",
+      "alert_kind": "Time Updated",
+      "sent_ts": 1795873333.3598588,
+      "sent_at_ist": "02 Dec 07:39 PM IST",
+      "message_ids": []
+    }
+  }
+}

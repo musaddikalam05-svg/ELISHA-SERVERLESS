@@ -1,0 +1,227 @@
+/* ✨ELISHA ACADEMY v14.0 — Animated Launch Splash + Advanced AutoQuiz Schedule UI */
+
+/* === COOL ANIMATED STARTING SPLASH OVERLAY === */
+@keyframes elishaSpinCW {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes elishaSpinCCW {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+@keyframes elishaFloat {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-6px) scale(1.03); }
+}
+@keyframes elishaShimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+@keyframes elishaOrbPulse {
+  0%, 100% { opacity: 0.48; transform: scale(1); }
+  50% { opacity: 0.82; transform: scale(1.12); }
+}
+@keyframes elishaLoadBar {
+  0% { width: 12%; }
+  35% { width: 52%; }
+  75% { width: 84%; }
+  100% { width: 96%; }
+}
+
+.elisha-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
+  background: radial-gradient(circle at 22% 18%, rgba(16, 185, 129, 0.24), transparent 45%),
+              radial-gradient(circle at 80% 82%, rgba(99, 102, 241, 0.28), transparent 50%),
+              linear-gradient(155deg, #041517 0%, #071e22 50%, #0b1129 100%);
+  color: #f8fafc;
+  overflow: hidden;
+  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.elisha-splash.done {
+  opacity: 0;
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+.elisha-splash-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(42px);
+  pointer-events: none;
+  animation: elishaOrbPulse 3.2s ease-in-out infinite;
+}
+.elisha-splash-orb.o1 {
+  width: 220px; height: 220px; top: -40px; left: -40px;
+  background: rgba(16, 185, 129, 0.28);
+}
+.elisha-splash-orb.o2 {
+  width: 240px; height: 240px; bottom: -50px; right: -40px;
+  background: rgba(99, 102, 241, 0.30);
+  animation-delay: 1.4s;
+}
+
+.elisha-splash-core {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  max-width: 340px;
+  width: 100%;
+}
+
+.elisha-orbit-stage {
+  position: relative;
+  width: 126px;
+  height: 126px;
+  display: grid;
+  place-items: center;
+  animation: elishaFloat 3s ease-in-out infinite;
+}
+.elisha-ring-outer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2.5px solid transparent;
+  border-top-color: #10b981;
+  border-right-color: #facc15;
+  animation: elishaSpinCW 1.7s linear infinite;
+}
+.elisha-ring-inner {
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-bottom-color: #818cf8;
+  border-left-color: #38bdf8;
+  animation: elishaSpinCCW 2.3s linear infinite;
+}
+.elisha-splash-logo {
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2.5px solid rgba(250, 204, 21, 0.65);
+  box-shadow: 0 0 32px rgba(16, 185, 129, 0.45), 0 0 12px rgba(250, 204, 21, 0.3);
+  background: linear-gradient(135deg, #059669, #4f46e5);
+}
+.elisha-splash-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.elisha-splash-title {
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  margin: 4px 0 0;
+  background: linear-gradient(90deg, #ffffff 0%, #facc15 35%, #5eead4 65%, #ffffff 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: elishaShimmer 2.8s linear infinite;
+}
+.elisha-splash-sub {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #5eead4;
+  letter-spacing: 0.4px;
+  margin-top: -6px;
+}
+
+.elisha-splash-bar-wrap {
+  width: 210px;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  margin-top: 6px;
+}
+.elisha-splash-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #10b981, #facc15, #6366f1);
+  animation: elishaLoadBar 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.elisha-splash-bar-fill.full {
+  width: 100% !important;
+  animation: none;
+  transition: width 0.2s ease;
+}
+
+.elisha-splash-step {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(226, 232, 240, 0.76);
+  min-height: 18px;
+}
+
+/* === ADVANCED /AUTOQUIZ 7-DAY SCHEDULE STUDIO UI === */
+.aq-day-tabs {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+.aq-day-btn {
+  border: 1.5px solid var(--border);
+  background: var(--card-2);
+  color: var(--muted);
+  border-radius: 10px;
+  padding: 7px 3px;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.aq-day-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.aq-day-cnt {
+  font-size: 10px;
+  opacity: 0.85;
+}
+.aq-ch-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 11px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+}
+.aq-grp-pill {
+  border: 1.5px solid var(--border);
+  background: var(--card-2);
+  color: var(--text);
+  border-radius: 13px;
+  padding: 9px 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.aq-grp-pill.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}

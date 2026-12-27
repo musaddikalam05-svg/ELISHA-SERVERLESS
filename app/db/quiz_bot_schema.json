@@ -1,0 +1,682 @@
+[
+  {
+    "type": "table",
+    "name": "advanced_group_settings",
+    "sql": "CREATE TABLE IF NOT EXISTS advanced_group_settings (\n    chat_id INTEGER NOT NULL,\n    setting_key TEXT NOT NULL,\n    setting_value TEXT NOT NULL,\n    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    PRIMARY KEY (chat_id, setting_key)\n)"
+  },
+  {
+    "type": "table",
+    "name": "ai_group_context",
+    "sql": "CREATE TABLE IF NOT EXISTS ai_group_context (\n                id INTEGER PRIMARY KEY AUTOINCREMENT,\n                chat_id INTEGER NOT NULL,\n                user_name TEXT NOT NULL,\n                role TEXT NOT NULL,\n                content TEXT NOT NULL,\n                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n            )"
+  },
+  {
+    "type": "table",
+    "name": "ai_memory",
+    "sql": "CREATE TABLE IF NOT EXISTS ai_memory (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    chat_id INTEGER NOT NULL,\n    user_id INTEGER,\n    user_name TEXT NOT NULL,\n    memory_type TEXT NOT NULL DEFAULT 'general',\n    content TEXT NOT NULL,\n    importance INTEGER NOT NULL DEFAULT 1,\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n)"
+  },
+  {
+    "type": "table",
+    "name": "ai_question_control",
+    "sql": "CREATE TABLE IF NOT EXISTS ai_question_control (\n    id INTEGER PRIMARY KEY CHECK (id = 1),\n    enabled INTEGER NOT NULL DEFAULT 0,\n    daily_target INTEGER NOT NULL DEFAULT 500,\n    selected_subjects_json TEXT NOT NULL DEFAULT '[]',\n    last_run_date TEXT,\n    last_enqueued_count INTEGER NOT NULL DEFAULT 0,\n    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n, selected_chapters_json TEXT NOT NULL DEFAULT '{}', mix_mode TEXT DEFAULT 'mixed', focus_subject TEXT DEFAULT 'Physics')"
+  },
+  {
+    "type": "table",
+    "name": "ai_question_hourly_run_jobs",
+    "sql": "CREATE TABLE IF NOT EXISTS ai_question_hourly_run_jobs (\n            run_date TEXT NOT NULL,\n            slot_hour INTEGER NOT NULL,\n            job_id INTEGER NOT NULL,\n            PRIMARY KEY(run_date, slot_hour, job_id)\n        )"
+  },
+  {
+    "type": "table",
+    "name": "ai_question_hourly_runs",
+    "sql": "CREATE TABLE IF NOT EXISTS ai_question_hourly_runs (\n            run_date TEXT NOT NULL,\n            slot_hour INTEGER NOT NULL,\n            status TEXT NOT NULL DEFAULT 'pending',\n            key_slot INTEGER,\n            created_at TEXT DEFAULT CURRENT_TIMESTAMP,\n            enqueued_at TEXT,\n            completed_at TEXT,\n            PRIMARY KEY(run_date, slot_hour)\n        )"
+  },
+  {
+    "type": "table",
+    "name": "alembic_version",
+    "sql": "CREATE TABLE IF NOT EXISTS alembic_version (\n\tversion_num VARCHAR(32) NOT NULL, \n\tCONSTRAINT alembic_version_pkc PRIMARY KEY (version_num)\n)"
+  },
+  {
+    "type": "table",
+    "name": "all_day_quiz_ai_explanations",
+    "sql": "CREATE TABLE IF NOT EXISTS all_day_quiz_ai_explanations (\n      question_id INTEGER PRIMARY KEY, explanation TEXT NOT NULL,\n      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
+  },
+  {
+    "type": "table",
+    "name": "all_day_quiz_answers",
+    "sql": "CREATE TABLE IF NOT EXISTS all_day_quiz_answers (\n      poll_id TEXT NOT NULL, user_id INTEGER NOT NULL, selected_option TEXT, is_correct INTEGER NOT NULL,\n      points INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n      PRIMARY KEY(poll_id,user_id))"
+  },
+  {
+    "type": "table",
+    "name": "all_day_quiz_configs",
+    "sql": "CREATE TABLE IF NOT EXISTS all_day_quiz_configs (\n      id INTEGER PRIMARY KEY AUTOINCREMENT, owner_id INTEGER NOT NULL, chat_id INTEGER NOT NULL,\n      thread_id INTEGER NOT NULL, title TEXT, subjects_json TEXT NOT NULL, chapter_pairs_json TEXT NOT NULL,\n      question_ids_json TEXT NOT NULL, next_index INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1,\n      current_poll_id TEXT, started_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n      finished_at TEXT, send_state TEXT NOT NULL DEFAULT 'ready', pending_question_id INTEGER, status TEXT NOT NULL DEFAULT 'registered', deadline_at TEXT, announcement_sent INTEGER NOT NULL DEFAULT 0)"
+  },
+  {
+    "type": "table",
+    "name": "all_day_quiz_pending",
+    "sql": "CREATE TABLE IF NOT EXISTS all_day_quiz_pending (\n      owner_id INTEGER PRIMARY KEY, subjects_json TEXT NOT NULL, chapter_pairs_json TEXT NOT NULL,\n      question_ids_json TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
+  },
+  {
+    "type": "table",
+    "name": "all_day_quiz_poll_tracking",
+    "sql": "CREATE TABLE IF NOT EXISTS all_day_quiz_poll_tracking (\n      poll_id TEXT PRIMARY KEY, config_id INTEGER NOT NULL, chat_id INTEGER NOT NULL, thread_id INTEGER NOT NULL,\n      question_id INTEGER NOT NULL, question_text TEXT NOT NULL, correct_option TEXT NOT NULL,\n      explanation TEXT, options_json TEXT, message_id INTEGER, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
+  },
+  {
+    "type": "table",
+    "name": "all_day_quiz_topics",
+    "sql": "CREATE TABLE IF NOT EXISTS all_day_quiz_topics (owner_id INTEGER PRIMARY KEY, chat_id INTEGER NOT NULL, thread_id INTEGER NOT NULL, registered_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
+  },
+  {
+    "type": "table",
+    "name": "approved_group_members",
+    "sql": "CREATE TABLE IF NOT EXISTS approved_group_members (\n                chat_id INTEGER NOT NULL,\n                user_id INTEGER NOT NULL,\n                approved_by INTEGER NOT NULL,\n                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, quiet_bypass INTEGER NOT NULL DEFAULT 1, media_links INTEGER NOT NULL DEFAULT 1, flood_words INTEGER NOT NULL DEFAULT 1, total_silence INTEGER NOT NULL DEFAULT 0, emergency_mute INTEGER NOT NULL DEFAULT 0, night_mode INTEGER NOT NULL DEFAULT 0, class_mode INTEGER NOT NULL DEFAULT 0, general_mute INTEGER NOT NULL DEFAULT 0,\n                PRIMARY KEY (chat_id, user_id)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "autoquiz_jobs",
+    "sql": "CREATE TABLE IF NOT EXISTS autoquiz_jobs (\n\tid INTEGER NOT NULL, \n\towner_id BIGINT NOT NULL, \n\tstatus VARCHAR(32) DEFAULT 'running' NOT NULL, \n\tsubject VARCHAR(100) NOT NULL, \n\tchapter VARCHAR(255) NOT NULL, \n\tchapter_details_json TEXT, \n\trequested_count INTEGER NOT NULL, \n\tgenerated_count INTEGER DEFAULT '0' NOT NULL, \n\tquestions_json TEXT DEFAULT '[]' NOT NULL, \n\tretry_round INTEGER DEFAULT '0' NOT NULL, \n\tmax_retry_rounds INTEGER DEFAULT '5' NOT NULL, \n\tprogress_chat_id BIGINT, \n\tprogress_message_id BIGINT, \n\tlast_error TEXT, \n\tcreated_at DATETIME NOT NULL, \n\tupdated_at DATETIME NOT NULL, question_style VARCHAR(32) NOT NULL DEFAULT 'normal', \n\tPRIMARY KEY (id)\n)"
+  },
+  {
+    "type": "table",
+    "name": "ban_word_mutes",
+    "sql": "CREATE TABLE IF NOT EXISTS ban_word_mutes (\n    chat_id INTEGER NOT NULL,\n    user_id INTEGER NOT NULL,\n    expires_at TEXT NOT NULL,\n    PRIMARY KEY (chat_id, user_id)\n)"
+  },
+  {
+    "type": "table",
+    "name": "ban_word_reviews",
+    "sql": "CREATE TABLE IF NOT EXISTS ban_word_reviews (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    chat_id INTEGER NOT NULL,\n    user_id INTEGER NOT NULL,\n    source_text TEXT NOT NULL,\n    created_at TEXT NOT NULL\n)"
+  },
+  {
+    "type": "table",
+    "name": "ban_word_settings",
+    "sql": "CREATE TABLE IF NOT EXISTS ban_word_settings (\n    id INTEGER PRIMARY KEY CHECK (id = 1),\n    mute_seconds INTEGER NOT NULL DEFAULT 1800\n, notification_theme TEXT NOT NULL DEFAULT 'emerald')"
+  },
+  {
+    "type": "table",
+    "name": "banned_words",
+    "sql": "CREATE TABLE IF NOT EXISTS banned_words (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    word TEXT NOT NULL UNIQUE COLLATE NOCASE,\n    created_at TEXT NOT NULL\n)"
+  },
+  {
+    "type": "table",
+    "name": "bio_link_group_settings",
+    "sql": "CREATE TABLE IF NOT EXISTS bio_link_group_settings (\n                    chat_id INTEGER PRIMARY KEY,\n                    enabled INTEGER NOT NULL DEFAULT 0,\n                    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n                )"
+  },
+  {
+    "type": "table",
+    "name": "bonus_points",
+    "sql": "CREATE TABLE IF NOT EXISTS bonus_points (\n            chat_id INTEGER NOT NULL,\n            user_id INTEGER NOT NULL,\n            balance INTEGER NOT NULL DEFAULT 0 CHECK(balance >= 0),\n            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n            PRIMARY KEY(chat_id, user_id)\n        )"
+  },
+  {
+    "type": "table",
+    "name": "bonus_points_transactions",
+    "sql": "CREATE TABLE IF NOT EXISTS bonus_points_transactions (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            chat_id INTEGER NOT NULL,\n            actor_id INTEGER NOT NULL,\n            target_user_id INTEGER NOT NULL,\n            action TEXT NOT NULL CHECK(action IN ('give','take')),\n            amount INTEGER NOT NULL CHECK(amount > 0),\n            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n        )"
+  },
+  {
+    "type": "table",
+    "name": "bot_messages",
+    "sql": "CREATE TABLE IF NOT EXISTS \"bot_messages\" (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            chat_id BIGINT NOT NULL,\n            message_id BIGINT NOT NULL,\n            chat_title VARCHAR(255) NOT NULL,\n            text TEXT NOT NULL DEFAULT '',\n            created_at DATETIME NOT NULL,\n            CONSTRAINT uq_bot_messages_chat_message\n                UNIQUE (chat_id, message_id)\n        )"
+  },
+  {
+    "type": "table",
+    "name": "clear_message_index",
+    "sql": "CREATE TABLE IF NOT EXISTS clear_message_index (\n            chat_id INTEGER NOT NULL,\n            message_id INTEGER NOT NULL,\n            thread_id INTEGER NOT NULL DEFAULT 0,\n            sender_id INTEGER,\n            sender_is_bot INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL DEFAULT 0,\n            PRIMARY KEY (chat_id, message_id)\n        )"
+  },
+  {
+    "type": "table",
+    "name": "drip_ai_question_reviews",
+    "sql": "CREATE TABLE IF NOT EXISTS drip_ai_question_reviews (\n                question_id INTEGER PRIMARY KEY, verdict TEXT NOT NULL, reason TEXT,\n                review_json TEXT, reviewed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP\n            )"
+  },
+  {
+    "type": "table",
+    "name": "drip_invalid_question_archive",
+    "sql": "CREATE TABLE IF NOT EXISTS drip_invalid_question_archive (\n                archive_id INTEGER PRIMARY KEY AUTOINCREMENT, question_id INTEGER NOT NULL,\n                row_json TEXT NOT NULL, reason TEXT NOT NULL, ai_review_json TEXT,\n                archived_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP\n            )"
+  },
+  {
+    "type": "table",
+    "name": "drip_poll_answers",
+    "sql": "CREATE TABLE IF NOT EXISTS drip_poll_answers (\n                id INTEGER PRIMARY KEY AUTOINCREMENT,\n                poll_id TEXT NOT NULL,\n                user_id INTEGER NOT NULL,\n                selected_option TEXT,\n                is_correct INTEGER NOT NULL,\n                points INTEGER NOT NULL,\n                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,\n                UNIQUE(poll_id, user_id)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "drip_poll_tracking",
+    "sql": "CREATE TABLE IF NOT EXISTS drip_poll_tracking (\n                poll_id TEXT PRIMARY KEY,\n                chat_id INTEGER NOT NULL,\n                message_thread_id INTEGER,\n                question_text TEXT NOT NULL,\n                correct_option TEXT NOT NULL,\n                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP\n            , explanation TEXT, explanation_message_id INTEGER, options_json TEXT)"
+  },
+  {
+    "type": "table",
+    "name": "drip_question_history",
+    "sql": "CREATE TABLE IF NOT EXISTS drip_question_history (\n                chat_id INTEGER NOT NULL,\n                question_id INTEGER NOT NULL,\n                served_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,\n                PRIMARY KEY (chat_id, question_id)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "drip_sessions",
+    "sql": "CREATE TABLE IF NOT EXISTS drip_sessions (\n                chat_id INTEGER PRIMARY KEY,\n                interval_seconds INTEGER NOT NULL DEFAULT 60,\n                question_ids_json TEXT NOT NULL DEFAULT '[]',\n                next_index INTEGER NOT NULL DEFAULT 0,\n                current_message_id INTEGER,\n                current_poll_id TEXT,\n                active INTEGER NOT NULL DEFAULT 0,\n                updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP\n            , shuffle_initialized INTEGER NOT NULL DEFAULT 0, current_question_message_id INTEGER, pending_question_id INTEGER, next_delivery_at TEXT)"
+  },
+  {
+    "type": "table",
+    "name": "drip_settings",
+    "sql": "CREATE TABLE IF NOT EXISTS drip_settings (\n                setting_key TEXT PRIMARY KEY,\n                setting_value TEXT NOT NULL\n            )"
+  },
+  {
+    "type": "table",
+    "name": "elisha_chup_locks",
+    "sql": "CREATE TABLE IF NOT EXISTS elisha_chup_locks (\n                    chat_id INTEGER NOT NULL,\n                    user_id INTEGER NOT NULL,\n                    locked_by INTEGER NOT NULL,\n                    locked_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, expires_at TEXT, thread_id INTEGER, target_name TEXT,\n                    PRIMARY KEY (chat_id, user_id)\n                )"
+  },
+  {
+    "type": "table",
+    "name": "emergency_mute_exempt_topics",
+    "sql": "CREATE TABLE IF NOT EXISTS emergency_mute_exempt_topics (\n                chat_id BIGINT NOT NULL,\n                thread_id INTEGER NOT NULL,\n                exempt_by BIGINT,\n                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,\n                PRIMARY KEY (chat_id, thread_id)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "emergency_mute_settings",
+    "sql": "CREATE TABLE IF NOT EXISTS emergency_mute_settings (\n    chat_id BIGINT NOT NULL,\n    thread_id INTEGER NOT NULL,\n    enabled BOOLEAN NOT NULL DEFAULT 0,\n    admins_exempt BOOLEAN NOT NULL DEFAULT 1,\n    updated_at DATETIME NOT NULL,\n    PRIMARY KEY (chat_id, thread_id)\n)"
+  },
+  {
+    "type": "table",
+    "name": "first3_claims",
+    "sql": "CREATE TABLE IF NOT EXISTS first3_claims (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            group_id INTEGER NOT NULL,\n            message_id INTEGER NOT NULL,\n            user_id INTEGER NOT NULL,\n            user_name TEXT NOT NULL,\n            claimed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n            UNIQUE(group_id, message_id, user_id)\n        )"
+  },
+  {
+    "type": "table",
+    "name": "group_ai_memory",
+    "sql": "CREATE TABLE IF NOT EXISTS group_ai_memory (\n\tid INTEGER NOT NULL, \n\tgroup_id BIGINT NOT NULL, \n\tuser_id BIGINT NOT NULL, \n\tuser_name TEXT NOT NULL, \n\tusername TEXT, \n\tmessage_text TEXT NOT NULL, \n\tcreated_at DATETIME NOT NULL, \n\tPRIMARY KEY (id)\n)"
+  },
+  {
+    "type": "table",
+    "name": "group_antispam_settings",
+    "sql": "CREATE TABLE IF NOT EXISTS group_antispam_settings (\n    chat_id INTEGER PRIMARY KEY,\n    banned_words_enabled INTEGER NOT NULL DEFAULT 1,\n    flood_enabled INTEGER NOT NULL DEFAULT 0,\n    links_enabled INTEGER NOT NULL DEFAULT 0,\n    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n, flood_limit INTEGER NOT NULL DEFAULT 5, flood_window_seconds INTEGER NOT NULL DEFAULT 8, flood_mute_minutes INTEGER NOT NULL DEFAULT 30, qr_enabled INTEGER NOT NULL DEFAULT 0, qr_punishment TEXT NOT NULL DEFAULT 'mute', flood_punishment TEXT NOT NULL DEFAULT 'mute', link_punishment TEXT NOT NULL DEFAULT 'mute', scam_link_punishment TEXT NOT NULL DEFAULT 'mute', bw_punishment TEXT NOT NULL DEFAULT 'mute', bw_mute_minutes INTEGER NOT NULL DEFAULT 30)"
+  },
+  {
+    "type": "table",
+    "name": "group_eyes_reaction_category_emojis",
+    "sql": "CREATE TABLE IF NOT EXISTS group_eyes_reaction_category_emojis (\n                chat_id BIGINT NOT NULL,\n                category TEXT NOT NULL\n                    CHECK (category IN ('admin_owner', 'members')),\n                emoji TEXT NOT NULL,\n                PRIMARY KEY (chat_id, category, emoji)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "group_eyes_reaction_emojis",
+    "sql": "CREATE TABLE IF NOT EXISTS group_eyes_reaction_emojis (\n                chat_id BIGINT NOT NULL,\n                emoji TEXT NOT NULL,\n                PRIMARY KEY (chat_id, emoji)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "group_eyes_reaction_modes",
+    "sql": "CREATE TABLE IF NOT EXISTS group_eyes_reaction_modes (\n                chat_id BIGINT PRIMARY KEY,\n                mode TEXT NOT NULL DEFAULT 'both'\n                    CHECK (mode IN ('admin_owner', 'members', 'both'))\n            )"
+  },
+  {
+    "type": "table",
+    "name": "group_eyes_reaction_settings",
+    "sql": "CREATE TABLE IF NOT EXISTS group_eyes_reaction_settings (\n                chat_id BIGINT PRIMARY KEY,\n                enabled BOOLEAN NOT NULL DEFAULT FALSE,\n                updated_at DATETIME NOT NULL\n            )"
+  },
+  {
+    "type": "table",
+    "name": "group_personal_mutes",
+    "sql": "CREATE TABLE IF NOT EXISTS group_personal_mutes (\n\tchat_id BIGINT NOT NULL, \n\tuser_id BIGINT NOT NULL, \n\tmute_until DATETIME, \n\tmuted_by BIGINT, \n\tcreated_at DATETIME NOT NULL, admin_permissions TEXT, mute_reason TEXT, member_permissions TEXT, native_lock BOOLEAN NOT NULL DEFAULT 0, chup_lock BOOLEAN NOT NULL DEFAULT 0, \n\tPRIMARY KEY (chat_id, user_id)\n)"
+  },
+  {
+    "type": "table",
+    "name": "group_quiet_mode_settings",
+    "sql": "CREATE TABLE IF NOT EXISTS group_quiet_mode_settings (\n                        chat_id BIGINT PRIMARY KEY,\n                        day_enabled INTEGER NOT NULL DEFAULT 0,\n                        day_start_minute INTEGER NOT NULL DEFAULT 540,\n                        day_end_minute INTEGER NOT NULL DEFAULT 1020,\n                        day_admins_exempt INTEGER NOT NULL DEFAULT 1,\n                        day_notification_message_id INTEGER,\n                        night_enabled INTEGER NOT NULL DEFAULT 0,\n                        night_start_minute INTEGER NOT NULL DEFAULT 1380,\n                        night_end_minute INTEGER NOT NULL DEFAULT 360,\n                        night_admins_exempt INTEGER NOT NULL DEFAULT 1,\n                        night_notification_message_id INTEGER,\n                        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP\n                    , day_btn_text TEXT, day_btn_url TEXT, day_btn_style TEXT, night_btn_text TEXT, night_btn_url TEXT, night_btn_style TEXT)"
+  },
+  {
+    "type": "table",
+    "name": "group_spam_restrictions",
+    "sql": "CREATE TABLE IF NOT EXISTS group_spam_restrictions (\n                chat_id BIGINT NOT NULL,\n                user_id BIGINT NOT NULL,\n                user_name TEXT,\n                restricted_until DATETIME NOT NULL,\n                reason TEXT NOT NULL,\n                saved_permissions TEXT NOT NULL,\n                created_at DATETIME NOT NULL,\n                PRIMARY KEY (chat_id, user_id)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "group_topic_mutes",
+    "sql": "CREATE TABLE IF NOT EXISTS group_topic_mutes (\n                chat_id INTEGER NOT NULL,\n                thread_id INTEGER NOT NULL,\n                mute_until DATETIME NULL,\n                muted_by INTEGER NULL,\n                created_at DATETIME NOT NULL,\n                PRIMARY KEY (chat_id, thread_id)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "group_warnings",
+    "sql": "CREATE TABLE IF NOT EXISTS group_warnings (\n                    chat_id BIGINT NOT NULL,\n                    user_id BIGINT NOT NULL,\n                    warning_count INTEGER NOT NULL DEFAULT 0,\n                    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,\n                    PRIMARY KEY (chat_id, user_id)\n                )"
+  },
+  {
+    "type": "table",
+    "name": "group_welcome_event",
+    "sql": "CREATE TABLE IF NOT EXISTS group_welcome_event (\n\tid INTEGER NOT NULL, \n\tgroup_id BIGINT NOT NULL, \n\tuser_id BIGINT NOT NULL, \n\tevent_type VARCHAR(16) NOT NULL, \n\tmessage_text TEXT NOT NULL, \n\tcreated_at DATETIME NOT NULL, \n\tPRIMARY KEY (id)\n)"
+  },
+  {
+    "type": "table",
+    "name": "group_welcome_history",
+    "sql": "CREATE TABLE IF NOT EXISTS group_welcome_history (\n\tid INTEGER NOT NULL, \n\tgroup_id BIGINT NOT NULL, \n\tuser_id BIGINT NOT NULL, \n\tuser_name VARCHAR(255) NOT NULL, \n\tusername VARCHAR(255), \n\tjoin_count INTEGER DEFAULT '0' NOT NULL, \n\tleave_count INTEGER DEFAULT '0' NOT NULL, \n\tlast_joined_at DATETIME, \n\tlast_left_at DATETIME, \n\tPRIMARY KEY (id)\n)"
+  },
+  {
+    "type": "table",
+    "name": "groups",
+    "sql": "CREATE TABLE IF NOT EXISTS groups (\n\tid BIGINT NOT NULL, \n\ttitle VARCHAR(255) NOT NULL, \n\tchat_type VARCHAR(32) NOT NULL, \n\tis_bot_admin BOOLEAN NOT NULL, \n\tis_approved BOOLEAN NOT NULL, \n\tcreated_at DATETIME NOT NULL, \n\tupdated_at DATETIME NOT NULL, mute_enabled BOOLEAN NOT NULL DEFAULT 0, mute_until DATETIME, muted_permissions TEXT, member_ids TEXT, quiz_thread_id INTEGER, live_leaderboard_thread_id INTEGER, welcome_enabled BOOLEAN DEFAULT 0 NOT NULL, yakeen_announcement_thread_id INTEGER, yakeen_announcement_message_id INTEGER, yakeen_announcement_enabled BOOLEAN NOT NULL DEFAULT 1, drip_enabled BOOLEAN NOT NULL DEFAULT 0, drip_mode VARCHAR(16), drip_thread_id INTEGER, profile_enabled BOOLEAN DEFAULT '1' NOT NULL, poll_announcement_thread_id INTEGER, yakeen_announcement_nrts_message_id INTEGER, \n\tPRIMARY KEY (id)\n)"
+  },
+  {
+    "type": "table",
+    "name": "invalid_question_archive",
+    "sql": "CREATE TABLE IF NOT EXISTS invalid_question_archive (\n                id INTEGER PRIMARY KEY AUTOINCREMENT,\n                quiz_run_id INTEGER,\n                question_id INTEGER,\n                bank_id INTEGER,\n                subject TEXT,\n                chapter TEXT,\n                question_text TEXT NOT NULL,\n                option_a TEXT,\n                option_b TEXT,\n                option_c TEXT,\n                option_d TEXT,\n                correct_option TEXT,\n                explanation TEXT,\n                reason TEXT,\n                review_json TEXT,\n                archived_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n            )"
+  },
+  {
+    "type": "table",
+    "name": "join_captcha_cooldowns",
+    "sql": "CREATE TABLE IF NOT EXISTS join_captcha_cooldowns (\n                    chat_id BIGINT NOT NULL,\n                    user_id BIGINT NOT NULL,\n                    expires_at REAL NOT NULL,\n                    PRIMARY KEY (chat_id, user_id)\n                )"
+  },
+  {
+    "type": "table",
+    "name": "join_captcha_pending",
+    "sql": "CREATE TABLE IF NOT EXISTS join_captcha_pending (\n                    chat_id BIGINT NOT NULL,\n                    user_id BIGINT NOT NULL,\n                    prompt_message_id INTEGER,\n                    expected_answer TEXT NOT NULL,\n                    attempts_left INTEGER NOT NULL DEFAULT 3,\n                    is_join_request INTEGER NOT NULL DEFAULT 0,\n                    created_at REAL NOT NULL,\n                    PRIMARY KEY (chat_id, user_id, is_join_request)\n                )"
+  },
+  {
+    "type": "table",
+    "name": "join_captcha_settings",
+    "sql": "CREATE TABLE IF NOT EXISTS join_captcha_settings (\n                    chat_id BIGINT PRIMARY KEY,\n                    captcha_enabled INTEGER NOT NULL DEFAULT 0,\n                    join_req_captcha INTEGER NOT NULL DEFAULT 0,\n                    join_delay INTEGER NOT NULL DEFAULT 0,\n                    join_confirm TEXT NOT NULL DEFAULT '',\n                    join_confirm_delay TEXT NOT NULL DEFAULT '',\n                    captcha_mode TEXT NOT NULL DEFAULT 'numbers',\n                    join_welcome_html TEXT NOT NULL DEFAULT '',\n                    join_welcome_photo_id TEXT NOT NULL DEFAULT '',\n                    welcome_dm_enabled INTEGER NOT NULL DEFAULT 0,\n                    auto_approve_welcome_dm INTEGER NOT NULL DEFAULT 0,\n                    welcome_dm_text TEXT NOT NULL DEFAULT '',\n                    max_attempts INTEGER NOT NULL DEFAULT 3,\n                    cooldown_minutes INTEGER NOT NULL DEFAULT 10,\n                    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n                )"
+  },
+  {
+    "type": "table",
+    "name": "join_captcha_stats",
+    "sql": "CREATE TABLE IF NOT EXISTS join_captcha_stats (\n                    chat_id BIGINT PRIMARY KEY,\n                    delivered INTEGER NOT NULL DEFAULT 0,\n                    couldnt_dm INTEGER NOT NULL DEFAULT 0,\n                    errors INTEGER NOT NULL DEFAULT 0,\n                    approved INTEGER NOT NULL DEFAULT 0,\n                    declined INTEGER NOT NULL DEFAULT 0,\n                    recent_issues TEXT NOT NULL DEFAULT '[]',\n                    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n                )"
+  },
+  {
+    "type": "table",
+    "name": "library_generation_jobs",
+    "sql": "CREATE TABLE IF NOT EXISTS library_generation_jobs (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n\n    subject VARCHAR(100) NOT NULL,\n    chapter VARCHAR(255) NOT NULL,\n\n    target_count INTEGER NOT NULL DEFAULT 200,\n    accepted_count INTEGER NOT NULL DEFAULT 0,\n\n    status VARCHAR(32) NOT NULL DEFAULT 'queued',\n\n    requested_by BIGINT,\n    error TEXT,\n\n    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    started_at DATETIME,\n    completed_at DATETIME\n, question_style VARCHAR(32) NOT NULL DEFAULT 'normal', auto_daily INTEGER NOT NULL DEFAULT 0)"
+  },
+  {
+    "type": "table",
+    "name": "lost_and_found",
+    "sql": "CREATE TABLE IF NOT EXISTS lost_and_found(rootpgno INTEGER, pgno INTEGER, nfield INTEGER, id INTEGER, c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12)"
+  },
+  {
+    "type": "table",
+    "name": "member_activity",
+    "sql": "CREATE TABLE IF NOT EXISTS member_activity (\n                chat_id INTEGER NOT NULL,\n                user_id INTEGER NOT NULL,\n                message_count INTEGER NOT NULL DEFAULT 0,\n                first_seen_at TEXT NOT NULL,\n                last_active_at TEXT NOT NULL,\n                PRIMARY KEY (chat_id, user_id)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "member_custom_roles",
+    "sql": "CREATE TABLE IF NOT EXISTS member_custom_roles (\n                chat_id INTEGER NOT NULL,\n                user_id INTEGER NOT NULL,\n                role_name TEXT NOT NULL,\n                assigned_by INTEGER,\n                assigned_at TEXT NOT NULL,\n                PRIMARY KEY (chat_id, user_id)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "member_sticker_settings",
+    "sql": "CREATE TABLE IF NOT EXISTS member_sticker_settings (\n    chat_id INTEGER NOT NULL,\n    user_id INTEGER NOT NULL,\n    enabled INTEGER NOT NULL DEFAULT 0,\n    username TEXT,\n    display_name TEXT,\n    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    PRIMARY KEY (chat_id, user_id)\n)"
+  },
+  {
+    "type": "table",
+    "name": "member_sticker_users",
+    "sql": "CREATE TABLE IF NOT EXISTS member_sticker_users (\n    chat_id INTEGER NOT NULL,\n    user_id INTEGER NOT NULL,\n    username TEXT,\n    display_name TEXT,\n    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    PRIMARY KEY (chat_id, user_id)\n)"
+  },
+  {
+    "type": "table",
+    "name": "neet_knowledge",
+    "sql": "CREATE TABLE IF NOT EXISTS neet_knowledge (\n                id INTEGER PRIMARY KEY AUTOINCREMENT,\n                topic TEXT NOT NULL,\n                content TEXT NOT NULL,\n                source_year INTEGER,\n                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n            )"
+  },
+  {
+    "type": "table",
+    "name": "night_mode_topics",
+    "sql": "CREATE TABLE IF NOT EXISTS night_mode_topics (\n\tchat_id BIGINT NOT NULL, \n\tthread_id INTEGER NOT NULL, \n\tenabled BOOLEAN DEFAULT 1 NOT NULL, \n\tnotification_message_id INTEGER, \n\tcreated_at DATETIME NOT NULL, day_enabled BOOLEAN DEFAULT 0 NOT NULL, day_notification_message_id INTEGER, day_start_minute INTEGER DEFAULT '540' NOT NULL, day_end_minute INTEGER DEFAULT '900' NOT NULL, admins_exempt BOOLEAN DEFAULT 1 NOT NULL, night_start_minute INTEGER DEFAULT '1320' NOT NULL, night_end_minute INTEGER DEFAULT '420' NOT NULL, \n\tPRIMARY KEY (chat_id, thread_id)\n)"
+  },
+  {
+    "type": "table",
+    "name": "personal_mute_owner_permission_overrides",
+    "sql": "CREATE TABLE IF NOT EXISTS personal_mute_owner_permission_overrides (\n            chat_id INTEGER NOT NULL,\n            user_id INTEGER NOT NULL,\n            permissions_json TEXT NOT NULL DEFAULT '{}',\n            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n            PRIMARY KEY (chat_id, user_id)\n        )"
+  },
+  {
+    "type": "table",
+    "name": "points_wallet_events",
+    "sql": "CREATE TABLE IF NOT EXISTS points_wallet_events (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            chat_id INTEGER NOT NULL,\n            user_id INTEGER NOT NULL,\n            source_type TEXT NOT NULL,\n            source_id TEXT NOT NULL,\n            requested_delta INTEGER NOT NULL,\n            applied_delta INTEGER NOT NULL DEFAULT 0,\n            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n            UNIQUE(chat_id, user_id, source_type, source_id)\n        )"
+  },
+  {
+    "type": "table",
+    "name": "poll_option_media",
+    "sql": "CREATE TABLE IF NOT EXISTS poll_option_media (\n            quiz_id INTEGER NOT NULL,\n            question_id INTEGER NOT NULL,\n            option_index INTEGER NOT NULL CHECK(option_index BETWEEN 0 AND 3),\n            file_id TEXT NOT NULL,\n            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n            PRIMARY KEY (quiz_id, question_id, option_index)\n        )"
+  },
+  {
+    "type": "table",
+    "name": "poll_option_photo_settings",
+    "sql": "CREATE TABLE IF NOT EXISTS poll_option_photo_settings (\n                scope TEXT NOT NULL,\n                option_number INTEGER NOT NULL CHECK(option_number BETWEEN 1 AND 4),\n                file_id TEXT NOT NULL,\n                updated_by INTEGER,\n                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n                PRIMARY KEY(scope, option_number)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "protect_combined_spending",
+    "sql": "CREATE TABLE IF NOT EXISTS protect_combined_spending (\n                    id INTEGER PRIMARY KEY AUTOINCREMENT,\n                    chat_id INTEGER NOT NULL,\n                    user_id INTEGER NOT NULL,\n                    source_id TEXT NOT NULL,\n                    amount INTEGER NOT NULL CHECK(amount > 0),\n                    created_at INTEGER NOT NULL,\n                    UNIQUE(chat_id, user_id, source_id)\n                )"
+  },
+  {
+    "type": "table",
+    "name": "qb_audit_progress",
+    "sql": "CREATE TABLE IF NOT EXISTS qb_audit_progress (\n            question_id INTEGER PRIMARY KEY,\n            status TEXT NOT NULL,\n            old_ans TEXT,\n            new_ans TEXT,\n            note TEXT,\n            audited_at TEXT NOT NULL\n        )"
+  },
+  {
+    "type": "table",
+    "name": "quarantine_question_bank",
+    "sql": "CREATE TABLE IF NOT EXISTS quarantine_question_bank (\n                id INTEGER PRIMARY KEY AUTOINCREMENT,\n                orig_question_id INTEGER DEFAULT 0,\n                subject TEXT NOT NULL,\n                chapter TEXT DEFAULT '',\n                question_text TEXT NOT NULL,\n                options_json TEXT NOT NULL,\n                correct_option TEXT NOT NULL,\n                explanation TEXT DEFAULT '',\n                raw_row_json TEXT DEFAULT '{}',\n                failure_reason TEXT DEFAULT '',\n                verifier_notes TEXT DEFAULT '',\n                edited_question_text TEXT DEFAULT '',\n                edited_options_json TEXT DEFAULT '',\n                edited_correct_option TEXT DEFAULT '',\n                edited_explanation TEXT DEFAULT '',\n                status TEXT DEFAULT 'quarantined',\n                heal_attempts INTEGER DEFAULT 0,\n                promoted_question_id INTEGER DEFAULT 0,\n                created_at TEXT NOT NULL,\n                updated_at TEXT NOT NULL\n            )"
+  },
+  {
+    "type": "table",
+    "name": "question_bank",
+    "sql": "CREATE TABLE IF NOT EXISTS question_bank (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    subject VARCHAR(100) NOT NULL,\n    chapter VARCHAR(255) NOT NULL,\n    question_text TEXT NOT NULL,\n    option_a TEXT NOT NULL,\n    option_b TEXT NOT NULL,\n    option_c TEXT NOT NULL,\n    option_d TEXT NOT NULL,\n    correct_option VARCHAR(1) NOT NULL,\n    explanation TEXT,\n    image_file_id TEXT,\n    question_hash VARCHAR(64) NOT NULL,\n    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, topic VARCHAR(255), difficulty VARCHAR(16) NOT NULL DEFAULT 'medium', exam_type VARCHAR(24) NOT NULL DEFAULT 'NEET', question_format VARCHAR(32) NOT NULL DEFAULT 'MCQ', source VARCHAR(24) NOT NULL DEFAULT 'legacy',\n    UNIQUE(subject, chapter, question_hash)\n)"
+  },
+  {
+    "type": "table",
+    "name": "question_responses",
+    "sql": "CREATE TABLE IF NOT EXISTS question_responses (\n\tid INTEGER NOT NULL, \n\tattempt_id INTEGER NOT NULL, \n\tquestion_id INTEGER NOT NULL, \n\tselected_option VARCHAR(1), \n\tis_correct BOOLEAN NOT NULL, \n\tanswered_at DATETIME, \n\tcreated_at DATETIME NOT NULL, \n\tPRIMARY KEY (id), \n\tFOREIGN KEY(attempt_id) REFERENCES quiz_attempts (id), \n\tFOREIGN KEY(question_id) REFERENCES questions (id), \n\tCONSTRAINT uq_response_attempt_question UNIQUE (attempt_id, question_id)\n)"
+  },
+  {
+    "type": "table",
+    "name": "questions",
+    "sql": "CREATE TABLE IF NOT EXISTS questions (\n\tid INTEGER NOT NULL, \n\tquiz_id INTEGER NOT NULL, \n\tquestion_text TEXT NOT NULL, \n\toption_a TEXT NOT NULL, \n\toption_b TEXT NOT NULL, \n\toption_c TEXT NOT NULL, \n\toption_d TEXT NOT NULL, \n\tcorrect_option VARCHAR(1) NOT NULL, \n\texplanation TEXT, \n\tchapter VARCHAR(255), \n\tcreated_at DATETIME NOT NULL, image_file_id TEXT, question_type VARCHAR(32) NOT NULL DEFAULT 'normal', \n\tPRIMARY KEY (id), \n\tFOREIGN KEY(quiz_id) REFERENCES quizzes (id)\n)"
+  },
+  {
+    "type": "table",
+    "name": "quiz_attempts",
+    "sql": "CREATE TABLE IF NOT EXISTS quiz_attempts (\n\tid INTEGER NOT NULL, \n\tquiz_run_id INTEGER NOT NULL, \n\tuser_id BIGINT NOT NULL, \n\tscore INTEGER NOT NULL, \n\ttotal_questions INTEGER NOT NULL, \n\tcorrect_answers INTEGER NOT NULL, \n\tstarted_at DATETIME, \n\tsubmitted_at DATETIME, \n\tcreated_at DATETIME NOT NULL, \n\tPRIMARY KEY (id), \n\tFOREIGN KEY(quiz_run_id) REFERENCES quiz_runs (id), \n\tFOREIGN KEY(user_id) REFERENCES users (id), \n\tCONSTRAINT uq_quiz_attempt_run_user UNIQUE (quiz_run_id, user_id)\n)"
+  },
+  {
+    "type": "table",
+    "name": "quiz_manager_access",
+    "sql": "CREATE TABLE IF NOT EXISTS quiz_manager_access (\n\tuser_id BIGINT NOT NULL, \n\tgroup_id BIGINT NOT NULL, \n\tenabled BOOLEAN DEFAULT 1 NOT NULL, \n\tcreated_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, \n\tPRIMARY KEY (user_id, group_id)\n)"
+  },
+  {
+    "type": "table",
+    "name": "quiz_poll_mappings",
+    "sql": "CREATE TABLE IF NOT EXISTS quiz_poll_mappings (\n\tid INTEGER NOT NULL, \n\tquiz_run_id INTEGER NOT NULL, \n\tquestion_id INTEGER NOT NULL, \n\tpoll_id VARCHAR(255) NOT NULL, \n\tcreated_at DATETIME NOT NULL, \n\tPRIMARY KEY (id), \n\tFOREIGN KEY(quiz_run_id) REFERENCES quiz_runs (id), \n\tFOREIGN KEY(question_id) REFERENCES questions (id), \n\tCONSTRAINT uq_quiz_poll_mappings_poll_id UNIQUE (poll_id), \n\tCONSTRAINT uq_quiz_poll_mappings_run_question UNIQUE (quiz_run_id, question_id)\n)"
+  },
+  {
+    "type": "table",
+    "name": "quiz_question_reviews",
+    "sql": "CREATE TABLE IF NOT EXISTS quiz_question_reviews (\n                quiz_run_id INTEGER NOT NULL,\n                question_id INTEGER NOT NULL,\n                verdict TEXT NOT NULL,\n                confidence REAL NOT NULL DEFAULT 0,\n                reason TEXT,\n                review_json TEXT,\n                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n                PRIMARY KEY (quiz_run_id, question_id)\n            )"
+  },
+  {
+    "type": "table",
+    "name": "quiz_run_execution_state",
+    "sql": "CREATE TABLE IF NOT EXISTS quiz_run_execution_state (\n                quiz_run_id INTEGER PRIMARY KEY,\n                question_index INTEGER NOT NULL DEFAULT 0,\n                phase TEXT NOT NULL DEFAULT 'starting',\n                poll_id TEXT,\n                question_id INTEGER,\n                deadline_at TEXT,\n                original_permissions_json TEXT,\n                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n            )"
+  },
+  {
+    "type": "table",
+    "name": "quiz_runs",
+    "sql": "CREATE TABLE IF NOT EXISTS quiz_runs (\n\tid INTEGER NOT NULL, \n\tquiz_id INTEGER NOT NULL, \n\tstatus VARCHAR(32) NOT NULL, \n\tscheduled_at DATETIME, \n\tstarted_at DATETIME, \n\tended_at DATETIME, \n\tcreated_at DATETIME NOT NULL, seconds_per_question INTEGER NOT NULL DEFAULT 60, alert_message_id INTEGER, live_leaderboard_message_id INTEGER, final_leaderboard_message_id INTEGER, subject VARCHAR(100), alert_last_sent_at DATETIME, target_chat_id INTEGER, target_thread_id INTEGER, result_pdf_status VARCHAR(20), result_pdf_message_id INTEGER, \n\tPRIMARY KEY (id), \n\tFOREIGN KEY(quiz_id) REFERENCES quizzes (id)\n)"
+  },
+  {
+    "type": "table",
+    "name": "quizzes",
+    "sql": "CREATE TABLE IF NOT EXISTS \"quizzes\" (\n\tid INTEGER NOT NULL, \n\ttitle VARCHAR(255) NOT NULL, \n\tdescription TEXT, \n\tstatus VARCHAR(32) NOT NULL, \n\tcreated_at DATETIME NOT NULL, \n\tupdated_at DATETIME NOT NULL, \n\ttarget_chat_id BIGINT, target_thread_id INTEGER, created_by INTEGER NOT NULL DEFAULT 8949872235, subject VARCHAR(100), \n\tPRIMARY KEY (id), \n\tCONSTRAINT fk_quizzes_target_chat_id_groups FOREIGN KEY(target_chat_id) REFERENCES groups (id)\n)"
+  },
+  {
+    "type": "table",
+    "name": "secret_clicks",
+    "sql": "CREATE TABLE IF NOT EXISTS secret_clicks (\n            id INTEGER PRIMARY KEY AUTOINCREMENT,\n            token TEXT NOT NULL,\n            user_id INTEGER NOT NULL,\n            user_name TEXT NOT NULL,\n            clicked_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n        )"
+  },
+  {
+    "type": "table",
+    "name": "secret_messages",
+    "sql": "CREATE TABLE IF NOT EXISTS secret_messages (\n            token TEXT PRIMARY KEY,\n            target_user_id INTEGER NOT NULL,\n            target_name TEXT NOT NULL,\n            secret_text TEXT NOT NULL,\n            group_id INTEGER NOT NULL,\n            created_by INTEGER NOT NULL,\n            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n        , owner_message_id INTEGER, total_clicks INTEGER NOT NULL DEFAULT 0)"
+  },
+  {
+    "type": "table",
+    "name": "steal_protect_challenges",
+    "sql": "CREATE TABLE IF NOT EXISTS steal_protect_challenges (\n        id INTEGER PRIMARY KEY AUTOINCREMENT,\n        chat_id INTEGER NOT NULL,\n        challenger_id INTEGER NOT NULL,\n        target_id INTEGER NOT NULL,\n        question_id INTEGER NOT NULL,\n        correct_option TEXT NOT NULL,\n        explanation TEXT,\n        challenger_answer TEXT,\n        target_answer TEXT,\n        status TEXT NOT NULL DEFAULT 'open',\n        created_at INTEGER NOT NULL,\n        expires_at INTEGER NOT NULL,\n        resolved_at INTEGER\n    )"
+  },
+  {
+    "type": "table",
+    "name": "steal_protect_state",
+    "sql": "CREATE TABLE IF NOT EXISTS steal_protect_state (\n        chat_id INTEGER NOT NULL,\n        user_id INTEGER NOT NULL,\n        protected_until INTEGER NOT NULL DEFAULT 0,\n        PRIMARY KEY(chat_id,user_id)\n    )"
+  },
+  {
+    "type": "table",
+    "name": "steal_protect_transactions",
+    "sql": "CREATE TABLE IF NOT EXISTS steal_protect_transactions (\n        id INTEGER PRIMARY KEY AUTOINCREMENT,\n        chat_id INTEGER NOT NULL,\n        actor_id INTEGER NOT NULL,\n        target_id INTEGER NOT NULL,\n        challenge_id INTEGER,\n        action TEXT NOT NULL,\n        amount INTEGER NOT NULL,\n        created_at INTEGER NOT NULL\n    )"
+  },
+  {
+    "type": "table",
+    "name": "sticker_delete_settings",
+    "sql": "CREATE TABLE IF NOT EXISTS sticker_delete_settings (\n    chat_id INTEGER NOT NULL,\n    thread_id INTEGER NOT NULL DEFAULT 0,\n    enabled INTEGER NOT NULL DEFAULT 0,\n    admins_exempt INTEGER NOT NULL DEFAULT 1,\n    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, emoji_enabled INTEGER NOT NULL DEFAULT 0,\n    PRIMARY KEY (chat_id, thread_id)\n)"
+  },
+  {
+    "type": "table",
+    "name": "sticker_delete_topics",
+    "sql": "CREATE TABLE IF NOT EXISTS sticker_delete_topics (\n    chat_id INTEGER NOT NULL,\n    thread_id INTEGER NOT NULL,\n    title TEXT NOT NULL,\n    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    PRIMARY KEY (chat_id, thread_id)\n)"
+  },
+  {
+    "type": "table",
+    "name": "sticker_silence_settings",
+    "sql": "CREATE TABLE IF NOT EXISTS sticker_silence_settings (\n    chat_id BIGINT PRIMARY KEY,\n    enabled BOOLEAN NOT NULL DEFAULT 0,\n    admins_exempt BOOLEAN NOT NULL DEFAULT 1,\n    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP\n)"
+  },
+  {
+    "type": "table",
+    "name": "sticker_silence_users",
+    "sql": "CREATE TABLE IF NOT EXISTS sticker_silence_users (\n    chat_id BIGINT NOT NULL,\n    user_id BIGINT NOT NULL,\n    muted_by BIGINT NOT NULL DEFAULT 0,\n    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    PRIMARY KEY (chat_id, user_id)\n)"
+  },
+  {
+    "type": "table",
+    "name": "topic_auto_delete_messages",
+    "sql": "CREATE TABLE IF NOT EXISTS topic_auto_delete_messages (\n    chat_id INTEGER NOT NULL,\n    thread_id INTEGER NOT NULL,\n    message_id INTEGER NOT NULL,\n    created_at TEXT NOT NULL,\n    PRIMARY KEY (chat_id, thread_id, message_id)\n)"
+  },
+  {
+    "type": "table",
+    "name": "topic_auto_delete_options",
+    "sql": "CREATE TABLE IF NOT EXISTS topic_auto_delete_options (\n    chat_id INTEGER PRIMARY KEY,\n    threshold_count INTEGER NOT NULL DEFAULT 500,\n    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n)"
+  },
+  {
+    "type": "table",
+    "name": "topic_auto_delete_recovery_topics",
+    "sql": "CREATE TABLE IF NOT EXISTS topic_auto_delete_recovery_topics (\n    chat_id INTEGER NOT NULL,\n    thread_id INTEGER NOT NULL,\n    enabled_after_message_id INTEGER NOT NULL DEFAULT 0,\n    last_scanned_message_id INTEGER NOT NULL DEFAULT 0,\n    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    PRIMARY KEY (chat_id, thread_id)\n)"
+  },
+  {
+    "type": "table",
+    "name": "topic_auto_delete_settings",
+    "sql": "CREATE TABLE IF NOT EXISTS topic_auto_delete_settings (\n    chat_id INTEGER NOT NULL,\n    thread_id INTEGER NOT NULL,\n    enabled INTEGER NOT NULL DEFAULT 0,\n    interval_minutes INTEGER NOT NULL DEFAULT 15,\n    last_run_at TEXT NOT NULL,\n    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    PRIMARY KEY (chat_id, thread_id)\n)"
+  },
+  {
+    "type": "table",
+    "name": "total_silence_settings",
+    "sql": "CREATE TABLE IF NOT EXISTS total_silence_settings (\n                chat_id BIGINT PRIMARY KEY,\n                enabled BOOLEAN NOT NULL DEFAULT 0,\n                updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP\n            )"
+  },
+  {
+    "type": "table",
+    "name": "total_silence_warnings",
+    "sql": "CREATE TABLE IF NOT EXISTS total_silence_warnings (chat_id BIGINT NOT NULL, user_id BIGINT NOT NULL, warning_count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (chat_id, user_id))"
+  },
+  {
+    "type": "table",
+    "name": "tracker_active_poll_sessions",
+    "sql": "CREATE TABLE IF NOT EXISTS tracker_active_poll_sessions(\n            user_id INTEGER PRIMARY KEY, poll_id TEXT, poll_message_id INTEGER,\n            session_json TEXT NOT NULL, updated_at TEXT NOT NULL\n        )"
+  },
+  {
+    "type": "table",
+    "name": "tracker_backlog",
+    "sql": "CREATE TABLE IF NOT EXISTS tracker_backlog(\n            id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,\n            subject TEXT NOT NULL DEFAULT '', topic TEXT NOT NULL DEFAULT '',\n            priority TEXT NOT NULL DEFAULT 'Normal', done INTEGER NOT NULL DEFAULT 0,\n            created_at TEXT NOT NULL DEFAULT '')"
+  },
+  {
+    "type": "table",
+    "name": "tracker_chapters",
+    "sql": "CREATE TABLE IF NOT EXISTS tracker_chapters(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, subject TEXT NOT NULL, chapter TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'not_started', target_date TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, UNIQUE(user_id,subject,chapter))"
+  },
+  {
+    "type": "table",
+    "name": "tracker_delivery_log",
+    "sql": "CREATE TABLE IF NOT EXISTS tracker_delivery_log(id INTEGER PRIMARY KEY AUTOINCREMENT, target_type TEXT NOT NULL, target_id INTEGER NOT NULL, scheduled_for TEXT NOT NULL, sent_at TEXT NOT NULL, status TEXT NOT NULL, error TEXT NOT NULL DEFAULT '')"
+  },
+  {
+    "type": "table",
+    "name": "tracker_groups",
+    "sql": "CREATE TABLE IF NOT EXISTS tracker_groups(\n            chat_id INTEGER PRIMARY KEY, title TEXT NOT NULL DEFAULT '', enabled INTEGER NOT NULL DEFAULT 0,\n            last_sent TEXT NOT NULL DEFAULT '', group_time TEXT NOT NULL DEFAULT '19:00', dm_time TEXT NOT NULL DEFAULT '20:00', message_html TEXT NOT NULL DEFAULT '', button_text TEXT NOT NULL DEFAULT '\ud83c\udfaf TRACK YOUR PREPARATION'\n        )"
+  },
+  {
+    "type": "table",
+    "name": "tracker_legacy_imports",
+    "sql": "CREATE TABLE IF NOT EXISTS tracker_legacy_imports(\n            source_table TEXT NOT NULL, source_id TEXT NOT NULL, imported_at TEXT NOT NULL,\n            PRIMARY KEY(source_table, source_id))"
+  },
+  {
+    "type": "table",
+    "name": "tracker_logs",
+    "sql": "CREATE TABLE IF NOT EXISTS tracker_logs(\n            id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,\n            subject TEXT NOT NULL, minutes INTEGER NOT NULL, log_date TEXT NOT NULL,\n            kind TEXT NOT NULL DEFAULT 'study', units INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL\n        )"
+  },
+  {
+    "type": "table",
+    "name": "tracker_meta",
+    "sql": "CREATE TABLE IF NOT EXISTS tracker_meta(key TEXT PRIMARY KEY, value TEXT NOT NULL)"
+  },
+  {
+    "type": "table",
+    "name": "tracker_onboarding",
+    "sql": "CREATE TABLE IF NOT EXISTS tracker_onboarding(user_id INTEGER PRIMARY KEY, step TEXT NOT NULL DEFAULT 'welcome', completed INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)"
+  },
+  {
+    "type": "table",
+    "name": "tracker_quiz_answers",
+    "sql": "CREATE TABLE IF NOT EXISTS tracker_quiz_answers(id INTEGER PRIMARY KEY AUTOINCREMENT, session_id INTEGER NOT NULL, question_id INTEGER NOT NULL, subject TEXT NOT NULL DEFAULT '', chapter TEXT NOT NULL DEFAULT '', selected_option TEXT, correct_option TEXT, seconds_taken INTEGER NOT NULL DEFAULT 0, marked_review INTEGER NOT NULL DEFAULT 0)"
+  },
+  {
+    "type": "table",
+    "name": "tracker_quiz_sessions",
+    "sql": "CREATE TABLE IF NOT EXISTS tracker_quiz_sessions(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, created_at TEXT NOT NULL, question_count INTEGER NOT NULL DEFAULT 0, correct INTEGER NOT NULL DEFAULT 0, wrong INTEGER NOT NULL DEFAULT 0, skipped INTEGER NOT NULL DEFAULT 0, score INTEGER NOT NULL DEFAULT 0, accuracy REAL NOT NULL DEFAULT 0, duration_seconds INTEGER NOT NULL DEFAULT 0)"
+  },
+  {
+    "type": "table",
+    "name": "tracker_settings",
+    "sql": "CREATE TABLE IF NOT EXISTS tracker_settings(\n            user_id INTEGER PRIMARY KEY, reminders INTEGER NOT NULL DEFAULT 0,\n            daily_target INTEGER NOT NULL DEFAULT 360, playback REAL NOT NULL DEFAULT 1.5,\n            notes_minutes INTEGER NOT NULL DEFAULT 0, revision_minutes INTEGER NOT NULL DEFAULT 30,\n            last_dm_sent TEXT NOT NULL DEFAULT '', batch_name TEXT NOT NULL DEFAULT 'Yakeen 2.0 2027',\n            start_date TEXT NOT NULL DEFAULT '', target_date TEXT NOT NULL DEFAULT ''\n        , weekly_target INTEGER NOT NULL DEFAULT 0)"
+  },
+  {
+    "type": "table",
+    "name": "tracker_subjects",
+    "sql": "CREATE TABLE IF NOT EXISTS tracker_subjects(\n            id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,\n            name TEXT NOT NULL, teacher TEXT NOT NULL DEFAULT '', UNIQUE(user_id,name)\n        )"
+  },
+  {
+    "type": "table",
+    "name": "tracker_tests",
+    "sql": "CREATE TABLE IF NOT EXISTS tracker_tests(\n            id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,\n            test_date TEXT NOT NULL DEFAULT '', title TEXT NOT NULL DEFAULT '',\n            syllabus TEXT NOT NULL DEFAULT '', done INTEGER NOT NULL DEFAULT 0,\n            created_at TEXT NOT NULL DEFAULT '')"
+  },
+  {
+    "type": "table",
+    "name": "tracker_timetable",
+    "sql": "CREATE TABLE IF NOT EXISTS tracker_timetable(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, weekday INTEGER NOT NULL, start_time TEXT NOT NULL, end_time TEXT NOT NULL, subject TEXT NOT NULL, activity TEXT NOT NULL DEFAULT 'Study')"
+  },
+  {
+    "type": "table",
+    "name": "tracker_users",
+    "sql": "CREATE TABLE IF NOT EXISTS tracker_users(\n            user_id INTEGER PRIMARY KEY, name TEXT NOT NULL DEFAULT '', username TEXT NOT NULL DEFAULT '',\n            created_at TEXT NOT NULL, last_seen TEXT NOT NULL, group_id INTEGER NOT NULL DEFAULT 0\n        )"
+  },
+  {
+    "type": "table",
+    "name": "users",
+    "sql": "CREATE TABLE IF NOT EXISTS users (\n\tid BIGINT NOT NULL, \n\tusername VARCHAR(255), \n\tfirst_name VARCHAR(255), \n\tlast_name VARCHAR(255), \n\tcreated_at DATETIME NOT NULL, \n\tupdated_at DATETIME NOT NULL, \n\tPRIMARY KEY (id)\n)"
+  },
+  {
+    "type": "table",
+    "name": "v27_guard_config",
+    "sql": "CREATE TABLE IF NOT EXISTS v27_guard_config (\n                cfg_key TEXT PRIMARY KEY,\n                cfg_value TEXT NOT NULL,\n                updated_at TEXT NOT NULL\n            )"
+  },
+  {
+    "type": "table",
+    "name": "v27_guard_verified",
+    "sql": "CREATE TABLE IF NOT EXISTS v27_guard_verified (\n                question_id INTEGER PRIMARY KEY,\n                subject TEXT DEFAULT '',\n                chapter TEXT DEFAULT '',\n                verifier_model TEXT DEFAULT '',\n                verified_at TEXT NOT NULL\n            )"
+  },
+  {
+    "type": "index",
+    "name": "idx_library_generation_active",
+    "sql": "CREATE UNIQUE INDEX IF NOT EXISTS idx_library_generation_active\nON library_generation_jobs(subject, chapter)\nWHERE status IN ('queued', 'running')"
+  },
+  {
+    "type": "index",
+    "name": "idx_v27_quar_status",
+    "sql": "CREATE INDEX IF NOT EXISTS idx_v27_quar_status ON quarantine_question_bank(status, subject)"
+  },
+  {
+    "type": "index",
+    "name": "ix_autoquiz_jobs_owner_id",
+    "sql": "CREATE INDEX IF NOT EXISTS ix_autoquiz_jobs_owner_id ON autoquiz_jobs (owner_id)"
+  },
+  {
+    "type": "index",
+    "name": "ix_autoquiz_jobs_status",
+    "sql": "CREATE INDEX IF NOT EXISTS ix_autoquiz_jobs_status ON autoquiz_jobs (status)"
+  },
+  {
+    "type": "index",
+    "name": "ix_bot_messages_chat_id",
+    "sql": "CREATE INDEX IF NOT EXISTS ix_bot_messages_chat_id\n        ON bot_messages (chat_id)"
+  },
+  {
+    "type": "index",
+    "name": "ix_bot_messages_message_id",
+    "sql": "CREATE INDEX IF NOT EXISTS ix_bot_messages_message_id\n        ON bot_messages (message_id)"
+  },
+  {
+    "type": "index",
+    "name": "ix_group_ai_memory_created_at",
+    "sql": "CREATE INDEX IF NOT EXISTS ix_group_ai_memory_created_at ON group_ai_memory (created_at)"
+  },
+  {
+    "type": "index",
+    "name": "ix_group_ai_memory_group_id",
+    "sql": "CREATE INDEX IF NOT EXISTS ix_group_ai_memory_group_id ON group_ai_memory (group_id)"
+  },
+  {
+    "type": "index",
+    "name": "ix_group_ai_memory_user_id",
+    "sql": "CREATE INDEX IF NOT EXISTS ix_group_ai_memory_user_id ON group_ai_memory (user_id)"
+  },
+  {
+    "type": "index",
+    "name": "ix_group_welcome_event_created_at",
+    "sql": "CREATE INDEX IF NOT EXISTS ix_group_welcome_event_created_at ON group_welcome_event (created_at)"
+  },
+  {
+    "type": "index",
+    "name": "ix_group_welcome_event_group_id",
+    "sql": "CREATE INDEX IF NOT EXISTS ix_group_welcome_event_group_id ON group_welcome_event (group_id)"
+  },
+  {
+    "type": "index",
+    "name": "ix_group_welcome_history_group_id",
+    "sql": "CREATE INDEX IF NOT EXISTS ix_group_welcome_history_group_id ON group_welcome_history (group_id)"
+  },
+  {
+    "type": "index",
+    "name": "ix_group_welcome_history_user_id",
+    "sql": "CREATE INDEX IF NOT EXISTS ix_group_welcome_history_user_id ON group_welcome_history (user_id)"
+  },
+  {
+    "type": "index",
+    "name": "ix_member_sticker_username",
+    "sql": "CREATE INDEX IF NOT EXISTS ix_member_sticker_username ON member_sticker_users(chat_id, username)"
+  },
+  {
+    "type": "index",
+    "name": "ix_question_responses_attempt_id",
+    "sql": "CREATE INDEX IF NOT EXISTS ix_question_responses_attempt_id ON question_responses (attempt_id)"
+  },
+  {
+    "type": "index",
+    "name": "ix_question_responses_question_id",
+    "sql": "CREATE INDEX IF NOT EXISTS ix_question_responses_question_id ON question_responses (question_id)"
+  },
+  {
+    "type": "index",
+    "name": "ix_questions_quiz_id",
+    "sql": "CREATE INDEX IF NOT EXISTS ix_questions_quiz_id ON questions (quiz_id)"
+  },
+  {
+    "type": "index",
+    "name": "ix_quiz_attempts_quiz_run_id",
+    "sql": "CREATE INDEX IF NOT EXISTS ix_quiz_attempts_quiz_run_id ON quiz_attempts (quiz_run_id)"
+  },
+  {
+    "type": "index",
+    "name": "ix_quiz_attempts_user_id",
+    "sql": "CREATE INDEX IF NOT EXISTS ix_quiz_attempts_user_id ON quiz_attempts (user_id)"
+  },
+  {
+    "type": "index",
+    "name": "ix_quiz_poll_mappings_question_id",
+    "sql": "CREATE INDEX IF NOT EXISTS ix_quiz_poll_mappings_question_id ON quiz_poll_mappings (question_id)"
+  },
+  {
+    "type": "index",
+    "name": "ix_quiz_poll_mappings_quiz_run_id",
+    "sql": "CREATE INDEX IF NOT EXISTS ix_quiz_poll_mappings_quiz_run_id ON quiz_poll_mappings (quiz_run_id)"
+  },
+  {
+    "type": "index",
+    "name": "ix_quiz_runs_quiz_id",
+    "sql": "CREATE INDEX IF NOT EXISTS ix_quiz_runs_quiz_id ON quiz_runs (quiz_id)"
+  },
+  {
+    "type": "index",
+    "name": "ix_quizzes_target_chat_id",
+    "sql": "CREATE INDEX IF NOT EXISTS ix_quizzes_target_chat_id ON quizzes (target_chat_id)"
+  }
+]

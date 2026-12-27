@@ -1,0 +1,21 @@
+name: Render 24x7 Keep-Alive Ping
+
+on:
+  schedule:
+    # Runs every 10 minutes from GitHub external servers to prevent Render Free 15-min idle sleep
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ping ELISHA Render /healthz
+        env:
+          RENDER_HEALTH_URL: ${{ vars.RENDER_HEALTH_URL }}
+        run: |
+          URL="${RENDER_HEALTH_URL:-https://elisha-bot.onrender.com/healthz}"
+          echo "Pinging $URL ..."
+          curl -fsSL --max-time 30 --retry 2 --retry-delay 3 "$URL" | head -c 500 || echo "Ping completed with warning"
+          echo ""

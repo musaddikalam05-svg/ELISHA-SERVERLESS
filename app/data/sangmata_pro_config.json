@@ -1,0 +1,21 @@
+{
+  "auto_delete_enabled": true,
+  "background_poll_enabled": false,
+  "change_delete_sec": 300,
+  "deleted_delete_sec": 10,
+  "groups": {
+    "-1004424008724": {
+      "added_at": 1795722558.957345,
+      "enabled": true,
+      "title": "\u2728\ud835\ude82\ud835\ude72\ud835\ude77\ud835\ude7e\ud835\ude7b\ud835\ude70\ud835\ude81'\ud835\ude82 \ud835\ude7a\ud835\ude78\ud835\ude7d\ud835\ude76\ud835\ude73\ud835\ude7e\ud835\ude7c \u2728",
+      "topic_id": null
+    }
+  },
+  "poll_interval_sec": 300,
+  "stats": {
+    "changes_today": 2,
+    "day_ist": "2026-12-04",
+    "deleted_today": 0
+  },
+  "version": 2
+}

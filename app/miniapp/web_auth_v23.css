@@ -1,0 +1,491 @@
+/* ✨ELISHA ACADEMY v23.1 — True EdTech Website Experience + Manual DP Upload Studio + Zero Telegram Branding on Web */
+
+/* ============================================================================
+   1) WEBSITE AUTH PORTAL (CLEAN STANDALONE WEB LOGIN — ZERO TELEGRAM MENTIONS)
+   ============================================================================ */
+#v23-web-auth-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9900;
+  background: radial-gradient(circle at 18% 12%, #0e2a47 0%, #091326 48%, #050a18 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  overflow-y: auto;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+}
+#v23-web-auth-overlay.hidden { display: none !important; }
+
+.v23-card {
+  width: 100%;
+  max-width: 440px;
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1.5px solid rgba(56, 189, 248, 0.28);
+  border-radius: 24px;
+  padding: 26px 24px 22px;
+  color: #f8fafc;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.v23-brand { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+.v23-brand-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
+  font-size: 11px; font-weight: 800; letter-spacing: 0.5px;
+  background: rgba(6, 182, 212, 0.16); border: 1px solid rgba(6, 182, 212, 0.38); color: #38bdf8;
+}
+.v23-brand-title { font-size: 24px; font-weight: 900; letter-spacing: -0.3px; color: #ffffff; margin: 0; }
+.v23-brand-sub { font-size: 12.5px; color: #94a3b8; line-height: 1.45; }
+
+.v23-google-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+#v23-google-btn-slot { width: 100%; display: flex; justify-content: center; min-height: 44px; }
+.v23-google-note { font-size: 11.5px; color: #34d399; font-weight: 600; text-align: center; }
+.v23-google-pending {
+  width: 100%; padding: 10px 13px; border-radius: 12px;
+  background: rgba(56, 189, 248, 0.10); border: 1px dashed rgba(56, 189, 248, 0.35);
+  color: #bae6fd; font-size: 12px; text-align: center; line-height: 1.45;
+}
+
+.v23-divider {
+  display: flex; align-items: center; gap: 10px; color: #64748b;
+  font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+}
+.v23-divider::before, .v23-divider::after { content: ""; flex: 1; height: 1px; background: rgba(148, 163, 184, 0.22); }
+
+.v23-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: 13px;
+  background: rgba(2, 6, 23, 0.65); border: 1px solid rgba(148, 163, 184, 0.2);
+}
+.v23-tab {
+  border: none; border-radius: 10px; padding: 9px 10px; font-size: 13px; font-weight: 800;
+  color: #94a3b8; background: transparent; cursor: pointer; transition: all 0.15s ease;
+}
+.v23-tab.active {
+  background: linear-gradient(135deg, #06b6d4, #4f46e5); color: #ffffff;
+  box-shadow: 0 4px 14px rgba(6, 182, 212, 0.3);
+}
+
+.v23-form { display: flex; flex-direction: column; gap: 11px; }
+.v23-field { display: flex; flex-direction: column; gap: 4px; }
+.v23-field label { font-size: 11.5px; font-weight: 800; color: #cbd5e1; }
+.v23-input {
+  width: 100%; padding: 11px 13px; border-radius: 12px;
+  border: 1.5px solid rgba(148, 163, 184, 0.26); background: rgba(2, 6, 23, 0.72);
+  color: #ffffff; font-size: 14px; font-weight: 600; outline: none; box-sizing: border-box;
+}
+.v23-input:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16); }
+.v23-input::placeholder { color: #64748b; }
+
+.v23-safety-hint {
+  padding: 9px 12px; border-radius: 11px;
+  background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.34);
+  color: #6ee7b7; font-size: 11.5px; line-height: 1.45; font-weight: 600;
+}
+.v23-err {
+  padding: 9px 12px; border-radius: 10px;
+  background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(244, 63, 94, 0.42);
+  color: #fda4af; font-size: 12.5px; font-weight: 700;
+}
+.v23-err.hidden { display: none; }
+
+.v23-submit {
+  width: 100%; border: none; border-radius: 13px; padding: 12px 16px;
+  font-size: 14.5px; font-weight: 900; color: #ffffff;
+  background: linear-gradient(135deg, #06b6d4 0%, #4f46e5 100%); cursor: pointer;
+  box-shadow: 0 8px 22px rgba(79, 70, 229, 0.36);
+}
+.v23-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+.v23-foot-note { text-align: center; font-size: 11.5px; color: #64748b; line-height: 1.45; }
+
+/* ============================================================================
+   2) TRUE WEBSITE LAYOUT SHELL (STRICTLY BROWSER ONLY: html.elisha-web-mode)
+   ============================================================================ */
+html.elisha-web-mode body {
+  background: var(--bg) !important;
+  overflow-x: hidden;
+}
+
+/* Hide Mini-App-only Sidebar, Mini-App Topbar & Mobile Bottom Dock on Website! */
+html.elisha-web-mode aside,
+html.elisha-web-mode .sidebar,
+html.elisha-web-mode #sidebar,
+html.elisha-web-mode .topbar,
+html.elisha-web-mode #topbar,
+html.elisha-web-mode .bottom-nav,
+html.elisha-web-mode .mobile-nav,
+html.elisha-web-mode #bottom-nav,
+html.elisha-web-mode .tabbar {
+  display: none !important;
+}
+
+/* Convert App Shell into a Clean Centered Website Canvas */
+html.elisha-web-mode .app-shell,
+html.elisha-web-mode .shell,
+html.elisha-web-mode .layout,
+html.elisha-web-mode .main-col,
+html.elisha-web-mode main {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+html.elisha-web-mode #view-root {
+  max-width: 1180px !important;
+  margin: 0 auto !important;
+  padding: 22px 22px 44px !important;
+  min-height: calc(100vh - 150px);
+}
+
+/* Sticky Modern Website Navigation Bar */
+#v23-web-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 400;
+  width: 100%;
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+}
+
+.v23-nav-inner {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 0 20px;
+  height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.v23-nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  cursor: pointer;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+.v23-nav-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #06b6d4, #4f46e5);
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 900;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+}
+.v23-nav-logo img { width: 100%; height: 100%; object-fit: cover; }
+.v23-nav-bname {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: -0.2px;
+  color: var(--text);
+  line-height: 1.1;
+}
+.v23-nav-bsub {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-top: 1px;
+}
+
+.v23-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  padding: 4px;
+  border-radius: 999px;
+}
+
+.v23-nav-link {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+.v23-nav-link:hover { color: var(--text); background: color-mix(in srgb, var(--primary) 8%, transparent); }
+.v23-nav-link.active {
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 34%, transparent);
+}
+
+.v23-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.v23-nav-ico-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card-2);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.v23-nav-ico-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+.v23-nav-pass-btn {
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+html:not([data-theme="light"]) .v23-nav-pass-btn { color: #fde047; }
+
+.v23-nav-user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 11px 4px 4px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--card-2);
+  cursor: pointer;
+  transition: border-color 0.14s ease;
+}
+.v23-nav-user-pill:hover { border-color: var(--primary); }
+
+.v23-nav-uav {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #06b6d4, #6366f1);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.v23-nav-uav img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.v23-nav-uname {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text);
+  max-width: 110px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v23-web-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid rgba(244, 63, 94, 0.36);
+  background: rgba(244, 63, 94, 0.11);
+  color: #e11d48;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+html:not([data-theme="light"]) .v23-web-logout-btn { color: #fda4af; }
+.v23-web-logout-btn:hover { background: #e11d48; color: #ffffff; border-color: #e11d48; }
+
+/* Responsive Secondary Nav Strip for Tablets / Mobile Browsers */
+.v23-mob-nav-strip {
+  display: none;
+  padding: 7px 12px 9px;
+  border-top: 1px solid var(--border);
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.v23-mob-nav-strip::-webkit-scrollbar { display: none; }
+
+@media (max-width: 960px) {
+  .v23-nav-links { display: none; }
+  .v23-mob-nav-strip { display: flex; }
+  .v23-nav-inner { height: 58px; padding: 0 14px; }
+  .v23-nav-uname { display: none; }
+  html.elisha-web-mode #view-root { padding: 14px 14px 36px !important; }
+}
+
+/* Clean Website Footer */
+#v23-web-footer {
+  border-top: 1px solid var(--border);
+  background: var(--card);
+  margin-top: 28px;
+  padding: 24px 20px;
+}
+.v23-ftr-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.v23-ftr-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.v23-ftr-links button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.v23-ftr-links button:hover { color: var(--primary); }
+
+/* ============================================================================
+   3) MANUAL CUSTOM DP UPLOAD STUDIO (INSIDE PROFILE PICTURE STUDIO MODAL)
+   ============================================================================ */
+.v23-dp-uploader {
+  border-radius: 16px;
+  padding: 14px 15px;
+  background: linear-gradient(135deg, color-mix(in srgb, #06b6d4 11%, var(--card-2)), color-mix(in srgb, #6366f1 10%, var(--card-2)));
+  border: 1.5px solid color-mix(in srgb, #06b6d4 40%, var(--border));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.v23-dp-left {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  flex: 1;
+}
+.v23-dp-preview {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  padding: 2.5px;
+  background: linear-gradient(135deg, #06b6d4, #6366f1);
+  flex-shrink: 0;
+  position: relative;
+}
+.v23-dp-preview-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--text);
+  font-size: 24px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.v23-dp-preview-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.v23-dp-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.v23-dp-btn {
+  border: none;
+  border-radius: 11px;
+  padding: 8px 14px;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.v23-dp-btn.pick {
+  background: linear-gradient(135deg, #06b6d4, #4f46e5);
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgba(79, 70, 229, 0.28);
+}
+.v23-dp-btn.save {
+  background: #10b981;
+  color: #ffffff;
+}
+.v23-dp-btn.remove {
+  background: rgba(244, 63, 94, 0.12);
+  color: #e11d48;
+  border: 1px solid rgba(244, 63, 94, 0.35);
+}
+html:not([data-theme="light"]) .v23-dp-btn.remove { color: #fda4af; }
+
+/* Owner Studio Google Client ID Card */
+.v23-own-gcard {
+  background: var(--card);
+  border: 1.5px solid color-mix(in srgb, #06b6d4 36%, var(--border));
+  border-radius: 18px;
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+
+/* Restored "✦ by 𝓜𝓾𝓼𝓪𝓭𝓭𝓲𝓴" signature styling on Website Navbar, Login & Footer */
+.v23-by-sig {
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  color: #4f46e5 !important;
+  letter-spacing: 0.2px;
+}
+html:not([data-theme="light"]) .v23-by-sig {
+  color: #38bdf8 !important;
+}
+.v23-login-sig {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #38bdf8;
+  letter-spacing: 0.3px;
+  margin-top: -2px;
+}

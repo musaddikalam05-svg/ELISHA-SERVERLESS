@@ -1,0 +1,548 @@
+"""ELISHA Live State Sync v48 Pro — Universal DB + ALL Settings JSON Sync,
+WAL-Safe Checkpointing, Fast Dirty-Check Fingerprinting & Cross-Process Locking."""
+from __future__ import annotations
+
+import gc
+import hashlib
+import json
+import os
+import shutil
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import time
+import zipfile
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import requests
+
+try:
+    import fcntl
+except ImportError:
+    fcntl = None  # type: ignore[assignment]
+
+ROOT = Path(__file__).resolve().parent
+DATA_DIR = ROOT / "data"
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+BACKUP_REPO = (os.environ.get("BACKUP_GH_REPO") or "musaddikalam05-svg/elisha-bot-backup").strip()
+RELEASE_TAG = (os.environ.get("BACKUP_RELEASE_TAG") or "live-state").strip()
+ASSET_NAME = "elisha_live_state.zip"
+
+TRIGGER_FILE = DATA_DIR / ".sync_state_now"
+LOCK_FILE = DATA_DIR / ".sync_state.lock"
+FINGERPRINT_FILE = DATA_DIR / ".sync_state_last_fp.json"
+IST = timezone(timedelta(hours=5, minutes=30))
+
+SKIP_DIRS = {
+    ".git", ".venv", "venv", "__pycache__", "logs", "tmp",
+    "temp_stickers", "generated_study_pdfs", "node_modules",
+    "avatar_cache", "generated_pdfs", "generated_practice_pdfs",
+    ".claude", "migrations", "ncert_reference", "tests", ".sync_work",
+}
+SKIP_SUBSTRINGS = (
+    ".backup", ".bak", ".broken", ".damaged", ".pre371",
+    ".disabled_", ".sync_tmp", ".aikey_tmp_", ".tmp",
+)
+# Static code/schema/UI catalog JSONs that belong to git code (never overwrite with runtime backup)
+STATIC_JSON_EXACT = {
+    "app/db/quiz_bot_schema.json",
+    "app/db/shared_qb_schema.json",
+    "app/group_ui_catalog_v6.json",
+    "app/group_ui_catalog_v7.json",
+    "app/ui_message_catalog.json",
+    "app/handlers/data/batch_syllabi.json",
+}
+# Directories whose mutable .json files are ALWAYS synced as live state
+SETTINGS_JSON_PREFIXES = (
+    "data/",
+    "app/data/",
+    "app/handlers/",
+    "app/rebrand/data/",
+)
+ENV_EXACT = {".env", ".env.rebranding"}
+KEY_NAMES = {
+    ".whisper_secret.key",
+    ".whisper_v2.key",
+}
+
+
+def get_token() -> str:
+    for key in ("BACKUP_GH_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"):
+        val = (os.environ.get(key) or "").strip()
+        if val:
+            return val
+    try:
+        out = subprocess.check_output(["gh", "auth", "token"], text=True, stderr=subprocess.DEVNULL).strip()
+        if out:
+            return out
+    except Exception:
+        pass
+    raise RuntimeError("BACKUP_GH_TOKEN missing (and `gh auth token` unavailable).")
+
+
+def has_token() -> bool:
+    for key in ("BACKUP_GH_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"):
+        if (os.environ.get(key) or "").strip():
+            return True
+    return False
+
+
+def api_headers(token: str) -> dict[str, str]:
+    return {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "elisha-live-state-sync-v48",
+    }
+
+
+def request_instant_sync(reason: str = "db_write") -> bool:
+    """Zero-RAM non-blocking trigger: tells render_start.py supervisor to sync within ~4 seconds."""
+    try:
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "reason": str(reason or "db_write")[:80],
+            "ts": time.time(),
+            "ist": datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S"),
+        }
+        tmp = TRIGGER_FILE.with_suffix(".tmp")
+        tmp.write_text(json.dumps(payload), encoding="utf-8")
+        os.replace(tmp, TRIGGER_FILE)
+        return True
+    except Exception:
+        return False
+
+
+def peek_instant_sync_request() -> dict | None:
+    if not TRIGGER_FILE.is_file():
+        return None
+    try:
+        data = json.loads(TRIGGER_FILE.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return data
+    except Exception:
+        pass
+    try:
+        st = TRIGGER_FILE.stat()
+        return {"reason": "manual_trigger", "ts": st.st_mtime}
+    except Exception:
+        return None
+
+
+def clear_instant_sync_request(max_ts: float | None = None) -> None:
+    try:
+        if not TRIGGER_FILE.is_file():
+            return
+        if max_ts is not None:
+            cur = peek_instant_sync_request()
+            if cur and float(cur.get("ts") or 0) > (max_ts + 0.05):
+                return
+        TRIGGER_FILE.unlink(missing_ok=True)
+    except Exception:
+        pass
+
+
+def is_sqlite_file(path: Path) -> bool:
+    try:
+        with open(path, "rb") as f:
+            return f.read(16) == b"SQLite format 3\x00"
+    except Exception:
+        return False
+
+
+def checkpoint_sqlite_wal(db_path: Path) -> None:
+    if not db_path.is_file() or db_path.stat().st_size <= 0 or not is_sqlite_file(db_path):
+        return
+    wal_path = Path(str(db_path) + "-wal")
+    if not wal_path.exists() or wal_path.stat().st_size == 0:
+        return
+    conn = None
+    try:
+        conn = sqlite3.connect(str(db_path), timeout=8.0)
+        conn.execute("PRAGMA busy_timeout=5000;")
+        conn.execute("PRAGMA wal_checkpoint(PASSIVE);")
+    except Exception:
+        pass
+    finally:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
+
+
+def _malloc_trim_libc() -> None:
+    try:
+        import ctypes
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except Exception:
+        pass
+
+
+def safe_copy_file(src: Path, dst: Path) -> None:
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if src.stat().st_size > 0 and is_sqlite_file(src):
+        checkpoint_sqlite_wal(src)
+        src_conn = None
+        dst_conn = None
+        try:
+            src_conn = sqlite3.connect(str(src), timeout=20.0)
+            src_conn.execute("PRAGMA busy_timeout=15000;")
+            src_conn.execute("PRAGMA cache_size=-1000;")
+            src_conn.execute("PRAGMA mmap_size=0;")
+            dst_conn = sqlite3.connect(str(dst))
+            dst_conn.execute("PRAGMA cache_size=-1000;")
+            dst_conn.execute("PRAGMA mmap_size=0;")
+            with dst_conn:
+                src_conn.backup(dst_conn, pages=64)
+            return
+        except Exception:
+            pass
+        finally:
+            if dst_conn is not None:
+                try:
+                    dst_conn.close()
+                except Exception:
+                    pass
+            if src_conn is not None:
+                try:
+                    src_conn.close()
+                except Exception:
+                    pass
+    shutil.copy2(src, dst)
+
+
+def _is_syncable_json(rel: str, fname: str) -> bool:
+    """True for ALL mutable bot/group/miniapp/rebrand settings JSON files (skips static catalogs & hidden files)."""
+    if not fname.lower().endswith(".json"):
+        return False
+    if fname.startswith("."):
+        return False
+    if rel in STATIC_JSON_EXACT:
+        return False
+    # Root-level settings JSON (e.g. autoleave_settings.json, autoquiz_daily_config.json, menu_access.json, etc.)
+    if "/" not in rel:
+        return True
+    # Live data/config directories
+    for pref in SETTINGS_JSON_PREFIXES:
+        if rel.startswith(pref):
+            return True
+    return False
+
+
+def collect_state_files() -> list[tuple[Path, str]]:
+    items: list[tuple[Path, str]] = []
+
+    home_qb = Path.home() / "elisha_shared_question_bank.db"
+    if home_qb.is_file():
+        items.append((home_qb, "__HOME__/elisha_shared_question_bank.db"))
+
+    for env_name in sorted(ENV_EXACT):
+        p = ROOT / env_name
+        if p.is_file():
+            items.append((p, env_name))
+
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+        for fname in sorted(filenames):
+            low = fname.lower()
+            if any(bad in low for bad in SKIP_SUBSTRINGS):
+                continue
+            if low.endswith(("-wal", "-shm", "-journal")):
+                continue
+            full = Path(dirpath) / fname
+            rel = full.relative_to(ROOT).as_posix()
+            if rel in ENV_EXACT:
+                continue
+            if (
+                low.endswith((".db", ".sqlite", ".sqlite3", ".session"))
+                or fname in KEY_NAMES
+                or _is_syncable_json(rel, fname)
+            ):
+                items.append((full, rel))
+
+    return items
+
+
+def compute_state_fingerprint() -> str:
+    """Ultra-fast metadata fingerprint across ALL DBs, WAL files, sessions & ALL settings JSONs (~3ms)."""
+    h = hashlib.sha256()
+    for src, arcname in collect_state_files():
+        try:
+            st = src.stat()
+            h.update(f"{arcname}|{st.st_size}|{st.st_mtime_ns}\n".encode("utf-8"))
+        except OSError:
+            continue
+        wal = Path(str(src) + "-wal")
+        if wal.is_file():
+            try:
+                wst = wal.stat()
+                h.update(f"{arcname}-wal|{wst.st_size}|{wst.st_mtime_ns}\n".encode("utf-8"))
+            except OSError:
+                pass
+    return h.hexdigest()
+
+
+def _read_last_pushed_fingerprint() -> str:
+    try:
+        if FINGERPRINT_FILE.is_file():
+            d = json.loads(FINGERPRINT_FILE.read_text(encoding="utf-8"))
+            return str(d.get("fp") or "")
+    except Exception:
+        pass
+    return ""
+
+
+def _write_last_pushed_fingerprint(fp: str, reason: str = "") -> None:
+    try:
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "fp": fp,
+            "ts": time.time(),
+            "ist": datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S"),
+            "reason": reason,
+        }
+        tmp = FINGERPRINT_FILE.with_suffix(".tmp")
+        tmp.write_text(json.dumps(payload), encoding="utf-8")
+        os.replace(tmp, FINGERPRINT_FILE)
+    except Exception:
+        pass
+
+
+def _acquire_file_lock():
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    f = open(LOCK_FILE, "a+", encoding="utf-8")
+    if fcntl is not None:
+        fcntl.flock(f.fileno(), fcntl.LOCK_EX)
+    return f
+
+
+def _release_file_lock(f) -> None:
+    try:
+        if fcntl is not None:
+            fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+    except Exception:
+        pass
+    try:
+        f.close()
+    except Exception:
+        pass
+
+
+def get_or_create_release(token: str) -> dict:
+    headers = api_headers(token)
+    url = f"https://api.github.com/repos/{BACKUP_REPO}/releases/tags/{RELEASE_TAG}"
+    r = requests.get(url, headers=headers, timeout=30)
+    if r.status_code == 200:
+        return r.json()
+    if r.status_code != 404:
+        raise RuntimeError(f"Release lookup failed ({r.status_code}): {r.text[:250]}")
+
+    create_url = f"https://api.github.com/repos/{BACKUP_REPO}/releases"
+    payload = {
+        "tag_name": RELEASE_TAG,
+        "name": "ELISHA Live State Sync",
+        "body": "Private Termux <-> Render live state bundle (DBs, ALL settings JSONs, sessions, API keys).",
+    }
+    r2 = requests.post(create_url, headers=headers, json=payload, timeout=30)
+    if r2.status_code not in (200, 201):
+        raise RuntimeError(f"Release create failed ({r2.status_code}): {r2.text[:250]}")
+    return r2.json()
+
+
+def push_state_detailed(*, only_if_changed: bool = False, reason: str = "manual") -> dict:
+    """Pack & push ALL DBs + ALL settings JSONs to GitHub Release with WAL checkpoint & retry."""
+    token = get_token()
+    lock_fh = _acquire_file_lock()
+    try:
+        fp_before = compute_state_fingerprint()
+        if only_if_changed and fp_before == _read_last_pushed_fingerprint():
+            return {"pushed": False, "skipped": True, "reason": "unchanged"}
+
+        files = collect_state_files()
+        if not files:
+            raise RuntimeError("No state files found to push.")
+
+        t0 = time.monotonic()
+        work_root = ROOT / ".sync_work"
+        work_root.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="push_", dir=str(work_root)) as tmp:
+            tmp_dir = Path(tmp)
+            stage_file = tmp_dir / "current_snap.tmp"
+            zip_path = tmp_dir / ASSET_NAME
+
+            counts = {"db": 0, "json": 0, "session": 0, "env_key": 0}
+            with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=4) as zf:
+                for src, arcname in files:
+                    low = arcname.lower()
+                    if low.endswith((".db", ".sqlite", ".sqlite3")):
+                        # Snapshot ONE DB at a time on real disk & delete immediately (zero tmpfs RAM spike!)
+                        safe_copy_file(src, stage_file)
+                        zf.write(stage_file, arcname)
+                        stage_file.unlink(missing_ok=True)
+                        counts["db"] += 1
+                    else:
+                        zf.write(src, arcname)
+                        if low.endswith(".json"):
+                            counts["json"] += 1
+                        elif low.endswith(".session"):
+                            counts["session"] += 1
+                        else:
+                            counts["env_key"] += 1
+
+                meta = {
+                    "pushed_ts": time.time(),
+                    "pushed_ist": datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S IST"),
+                    "reason": reason,
+                    "counts": counts,
+                }
+                zf.writestr("__sync_meta__.json", json.dumps(meta, indent=2))
+
+            size_mb = round(zip_path.stat().st_size / (1024 * 1024), 2)
+            last_err: Exception | None = None
+            for attempt in range(1, 4):
+                try:
+                    rel = get_or_create_release(token)
+                    headers = api_headers(token)
+                    for asset in rel.get("assets", []):
+                        if asset.get("name") == ASSET_NAME:
+                            del_r = requests.delete(asset["url"], headers=headers, timeout=30)
+                            if del_r.status_code not in (200, 204, 404):
+                                raise RuntimeError(f"Old asset delete failed ({del_r.status_code}): {del_r.text[:200]}")
+
+                    upload_url = f"https://uploads.github.com/repos/{BACKUP_REPO}/releases/{rel['id']}/assets?name={ASSET_NAME}"
+                    up_headers = dict(headers)
+                    up_headers["Content-Type"] = "application/zip"
+                    with open(zip_path, "rb") as f:
+                        up_r = requests.post(upload_url, headers=up_headers, data=f, timeout=180)
+                    if up_r.status_code not in (200, 201):
+                        raise RuntimeError(f"Asset upload failed ({up_r.status_code}): {up_r.text[:250]}")
+                    last_err = None
+                    break
+                except Exception as exc:
+                    last_err = exc
+                    if attempt < 3:
+                        time.sleep(2.0 * attempt)
+            if last_err is not None:
+                raise last_err
+
+            fp_after = compute_state_fingerprint()
+            _write_last_pushed_fingerprint(fp_after, reason=reason)
+            elapsed = round(time.monotonic() - t0, 1)
+            print(
+                f"☁️ Synced {len(files)} files ({counts['db']} DBs, {counts['json']} JSON settings, "
+                f"{counts['session']} sessions, {counts['env_key']} keys) [{size_mb:.2f} MB] in {elapsed:.1f}s (reason={reason})",
+                flush=True,
+            )
+            return {
+                "pushed": True,
+                "total": len(files),
+                "counts": counts,
+                "size_mb": size_mb,
+                "elapsed_sec": elapsed,
+                "reason": reason,
+            }
+    finally:
+        _release_file_lock(lock_fh)
+        gc.collect()
+        _malloc_trim_libc()
+
+
+def push_state(*, only_if_changed: bool = False, reason: str = "manual") -> bool:
+    res = push_state_detailed(only_if_changed=only_if_changed, reason=reason)
+    return bool(res.get("pushed"))
+
+
+def pull_state() -> dict:
+    token = get_token()
+    headers = api_headers(token)
+    url = f"https://api.github.com/repos/{BACKUP_REPO}/releases/tags/{RELEASE_TAG}"
+    r = requests.get(url, headers=headers, timeout=30)
+    if r.status_code != 200:
+        raise RuntimeError(f"Live state release not found ({r.status_code}): {r.text[:200]}")
+
+    asset = next((a for a in r.json().get("assets", []) if a.get("name") == ASSET_NAME), None)
+    if not asset:
+        raise RuntimeError(f"Asset {ASSET_NAME} missing in release {RELEASE_TAG}.")
+
+    dl_headers = dict(headers)
+    dl_headers["Accept"] = "application/octet-stream"
+    resp = requests.get(asset["url"], headers=dl_headers, allow_redirects=False, timeout=60)
+    if resp.status_code in (301, 302, 303, 307, 308) and resp.headers.get("Location"):
+        stream_resp = requests.get(resp.headers["Location"], stream=True, timeout=180)
+    else:
+        stream_resp = resp
+    stream_resp.raise_for_status()
+
+    meta: dict = {}
+    work_root = ROOT / ".sync_work"
+    work_root.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="pull_", dir=str(work_root)) as tmp:
+        zip_path = Path(tmp) / ASSET_NAME
+        with open(zip_path, "wb") as f:
+            for chunk in stream_resp.iter_content(chunk_size=1024 * 256):
+                if chunk:
+                    f.write(chunk)
+
+        restored = 0
+        with zipfile.ZipFile(zip_path, "r") as zf:
+            for member in zf.namelist():
+                if member.endswith("/") or member == "data/miniapp_public_url.txt":
+                    continue
+                if member == "__sync_meta__.json":
+                    try:
+                        meta = json.loads(zf.read(member).decode("utf-8"))
+                    except Exception:
+                        pass
+                    continue
+                if member.startswith("__HOME__/"):
+                    dest = Path.home() / member[len("__HOME__/"):]
+                else:
+                    dest = ROOT / member
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                for suffix in ("-wal", "-shm", "-journal"):
+                    stale = Path(str(dest) + suffix)
+                    if stale.exists():
+                        stale.unlink(missing_ok=True)
+                tmp_dest = dest.with_name(dest.name + ".sync_tmp")
+                with zf.open(member) as src, open(tmp_dest, "wb") as dst:
+                    shutil.copyfileobj(src, dst)
+                os.replace(tmp_dest, dest)
+                restored += 1
+
+        size_mb = zip_path.stat().st_size / (1024 * 1024)
+        fp_now = compute_state_fingerprint()
+        _write_last_pushed_fingerprint(fp_now, reason="pulled_on_boot")
+        meta_txt = f" | snapshot={meta.get('pushed_ist', 'legacy')} ({meta.get('reason', '-')})" if meta else ""
+        print(
+            f"✅ Pulled & restored {restored} live state files ({size_mb:.2f} MB) from {BACKUP_REPO}{meta_txt}",
+            flush=True,
+        )
+    gc.collect()
+    _malloc_trim_libc()
+    return meta
+
+
+if __name__ == "__main__":
+    cmd = (sys.argv[1] if len(sys.argv) > 1 else "").strip().lower()
+    reason_arg = (sys.argv[2] if len(sys.argv) > 2 else "cli").strip() or "cli"
+    if cmd == "push":
+        push_state(only_if_changed=False, reason=reason_arg)
+    elif cmd == "push-dirty":
+        pushed = push_state(only_if_changed=True, reason=reason_arg)
+        # Exit code 0 if pushed, 20 if cleanly skipped (unchanged)
+        sys.exit(0 if pushed else 20)
+    elif cmd == "pull":
+        pull_state()
+    elif cmd == "fp":
+        print(compute_state_fingerprint())
+    elif cmd == "list":
+        files = collect_state_files()
+        print(f"Total synced state files: {len(files)}")
+        for _, rel in files:
+            print(" ", rel)
+    else:
+        print("Usage: python sync_state.py [push|push-dirty|pull|fp|list] [reason]")
+        sys.exit(1)

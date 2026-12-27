@@ -1,0 +1,52 @@
+{
+  "-1004417352247": {
+    "bc_scheduled": false,
+    "bc_autotag": false,
+    "premium_enabled": false,
+    "study_tracker": true,
+    "eng_kudos": true,
+    "eng_matching": false,
+    "eng_kill": true,
+    "welcome_delete_last": true,
+    "warn_limit": 5,
+    "warn_punishment": "ban",
+    "welcome_text": "ฅ^•ﻌ•^ฅ ♡ 𝑴𝒆𝒐𝒘𝒅𝒚, {MENTION}  ! 🤩\nWELCOME TO\n\n⭐️ {GROUPNAME} 🦋",
+    "welcome_last_msg_id": 5404,
+    "leave_enabled": true,
+    "raid_protection": false,
+    "leave_text": "👋 {MENTION}  has left the group.",
+    "leave_delete_last": true,
+    "leave_last_msg_id": 22592
+  },
+  "-1004468866831": {
+    "raid_protection": true
+  },
+  "-1004424008724": {
+    "warn_punishment": "ban",
+    "warn_limit": 5,
+    "welcome_text": "ฅ^•ﻌ•^ฅ ♡ 𝑴𝒆𝒐𝒘𝒅𝒚, {MENTION} ! 🎉\n\n🌸WELCOME TO \n\n🎉 {GROUPNAME}  🤌\n➡️  🩺NEET × JEE ⚡️\n🔖 Notes, quizzes & doubt-solving🧊\n\nGrab your books, get comfy & chase that dream! 🧸🥹\n\n₊˚⊹♡ 𝑺𝒕𝒖𝒅𝒚 𝒕𝒐𝒈𝒆𝒕𝒉𝒆𝒓, 𝒔𝒉𝒊𝒏𝒆 𝒕𝒐𝒈𝒆𝒕𝒉𝒆𝒓! ❤️❤️",
+    "welcome_buttons": [
+      [
+        {
+          "type": "url",
+          "text": "📖 𝕊𝕋𝕌𝔻𝕐 𝕄𝔸𝕋𝔼ℝ𝕀𝔸𝕃𝕊",
+          "value": "https://t.me/c/4424008724/98"
+        }
+      ],
+      [
+        {
+          "type": "url",
+          "text": "⭐️ 𝗔𝗟𝗟 𝗗𝗔𝗬 𝗤𝗨𝗜𝗭𝗭𝗘𝗦",
+          "value": "https://t.me/c/4424008724/4048"
+        },
+        {
+          "type": "url",
+          "text": "🔝 𝚀𝚄𝙸𝚉",
+          "value": "https://t.me/c/4424008724/19"
+        }
+      ]
+    ],
+    "welcome_buttons_raw": "📖 𝕊𝕋𝕌𝔻𝕐 𝕄𝔸𝕋𝔼ℝ𝕀𝔸𝕃𝕊 - https://t.me/c/4424008724/98\n ⭐️ 𝗔𝗟𝗟 𝗗𝗔𝗬 𝗤𝗨𝗜𝗭𝗭𝗘𝗦 - https://t.me/c/4424008724/4048 &&  🔝 𝚀𝚄𝙸𝚉 - https://t.me/c/4424008724/19",
+    "welcome_last_msg_id": 250537
+  }
+}

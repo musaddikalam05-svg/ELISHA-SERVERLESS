@@ -1,0 +1,119 @@
+/* ✨ELISHA ACADEMY v27.0 — Dual-AI Smart Guard & Quarantine Bank Console + Clean Math Typography */
+
+.v27-guard-card {
+  background: linear-gradient(145deg, #071226 0%, #0f172a 55%, #161032 100%);
+  border: 1.5px solid rgba(16, 185, 129, 0.38);
+  border-radius: 22px;
+  padding: 18px;
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 14px 34px rgba(2, 6, 23, 0.28);
+  position: relative;
+  overflow: hidden;
+}
+.v27-guard-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 10% 0%, rgba(16, 185, 129, 0.14), transparent 46%),
+    radial-gradient(circle at 90% 100%, rgba(99, 102, 241, 0.16), transparent 46%);
+  pointer-events: none;
+}
+.v27-guard-card > * { position: relative; z-index: 1; }
+
+.v27-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 9px;
+}
+.v27-kpi {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 13px;
+  padding: 10px 12px;
+}
+.v27-kpi-l {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #94a3b8;
+}
+.v27-kpi-v {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 20px;
+  font-weight: 900;
+  margin-top: 2px;
+}
+.v27-kpi-v.emerald { color: #34d399; }
+.v27-kpi-v.amber { color: #fbbf24; }
+.v27-kpi-v.cyan { color: #38bdf8; }
+.v27-kpi-v.rose { color: #fb7185; }
+
+.v27-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.v27-btn {
+  border: none;
+  border-radius: 11px;
+  padding: 8px 13px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  color: #ffffff;
+  background: linear-gradient(135deg, #059669, #0284c7);
+}
+.v27-btn.heal { background: linear-gradient(135deg, #4f46e5, #a855f7); }
+.v27-btn.clean { background: linear-gradient(135deg, #0284c7, #06b6d4); }
+.v27-btn.toggle-off { background: rgba(244, 63, 94, 0.22); border: 1px solid rgba(244, 63, 94, 0.45); color: #fda4af; }
+.v27-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.v27-subj-pills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 7px;
+}
+.v27-sp {
+  background: rgba(2, 6, 23, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 11.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.v27-qlist {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 250px;
+  overflow-y: auto;
+}
+.v27-qitem {
+  background: rgba(2, 6, 23, 0.62);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 11px;
+  padding: 9px 11px;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.v27-st-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.v27-st-badge.promoted { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+.v27-st-badge.quarantined { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+.v27-st-badge.rejected_permanent { background: rgba(244, 63, 94, 0.2); color: #fb7185; }

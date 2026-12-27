@@ -1,0 +1,2170 @@
+{
+  "providers": {
+    "cloudflare": {
+      "active_at": 1796229937.7638772,
+      "active_fp": "f836aebab32d4fb7fd1bd212cbc6ebf6f895163e4c8a90ff48127dd8833c09c6",
+      "active_model": "@cf/meta/llama-3.1-8b-instruct-fast",
+      "active_slot": 1,
+      "calls_today": 12,
+      "day_ist": "2026-12-02",
+      "day_utc": "2026-12-02",
+      "fail_today": 0,
+      "keys": {
+        "f836aebab32d4fb7fd1bd212cbc6ebf6f895163e4c8a90ff48127dd8833c09c6": {
+          "calls_today": 12,
+          "day_ist": "2026-12-02",
+          "day_utc": "2026-12-02",
+          "fail_today": 0,
+          "last_error": "",
+          "last_model": "@cf/meta/llama-3.1-8b-instruct-fast",
+          "last_ok": true,
+          "last_seen": 1796229937.7638772,
+          "last_source": "call",
+          "last_status": 200,
+          "models_quota": {
+            "@cf/meta/llama-3.1-8b-instruct": {
+              "calls_today": 2,
+              "day_utc": "2026-11-28",
+              "last_ok": true,
+              "last_status": 200,
+              "tpd_limit": 200000,
+              "tpd_used": 2237,
+              "updated_at": 1795843818.7025707
+            },
+            "@cf/meta/llama-3.1-8b-instruct-fast": {
+              "calls_today": 12,
+              "day_utc": "2026-12-02",
+              "last_ok": true,
+              "last_status": 200,
+              "tpd_limit": 200000,
+              "tpd_used": 12587,
+              "updated_at": 1796229937.7638772
+            }
+          },
+          "ok_today": 12,
+          "slot": 1,
+          "tokens_today": 12587
+        }
+      },
+      "models_count": 0,
+      "models_sample": [],
+      "ok_today": 12,
+      "tokens_today": 12587
+    },
+    "gemini": {
+      "active_at": 1796405553.1177833,
+      "active_fp": "c35d312c96edae249aea05e647302666a05aa12285fd6d32a60541768000c9cd",
+      "active_model": "gemini-3.5-flash-lite",
+      "active_slot": 7,
+      "calls_pt": 2,
+      "calls_today": 2,
+      "day_ist": "2026-12-04",
+      "day_pt": "2026-12-04",
+      "day_utc": "2026-12-04",
+      "fail_pt": 0,
+      "fail_today": 0,
+      "gemini_models": {
+        "gemini-3.5-flash-lite": {
+          "calls": 2,
+          "fail": 0,
+          "last_429_at": 0.0,
+          "last_error": "",
+          "last_ok": true,
+          "last_ok_at": 1796405553.1177833,
+          "last_seen": 1796405553.1177833,
+          "last_status": 200,
+          "ok": 2,
+          "tokens": 3869
+        }
+      },
+      "keys": {
+        "0933e67b35232eaca549bbc41690022e30e2a602e9cb8cfc4a705bdd3db39e7b": {
+          "calls_pt": 308,
+          "calls_today": 5381,
+          "day_ist": "2026-12-03",
+          "day_pt": "2026-12-03",
+          "day_utc": "2026-12-03",
+          "fail_pt": 234,
+          "fail_today": 5305,
+          "gemini_models": {
+            "gemini-3.5-flash": {
+              "calls": 78,
+              "fail": 78,
+              "last_429_at": 1796287797.7576685,
+              "last_error": "Quota Exceeded (429)",
+              "last_ok": false,
+              "last_ok_at": 0.0,
+              "last_seen": 1796287797.7576685,
+              "last_status": 429,
+              "ok": 0,
+              "tokens": 0
+            },
+            "gemini-3.5-flash-lite": {
+              "calls": 152,
+              "fail": 78,
+              "last_429_at": 0.0,
+              "last_error": "",
+              "last_ok": true,
+              "last_ok_at": 1796302715.52319,
+              "last_seen": 1796302715.52319,
+              "last_status": 200,
+              "ok": 74,
+              "tokens": 90002
+            },
+            "gemini-3.8-flash": {
+              "calls": 78,
+              "fail": 78,
+              "last_429_at": 1796287798.0326805,
+              "last_error": "Quota Exceeded (429)",
+              "last_ok": false,
+              "last_ok_at": 0.0,
+              "last_seen": 1796287798.0326805,
+              "last_status": 429,
+              "ok": 0,
+              "tokens": 0
+            }
+          },
+          "last_error": "",
+          "last_model": "gemini-3.5-flash-lite",
+          "last_ok": true,
+          "last_seen": 1796302715.52319,
+          "last_source": "call",
+          "last_status": 200,
+          "models_quota": {
+            "gemini-3.1-flash-image": {
+              "calls_today": 9,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.1-flash-lite": {
+              "calls_today": 9,
+              "day_utc": "2026-12-02",
+              "last_ok": true,
+              "last_status": 200,
+              "tpd_limit": 200000,
+              "tpd_used": 403,
+              "updated_at": 1796199065.8043292
+            },
+            "gemini-3.1-flash-lite-image": {
+              "calls_today": 9,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.1-flash-lite-preview": {
+              "calls_today": 8,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0,
+              "updated_at": 1796125123.0342708
+            },
+            "gemini-3.5-flash": {
+              "calls_today": 995,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.5-flash-lite": {
+              "calls_today": 1070,
+              "day_utc": "2026-12-03",
+              "last_ok": true,
+              "last_status": 200,
+              "tpd_limit": 200000,
+              "tpd_used": 92235,
+              "updated_at": 1796302715.52319
+            },
+            "gemini-3.6-flash": {
+              "calls_today": 9,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.8-flash": {
+              "calls_today": 1000,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            }
+          },
+          "ok_pt": 74,
+          "ok_today": 76,
+          "slot": 5,
+          "tokens_exact": true,
+          "tokens_pt": 90002,
+          "tokens_today": 92235,
+          "tpm_window": [
+            [
+              1796302715.52,
+              611
+            ]
+          ]
+        },
+        "39cbce7f5e15402f5092b6296300e799120ca617fcc6b1e2694154f602bb219a": {
+          "calls_pt": 1,
+          "calls_today": 1,
+          "day_ist": "2026-12-04",
+          "day_pt": "2026-12-04",
+          "day_utc": "2026-12-04",
+          "fail_pt": 0,
+          "fail_today": 0,
+          "gemini_models": {
+            "gemini-3.5-flash-lite": {
+              "calls": 1,
+              "fail": 0,
+              "last_429_at": 0.0,
+              "last_error": "",
+              "last_ok": true,
+              "last_ok_at": 1796405049.9599264,
+              "last_seen": 1796405049.9599264,
+              "last_status": 200,
+              "ok": 1,
+              "tokens": 1890
+            }
+          },
+          "last_error": "",
+          "last_model": "gemini-3.5-flash-lite",
+          "last_ok": true,
+          "last_seen": 1796405049.9599264,
+          "last_source": "call",
+          "last_status": 200,
+          "models_quota": {
+            "gemini-3.1-flash-image": {
+              "calls_today": 8,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.1-flash-lite": {
+              "calls_today": 10,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 1264,
+              "updated_at": 1796199069.1285715
+            },
+            "gemini-3.1-flash-lite-image": {
+              "calls_today": 9,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.1-flash-lite-preview": {
+              "calls_today": 8,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0,
+              "updated_at": 1796125750.1572263
+            },
+            "gemini-3.5-flash": {
+              "calls_today": 941,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0,
+              "updated_at": 1796043460.6400845
+            },
+            "gemini-3.5-flash-lite": {
+              "calls_today": 1,
+              "day_utc": "2026-12-04",
+              "last_ok": true,
+              "last_status": 200,
+              "tpd_limit": 200000,
+              "tpd_used": 1890,
+              "updated_at": 1796405049.9599264
+            },
+            "gemini-3.6-flash": {
+              "calls_today": 9,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0,
+              "updated_at": 1796043628.1557932
+            },
+            "gemini-3.8-flash": {
+              "calls_today": 935,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            }
+          },
+          "ok_pt": 1,
+          "ok_today": 1,
+          "slot": 6,
+          "tokens_exact": true,
+          "tokens_pt": 1890,
+          "tokens_today": 1890,
+          "tpm_window": [
+            [
+              1796405049.96,
+              1890
+            ]
+          ]
+        },
+        "3be4e232edda6153badaf4f75b8addf7c7eb57e30f69d1d8aad9053b1762fcc9": {
+          "calls_pt": 348,
+          "calls_today": 5167,
+          "day_ist": "2026-12-03",
+          "day_pt": "2026-12-03",
+          "day_utc": "2026-12-03",
+          "fail_pt": 255,
+          "fail_today": 5071,
+          "gemini_models": {
+            "gemini-3.5-flash": {
+              "calls": 85,
+              "fail": 85,
+              "last_429_at": 1796287793.2134614,
+              "last_error": "Quota Exceeded (429)",
+              "last_ok": false,
+              "last_ok_at": 0.0,
+              "last_seen": 1796287793.2134614,
+              "last_status": 429,
+              "ok": 0,
+              "tokens": 0
+            },
+            "gemini-3.5-flash-lite": {
+              "calls": 178,
+              "fail": 85,
+              "last_429_at": 0.0,
+              "last_error": "",
+              "last_ok": true,
+              "last_ok_at": 1796287808.4891403,
+              "last_seen": 1796287808.4891403,
+              "last_status": 200,
+              "ok": 93,
+              "tokens": 129298
+            },
+            "gemini-3.8-flash": {
+              "calls": 85,
+              "fail": 85,
+              "last_429_at": 1796287793.5129037,
+              "last_error": "Quota Exceeded (429)",
+              "last_ok": false,
+              "last_ok_at": 0.0,
+              "last_seen": 1796287793.5129037,
+              "last_status": 429,
+              "ok": 0,
+              "tokens": 0
+            }
+          },
+          "last_error": "",
+          "last_model": "gemini-3.5-flash-lite",
+          "last_ok": true,
+          "last_seen": 1796287808.4891403,
+          "last_source": "call",
+          "last_status": 200,
+          "models_quota": {
+            "gemini-3.1-flash-image": {
+              "calls_today": 8,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.1-flash-lite": {
+              "calls_today": 10,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 1979,
+              "updated_at": 1796199061.6599097
+            },
+            "gemini-3.1-flash-lite-image": {
+              "calls_today": 8,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.1-flash-lite-preview": {
+              "calls_today": 7,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0,
+              "updated_at": 1796131332.0842657
+            },
+            "gemini-3.5-flash": {
+              "calls_today": 972,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0,
+              "updated_at": 1796042801.4307268
+            },
+            "gemini-3.5-flash-lite": {
+              "calls_today": 1069,
+              "day_utc": "2026-12-03",
+              "last_ok": true,
+              "last_status": 200,
+              "tpd_limit": 200000,
+              "tpd_used": 130485,
+              "updated_at": 1796287808.4891403
+            },
+            "gemini-3.6-flash": {
+              "calls_today": 8,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.8-flash": {
+              "calls_today": 973,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            }
+          },
+          "ok_pt": 93,
+          "ok_today": 96,
+          "slot": 3,
+          "tokens_exact": true,
+          "tokens_pt": 129298,
+          "tokens_today": 130485,
+          "tpm_window": [
+            [
+              1796287750.3,
+              1924
+            ],
+            [
+              1796287753.94,
+              1848
+            ],
+            [
+              1796287756.18,
+              1067
+            ],
+            [
+              1796287770.6,
+              1959
+            ],
+            [
+              1796287772.15,
+              2090
+            ],
+            [
+              1796287777.42,
+              1072
+            ],
+            [
+              1796287787.65,
+              1104
+            ],
+            [
+              1796287794.4,
+              972
+            ],
+            [
+              1796287804.9,
+              1919
+            ],
+            [
+              1796287808.25,
+              1921
+            ],
+            [
+              1796287808.49,
+              1948
+            ]
+          ]
+        },
+        "3f7ddab92963313ce251ede10ea4dd09e58deccc42cbbe27c20f00b7a7aaa3e8": {
+          "calls_pt": 336,
+          "calls_today": 4954,
+          "day_ist": "2026-12-03",
+          "day_pt": "2026-12-03",
+          "day_utc": "2026-12-03",
+          "fail_pt": 252,
+          "fail_today": 4867,
+          "gemini_models": {
+            "gemini-3.5-flash": {
+              "calls": 84,
+              "fail": 84,
+              "last_429_at": 1796287561.1395118,
+              "last_error": "Quota Exceeded (429)",
+              "last_ok": false,
+              "last_ok_at": 0.0,
+              "last_seen": 1796287561.1395118,
+              "last_status": 429,
+              "ok": 0,
+              "tokens": 0
+            },
+            "gemini-3.5-flash-lite": {
+              "calls": 168,
+              "fail": 84,
+              "last_429_at": 0.0,
+              "last_error": "",
+              "last_ok": true,
+              "last_ok_at": 1796287804.6786125,
+              "last_seen": 1796287804.6786125,
+              "last_status": 200,
+              "ok": 84,
+              "tokens": 102782
+            },
+            "gemini-3.8-flash": {
+              "calls": 84,
+              "fail": 84,
+              "last_429_at": 1796287561.459427,
+              "last_error": "Quota Exceeded (429)",
+              "last_ok": false,
+              "last_ok_at": 0.0,
+              "last_seen": 1796287561.459427,
+              "last_status": 429,
+              "ok": 0,
+              "tokens": 0
+            }
+          },
+          "last_error": "",
+          "last_model": "gemini-3.5-flash-lite",
+          "last_ok": true,
+          "last_seen": 1796287804.6786125,
+          "last_source": "call",
+          "last_status": 200,
+          "models_quota": {
+            "gemini-3.1-flash-image": {
+              "calls_today": 7,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.1-flash-lite": {
+              "calls_today": 11,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 2143,
+              "updated_at": 1796199014.5134716
+            },
+            "gemini-3.1-flash-lite-image": {
+              "calls_today": 8,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.1-flash-lite-preview": {
+              "calls_today": 9,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 1234,
+              "updated_at": 1796198295.5378096
+            },
+            "gemini-3.5-flash": {
+              "calls_today": 937,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.5-flash-lite": {
+              "calls_today": 1022,
+              "day_utc": "2026-12-03",
+              "last_ok": true,
+              "last_status": 200,
+              "tpd_limit": 200000,
+              "tpd_used": 104146,
+              "updated_at": 1796287804.6786125
+            },
+            "gemini-3.6-flash": {
+              "calls_today": 7,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.8-flash": {
+              "calls_today": 929,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            }
+          },
+          "ok_pt": 84,
+          "ok_today": 87,
+          "slot": 8,
+          "tokens_exact": true,
+          "tokens_pt": 102782,
+          "tokens_today": 104146,
+          "tpm_window": [
+            [
+              1796287763.49,
+              1057
+            ],
+            [
+              1796287780.48,
+              970
+            ],
+            [
+              1796287788.72,
+              1068
+            ],
+            [
+              1796287804.68,
+              1901
+            ]
+          ]
+        },
+        "6055704cc2b3cd652a3beb8383ce41b155a21ca26e3d4aa7fc5ab3452a3a44dc": {
+          "calls_pt": 338,
+          "calls_today": 5486,
+          "day_ist": "2026-12-03",
+          "day_pt": "2026-12-03",
+          "day_utc": "2026-12-03",
+          "fail_pt": 270,
+          "fail_today": 5416,
+          "gemini_models": {
+            "gemini-3.5-flash": {
+              "calls": 90,
+              "fail": 90,
+              "last_429_at": 1796287791.9960356,
+              "last_error": "Quota Exceeded (429)",
+              "last_ok": false,
+              "last_ok_at": 0.0,
+              "last_seen": 1796287791.9960356,
+              "last_status": 429,
+              "ok": 0,
+              "tokens": 0
+            },
+            "gemini-3.5-flash-lite": {
+              "calls": 158,
+              "fail": 90,
+              "last_429_at": 1796287791.719778,
+              "last_error": "Quota Exceeded (429)",
+              "last_ok": false,
+              "last_ok_at": 1796287785.9646392,
+              "last_seen": 1796287791.719778,
+              "last_status": 429,
+              "ok": 68,
+              "tokens": 98743
+            },
+            "gemini-3.8-flash": {
+              "calls": 90,
+              "fail": 90,
+              "last_429_at": 1796287792.313031,
+              "last_error": "Quota Exceeded (429)",
+              "last_ok": false,
+              "last_ok_at": 0.0,
+              "last_seen": 1796287792.313031,
+              "last_status": 429,
+              "ok": 0,
+              "tokens": 0
+            }
+          },
+          "last_error": "Quota Exceeded (429)",
+          "last_model": "gemini-3.8-flash",
+          "last_ok": false,
+          "last_seen": 1796287792.313031,
+          "last_source": "call",
+          "last_status": 429,
+          "models_quota": {
+            "gemini-3.1-flash-image": {
+              "calls_today": 7,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.1-flash-lite": {
+              "calls_today": 10,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 1915,
+              "updated_at": 1796199055.3548603
+            },
+            "gemini-3.1-flash-lite-image": {
+              "calls_today": 8,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.1-flash-lite-preview": {
+              "calls_today": 8,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0,
+              "updated_at": 1796124425.5799978
+            },
+            "gemini-3.5-flash": {
+              "calls_today": 1058,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0,
+              "updated_at": 1796043395.4216683
+            },
+            "gemini-3.5-flash-lite": {
+              "calls_today": 1116,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 100281,
+              "updated_at": 1796287785.9646392
+            },
+            "gemini-3.6-flash": {
+              "calls_today": 8,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.8-flash": {
+              "calls_today": 1049,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            }
+          },
+          "ok_pt": 68,
+          "ok_today": 70,
+          "slot": 2,
+          "tokens_exact": true,
+          "tokens_pt": 98743,
+          "tokens_today": 100281,
+          "tpm_window": [
+            [
+              1796287734.62,
+              660
+            ],
+            [
+              1796287749.61,
+              1676
+            ],
+            [
+              1796287753.55,
+              1733
+            ],
+            [
+              1796287767.75,
+              1947
+            ],
+            [
+              1796287770.67,
+              1677
+            ],
+            [
+              1796287775.51,
+              765
+            ],
+            [
+              1796287785.96,
+              797
+            ]
+          ]
+        },
+        "68bc1a2178652aa3c876f4a91d0f99e4f7c1be6a7c824fe7b0dd4a84f908d5fd": {
+          "calls_pt": 319,
+          "calls_today": 5066,
+          "day_ist": "2026-12-03",
+          "day_pt": "2026-12-03",
+          "day_utc": "2026-12-03",
+          "fail_pt": 237,
+          "fail_today": 4983,
+          "gemini_models": {
+            "gemini-3.5-flash": {
+              "calls": 79,
+              "fail": 79,
+              "last_429_at": 1796287560.2937667,
+              "last_error": "Quota Exceeded (429)",
+              "last_ok": false,
+              "last_ok_at": 0.0,
+              "last_seen": 1796287560.2937667,
+              "last_status": 429,
+              "ok": 0,
+              "tokens": 0
+            },
+            "gemini-3.5-flash-lite": {
+              "calls": 161,
+              "fail": 79,
+              "last_429_at": 0.0,
+              "last_error": "",
+              "last_ok": true,
+              "last_ok_at": 1796287812.6198766,
+              "last_seen": 1796287812.6198766,
+              "last_status": 200,
+              "ok": 82,
+              "tokens": 108681
+            },
+            "gemini-3.8-flash": {
+              "calls": 79,
+              "fail": 79,
+              "last_429_at": 1796287560.5445285,
+              "last_error": "Quota Exceeded (429)",
+              "last_ok": false,
+              "last_ok_at": 0.0,
+              "last_seen": 1796287560.5445285,
+              "last_status": 429,
+              "ok": 0,
+              "tokens": 0
+            }
+          },
+          "last_error": "",
+          "last_model": "gemini-3.5-flash-lite",
+          "last_ok": true,
+          "last_seen": 1796287812.6198766,
+          "last_source": "call",
+          "last_status": 200,
+          "models_quota": {
+            "gemini-3.1-flash-image": {
+              "calls_today": 8,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.1-flash-lite": {
+              "calls_today": 11,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 2760,
+              "updated_at": 1796199128.3927848
+            },
+            "gemini-3.1-flash-lite-image": {
+              "calls_today": 9,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.1-flash-lite-preview": {
+              "calls_today": 8,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0,
+              "updated_at": 1796131243.6982055
+            },
+            "gemini-3.5-flash": {
+              "calls_today": 952,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.5-flash-lite": {
+              "calls_today": 1040,
+              "day_utc": "2026-12-03",
+              "last_ok": true,
+              "last_status": 200,
+              "tpd_limit": 200000,
+              "tpd_used": 109458,
+              "updated_at": 1796287812.6198766
+            },
+            "gemini-3.6-flash": {
+              "calls_today": 9,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.8-flash": {
+              "calls_today": 960,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            }
+          },
+          "ok_pt": 82,
+          "ok_today": 83,
+          "slot": 4,
+          "tokens_exact": true,
+          "tokens_pt": 108681,
+          "tokens_today": 109458,
+          "tpm_window": [
+            [
+              1796287753.23,
+              1930
+            ],
+            [
+              1796287757.31,
+              1964
+            ],
+            [
+              1796287758.14,
+              785
+            ],
+            [
+              1796287772.33,
+              810
+            ],
+            [
+              1796287780.94,
+              1584
+            ],
+            [
+              1796287789.2,
+              758
+            ],
+            [
+              1796287794.85,
+              1060
+            ],
+            [
+              1796287796.22,
+              726
+            ],
+            [
+              1796287811.71,
+              1773
+            ],
+            [
+              1796287812.62,
+              1927
+            ]
+          ]
+        },
+        "772a2607f2986be7b86f44c3f19925058b72d4b6c64998842a52c4f65cc63701": {
+          "calls_pt": 304,
+          "calls_today": 5066,
+          "day_ist": "2026-12-03",
+          "day_pt": "2026-12-03",
+          "day_utc": "2026-12-03",
+          "fail_pt": 246,
+          "fail_today": 5002,
+          "gemini_models": {
+            "gemini-3.5-flash": {
+              "calls": 82,
+              "fail": 82,
+              "last_429_at": 1796287637.5304174,
+              "last_error": "Quota Exceeded (429)",
+              "last_ok": false,
+              "last_ok_at": 0.0,
+              "last_seen": 1796287637.5304174,
+              "last_status": 429,
+              "ok": 0,
+              "tokens": 0
+            },
+            "gemini-3.5-flash-lite": {
+              "calls": 140,
+              "fail": 82,
+              "last_429_at": 0.0,
+              "last_error": "",
+              "last_ok": true,
+              "last_ok_at": 1796287809.2723854,
+              "last_seen": 1796287809.2723854,
+              "last_status": 200,
+              "ok": 58,
+              "tokens": 72345
+            },
+            "gemini-3.8-flash": {
+              "calls": 82,
+              "fail": 82,
+              "last_429_at": 1796287637.874417,
+              "last_error": "Quota Exceeded (429)",
+              "last_ok": false,
+              "last_ok_at": 0.0,
+              "last_seen": 1796287637.874417,
+              "last_status": 429,
+              "ok": 0,
+              "tokens": 0
+            }
+          },
+          "last_error": "",
+          "last_model": "gemini-3.5-flash-lite",
+          "last_ok": true,
+          "last_seen": 1796287809.2723854,
+          "last_source": "call",
+          "last_status": 200,
+          "models_quota": {
+            "gemini-3.1-flash-image": {
+              "calls_today": 8,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.1-flash-lite": {
+              "calls_today": 10,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 1944,
+              "updated_at": 1796199043.416827
+            },
+            "gemini-3.1-flash-lite-image": {
+              "calls_today": 8,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.1-flash-lite-preview": {
+              "calls_today": 10,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 1942,
+              "updated_at": 1796198541.5612493
+            },
+            "gemini-3.5-flash": {
+              "calls_today": 936,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0,
+              "updated_at": 1796043158.040884
+            },
+            "gemini-3.5-flash-lite": {
+              "calls_today": 989,
+              "day_utc": "2026-12-03",
+              "last_ok": true,
+              "last_status": 200,
+              "tpd_limit": 200000,
+              "tpd_used": 73158,
+              "updated_at": 1796287809.2723854
+            },
+            "gemini-3.6-flash": {
+              "calls_today": 8,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.8-flash": {
+              "calls_today": 925,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            }
+          },
+          "ok_pt": 58,
+          "ok_today": 64,
+          "slot": 9,
+          "tokens_exact": true,
+          "tokens_pt": 72345,
+          "tokens_today": 73158,
+          "tpm_window": [
+            [
+              1796287767.95,
+              1993
+            ],
+            [
+              1796287782.28,
+              1318
+            ],
+            [
+              1796287790.18,
+              766
+            ],
+            [
+              1796287804.57,
+              1839
+            ],
+            [
+              1796287809.27,
+              2188
+            ]
+          ]
+        },
+        "c35d312c96edae249aea05e647302666a05aa12285fd6d32a60541768000c9cd": {
+          "calls_pt": 1,
+          "calls_today": 1,
+          "day_ist": "2026-12-04",
+          "day_pt": "2026-12-04",
+          "day_utc": "2026-12-04",
+          "fail_pt": 0,
+          "fail_today": 0,
+          "gemini_models": {
+            "gemini-3.5-flash-lite": {
+              "calls": 1,
+              "fail": 0,
+              "last_429_at": 0.0,
+              "last_error": "",
+              "last_ok": true,
+              "last_ok_at": 1796405553.1177833,
+              "last_seen": 1796405553.1177833,
+              "last_status": 200,
+              "ok": 1,
+              "tokens": 1979
+            }
+          },
+          "last_error": "",
+          "last_model": "gemini-3.5-flash-lite",
+          "last_ok": true,
+          "last_seen": 1796405553.1177833,
+          "last_source": "call",
+          "last_status": 200,
+          "models_quota": {
+            "gemini-3.1-flash-image": {
+              "calls_today": 8,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.1-flash-lite": {
+              "calls_today": 11,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 2070,
+              "updated_at": 1796199071.5146282
+            },
+            "gemini-3.1-flash-lite-image": {
+              "calls_today": 9,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.1-flash-lite-preview": {
+              "calls_today": 8,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0,
+              "updated_at": 1796139953.0687096
+            },
+            "gemini-3.5-flash": {
+              "calls_today": 957,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 887,
+              "updated_at": 1796278254.1498823
+            },
+            "gemini-3.5-flash-lite": {
+              "calls_today": 1,
+              "day_utc": "2026-12-04",
+              "last_ok": true,
+              "last_status": 200,
+              "tpd_limit": 200000,
+              "tpd_used": 1979,
+              "updated_at": 1796405553.1177833
+            },
+            "gemini-3.6-flash": {
+              "calls_today": 9,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0,
+              "updated_at": 1796120842.822051
+            },
+            "gemini-3.8-flash": {
+              "calls_today": 955,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            }
+          },
+          "ok_pt": 1,
+          "ok_today": 1,
+          "slot": 7,
+          "tokens_exact": true,
+          "tokens_pt": 1979,
+          "tokens_today": 1979,
+          "tpm_window": [
+            [
+              1796405553.12,
+              1979
+            ]
+          ]
+        },
+        "d4ebea5cd9d80388ec82a1ed031a6cdc2b974bafdc574da441d46c172daa575c": {
+          "calls_pt": 309,
+          "calls_today": 5359,
+          "day_ist": "2026-12-03",
+          "day_pt": "2026-12-03",
+          "day_utc": "2026-12-03",
+          "fail_pt": 249,
+          "fail_today": 5297,
+          "gemini_models": {
+            "gemini-3.5-flash": {
+              "calls": 83,
+              "fail": 83,
+              "last_429_at": 1796287791.0697901,
+              "last_error": "Quota Exceeded (429)",
+              "last_ok": false,
+              "last_ok_at": 0.0,
+              "last_seen": 1796287791.0697901,
+              "last_status": 429,
+              "ok": 0,
+              "tokens": 0
+            },
+            "gemini-3.5-flash-lite": {
+              "calls": 143,
+              "fail": 83,
+              "last_429_at": 1796287790.7024746,
+              "last_error": "Quota Exceeded (429)",
+              "last_ok": false,
+              "last_ok_at": 1796287784.3309448,
+              "last_seen": 1796287790.7024746,
+              "last_status": 429,
+              "ok": 60,
+              "tokens": 81612
+            },
+            "gemini-3.8-flash": {
+              "calls": 83,
+              "fail": 83,
+              "last_429_at": 1796287791.3949025,
+              "last_error": "Quota Exceeded (429)",
+              "last_ok": false,
+              "last_ok_at": 0.0,
+              "last_seen": 1796287791.3949025,
+              "last_status": 429,
+              "ok": 0,
+              "tokens": 0
+            }
+          },
+          "last_error": "Quota Exceeded (429)",
+          "last_model": "gemini-3.8-flash",
+          "last_ok": false,
+          "last_seen": 1796287791.3949025,
+          "last_source": "call",
+          "last_status": 429,
+          "models_quota": {
+            "gemini-3.1-flash-image": {
+              "calls_today": 7,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.1-flash-lite": {
+              "calls_today": 10,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 1845,
+              "updated_at": 1796199045.285585
+            },
+            "gemini-3.1-flash-lite-image": {
+              "calls_today": 8,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.1-flash-lite-preview": {
+              "calls_today": 8,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0,
+              "updated_at": 1796131208.8354983
+            },
+            "gemini-3.5-flash": {
+              "calls_today": 1013,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0,
+              "updated_at": 1796043382.5509453
+            },
+            "gemini-3.5-flash-lite": {
+              "calls_today": 1072,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 82045,
+              "updated_at": 1796287784.3309448
+            },
+            "gemini-3.6-flash": {
+              "calls_today": 8,
+              "day_utc": "2026-12-02",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            },
+            "gemini-3.8-flash": {
+              "calls_today": 1012,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "tpd_limit": 200000,
+              "tpd_used": 0
+            }
+          },
+          "ok_pt": 60,
+          "ok_today": 62,
+          "slot": 1,
+          "tokens_exact": true,
+          "tokens_pt": 81612,
+          "tokens_today": 82045,
+          "tpm_window": [
+            [
+              1796287733.28,
+              942
+            ],
+            [
+              1796287750.1,
+              1876
+            ],
+            [
+              1796287766.66,
+              1750
+            ],
+            [
+              1796287773.81,
+              1430
+            ],
+            [
+              1796287784.33,
+              1075
+            ]
+          ]
+        }
+      },
+      "models_count": 38,
+      "models_sample": [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-preview-tts",
+        "gemini-flash-latest",
+        "gemini-flash-lite-latest",
+        "gemini-2.5-flash-lite",
+        "gemini-2.5-flash-image",
+        "gemini-3-flash-preview",
+        "gemini-3.1-flash-lite-preview",
+        "gemini-3.1-flash-lite",
+        "gemini-3.1-flash-image-preview"
+      ],
+      "ok_pt": 2,
+      "ok_today": 2,
+      "tokens_pt": 3869,
+      "tokens_today": 3869
+    },
+    "groq": {
+      "active_at": 1796405801.814279,
+      "active_fp": "e46c946ed69123d751b0beab1c69e714fe6704e730a7bb06710f17bfe0cec65d",
+      "active_model": "openai/gpt-oss-120b",
+      "active_slot": 7,
+      "calls_today": 10,
+      "day_ist": "2026-12-04",
+      "day_utc": "2026-12-04",
+      "fail_today": 0,
+      "keys": {
+        "07d81a10c08089445076687bfe9745760a134fe5647a0e001f8881c5242f36ee": {
+          "calls_today": 1,
+          "day_ist": "2026-12-04",
+          "day_utc": "2026-12-04",
+          "fail_today": 0,
+          "last_error": "",
+          "last_model": "openai/gpt-oss-120b",
+          "last_ok": true,
+          "last_seen": 1796405338.03083,
+          "last_source": "call",
+          "last_status": 200,
+          "models_quota": {
+            "openai/gpt-oss-120b": {
+              "calls_today": 1,
+              "day_utc": "2026-12-04",
+              "last_ok": true,
+              "last_status": 200,
+              "rpd_limit": 1000,
+              "rpd_remaining": 999,
+              "rpd_reset_at": 1796405424.43083,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 1836,
+              "tpm_limit": 8000,
+              "tpm_remaining": 5861,
+              "updated_at": 1796405338.03083
+            },
+            "openai/gpt-oss-20b": {
+              "calls_today": 2795,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "rpd_limit": 1000,
+              "rpd_remaining": 976,
+              "rpd_reset_at": 1796298185.6121378,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 122963,
+              "tpm_limit": 8000,
+              "tpm_remaining": 7154,
+              "updated_at": 1796296112.012138
+            },
+            "qwen/qwen3.8-27b": {
+              "calls_today": 1,
+              "day_utc": "2026-11-30",
+              "last_ok": true,
+              "last_status": 200,
+              "rpd_limit": 1000,
+              "rpd_remaining": 999,
+              "rpd_reset_at": 1796027115.5784528,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 2056,
+              "tpm_limit": 8000,
+              "tpm_remaining": 5376,
+              "updated_at": 1796027029.1784527
+            }
+          },
+          "ok_today": 1,
+          "org_id": "org_01m1kerkedev9aav2tfa6efqg5",
+          "probed_at": 1796405338.03083,
+          "retry_after_at": 1796296578.012138,
+          "rpd_limit": 1000,
+          "rpd_model": "openai/gpt-oss-120b",
+          "rpd_remaining": 999,
+          "rpd_reset_at": 1796405424.43083,
+          "rpd_reset_raw": "1m26.4s",
+          "slot": 1,
+          "tokens_today": 1836,
+          "tpm_limit": 8000,
+          "tpm_remaining": 5861,
+          "tpm_reset_at": 1796405354.07283
+        },
+        "29e6a4f0ff70dafac6876ca26c5b1dc4b827197a842830f0c9b89af698c24898": {
+          "calls_today": 1,
+          "day_ist": "2026-12-04",
+          "day_utc": "2026-12-04",
+          "fail_today": 0,
+          "last_error": "",
+          "last_model": "openai/gpt-oss-120b",
+          "last_ok": true,
+          "last_seen": 1796405469.4810555,
+          "last_source": "call",
+          "last_status": 200,
+          "models_quota": {
+            "openai/gpt-oss-120b": {
+              "calls_today": 1,
+              "day_utc": "2026-12-04",
+              "last_ok": true,
+              "last_status": 200,
+              "rpd_limit": 1000,
+              "rpd_remaining": 999,
+              "rpd_reset_at": 1796405555.8810556,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 1310,
+              "tpm_limit": 8000,
+              "tpm_remaining": 6252,
+              "updated_at": 1796405469.4810555
+            },
+            "openai/gpt-oss-20b": {
+              "calls_today": 3004,
+              "day_utc": "2026-12-03",
+              "last_ok": true,
+              "last_status": 200,
+              "rpd_limit": 1000,
+              "rpd_remaining": 981,
+              "rpd_reset_at": 1796297814.8399792,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 125240,
+              "tpm_limit": 8000,
+              "tpm_remaining": 1796,
+              "updated_at": 1796296173.2399793
+            },
+            "qwen/qwen3.8-27b": {
+              "calls_today": 690,
+              "day_utc": "2026-11-28",
+              "last_ok": true,
+              "last_status": 200,
+              "rpd_limit": 1000,
+              "rpd_remaining": 999,
+              "rpd_reset_at": 1795853111.8076193,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 4315,
+              "tpm_limit": 8000,
+              "tpm_remaining": 5406,
+              "updated_at": 1795853025.4076192
+            }
+          },
+          "ok_today": 1,
+          "org_id": "org_01m70cz4j6e16sky2fm2vzee9y",
+          "probed_at": 1796405469.4810555,
+          "retry_after_at": 1796296146.2516985,
+          "rpd_limit": 1000,
+          "rpd_model": "openai/gpt-oss-120b",
+          "rpd_remaining": 999,
+          "rpd_reset_at": 1796405555.8810556,
+          "rpd_reset_raw": "1m26.4s",
+          "slot": 4,
+          "tokens_today": 1310,
+          "tpm_limit": 8000,
+          "tpm_remaining": 6252,
+          "tpm_reset_at": 1796405482.5910554
+        },
+        "2be0e92145bdeb1ed34332a49aca6dc7046c8f32d5a30514213a2de00901c956": {
+          "calls_today": 10427,
+          "day_ist": "2026-12-03",
+          "day_utc": "2026-12-03",
+          "fail_today": 10188,
+          "last_error": "",
+          "last_model": "openai/gpt-oss-120b",
+          "last_ok": true,
+          "last_seen": 1796296169.7997732,
+          "last_source": "call",
+          "last_status": 200,
+          "models_quota": {
+            "openai/gpt-oss-120b": {
+              "calls_today": 2613,
+              "day_utc": "2026-12-03",
+              "last_ok": true,
+              "last_status": 200,
+              "rpd_limit": 1000,
+              "rpd_remaining": 996,
+              "rpd_reset_at": 1796296515.3997731,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 101460,
+              "tpm_limit": 8000,
+              "tpm_remaining": 6609,
+              "updated_at": 1796296169.7997732
+            },
+            "openai/gpt-oss-20b": {
+              "calls_today": 2817,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "rpd_limit": 1000,
+              "rpd_remaining": 981,
+              "rpd_reset_at": 1796297764.8806808,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 128414,
+              "tpm_limit": 8000,
+              "tpm_remaining": 636,
+              "updated_at": 1796296123.280681
+            },
+            "qwen/qwen3.8-27b": {
+              "calls_today": 626,
+              "day_utc": "2026-11-28",
+              "last_ok": true,
+              "last_status": 200,
+              "rpd_limit": 1000,
+              "rpd_remaining": 999,
+              "rpd_reset_at": 1795876138.3479226,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 2113,
+              "tpm_limit": 8000,
+              "tpm_remaining": 5474,
+              "updated_at": 1795876051.9479225
+            }
+          },
+          "ok_today": 239,
+          "org_id": "org_01m72k75xsebg9fv5q9fps0q2f",
+          "probed_at": 1796296169.7997732,
+          "retry_after_at": 1796296128.280681,
+          "rpd_limit": 1000,
+          "rpd_model": "openai/gpt-oss-120b",
+          "rpd_remaining": 996,
+          "rpd_reset_at": 1796296515.3997731,
+          "rpd_reset_raw": "5m45.6s",
+          "slot": 5,
+          "tokens_today": 229874,
+          "tpm_limit": 8000,
+          "tpm_remaining": 6609,
+          "tpm_reset_at": 1796296180.2317731
+        },
+        "5ae709c757ff0d8da8b8af87ccb95517b8f78b086fe236a982e4e09da16e249a": {
+          "calls_today": 1,
+          "day_ist": "2026-12-04",
+          "day_utc": "2026-12-04",
+          "fail_today": 0,
+          "last_error": "",
+          "last_model": "openai/gpt-oss-120b",
+          "last_ok": true,
+          "last_seen": 1796404719.7848692,
+          "last_source": "call",
+          "last_status": 200,
+          "models_quota": {
+            "openai/gpt-oss-120b": {
+              "calls_today": 1,
+              "day_utc": "2026-12-04",
+              "last_ok": true,
+              "last_status": 200,
+              "rpd_limit": 1000,
+              "rpd_remaining": 999,
+              "rpd_reset_at": 1796404806.1848693,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 1215,
+              "tpm_limit": 8000,
+              "tpm_remaining": 6248,
+              "updated_at": 1796404719.7848692
+            },
+            "openai/gpt-oss-20b": {
+              "calls_today": 2804,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "rpd_limit": 1000,
+              "rpd_remaining": 980,
+              "rpd_reset_at": 1796297874.5805354,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 128622,
+              "tpm_limit": 8000,
+              "tpm_remaining": 1199,
+              "updated_at": 1796296146.5805354
+            },
+            "qwen/qwen3.8-27b": {
+              "calls_today": 1,
+              "day_utc": "2026-11-30",
+              "last_ok": true,
+              "last_status": 200,
+              "rpd_limit": 1000,
+              "rpd_remaining": 999,
+              "rpd_reset_at": 1796027086.2571557,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 2064,
+              "tpm_limit": 8000,
+              "tpm_remaining": 5545,
+              "updated_at": 1796026999.8571556
+            }
+          },
+          "ok_today": 1,
+          "org_id": "org_01m3epbh5fep9v7n02nn8449vm",
+          "probed_at": 1796404719.7848692,
+          "retry_after_at": 1796296596.5805354,
+          "rpd_limit": 1000,
+          "rpd_model": "openai/gpt-oss-120b",
+          "rpd_remaining": 999,
+          "rpd_reset_at": 1796404806.1848693,
+          "rpd_reset_raw": "1m26.4s",
+          "slot": 9,
+          "tokens_today": 1215,
+          "tpm_limit": 8000,
+          "tpm_remaining": 6248,
+          "tpm_reset_at": 1796404732.9248693
+        },
+        "820bb42b5be80da44de22a53b91006648732d72433ee94f80185e6de12a5ac5f": {
+          "calls_today": 1,
+          "day_ist": "2026-12-04",
+          "day_utc": "2026-12-04",
+          "fail_today": 0,
+          "last_error": "",
+          "last_model": "openai/gpt-oss-120b",
+          "last_ok": true,
+          "last_seen": 1796405345.8720808,
+          "last_source": "call",
+          "last_status": 200,
+          "models_quota": {
+            "openai/gpt-oss-120b": {
+              "calls_today": 1,
+              "day_utc": "2026-12-04",
+              "last_ok": true,
+              "last_status": 200,
+              "rpd_limit": 1000,
+              "rpd_remaining": 999,
+              "rpd_reset_at": 1796405432.272081,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 2335,
+              "tpm_limit": 8000,
+              "tpm_remaining": 6125,
+              "updated_at": 1796405345.8720808
+            },
+            "openai/gpt-oss-20b": {
+              "calls_today": 2791,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "rpd_limit": 1000,
+              "rpd_remaining": 978,
+              "rpd_reset_at": 1796298013.2053196,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 129093,
+              "tpm_limit": 8000,
+              "tpm_remaining": 6614,
+              "updated_at": 1796296112.4053197
+            },
+            "qwen/qwen3.8-27b": {
+              "calls_today": 1,
+              "day_utc": "2026-11-30",
+              "last_ok": true,
+              "last_status": 200,
+              "rpd_limit": 1000,
+              "rpd_remaining": 999,
+              "rpd_reset_at": 1796027119.4198775,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 2585,
+              "tpm_limit": 8000,
+              "tpm_remaining": 5175,
+              "updated_at": 1796027033.0198774
+            }
+          },
+          "ok_today": 1,
+          "org_id": "org_01m70drexbej7tgv3jf0whny4m",
+          "probed_at": 1796405345.8720808,
+          "retry_after_at": 1796296327.4053197,
+          "rpd_limit": 1000,
+          "rpd_model": "openai/gpt-oss-120b",
+          "rpd_remaining": 999,
+          "rpd_reset_at": 1796405432.272081,
+          "rpd_reset_raw": "1m26.4s",
+          "slot": 2,
+          "tokens_today": 2335,
+          "tpm_limit": 8000,
+          "tpm_remaining": 6125,
+          "tpm_reset_at": 1796405359.9340808
+        },
+        "9c501a2b1ca66f1551f34c542f2056c0d393e6a443d8163cf79db80621444b6e": {
+          "calls_today": 10202,
+          "day_ist": "2026-12-03",
+          "day_utc": "2026-12-03",
+          "fail_today": 9961,
+          "last_error": "",
+          "last_model": "openai/gpt-oss-20b",
+          "last_ok": true,
+          "last_seen": 1796296154.6437995,
+          "last_source": "call",
+          "last_status": 200,
+          "models_quota": {
+            "openai/gpt-oss-120b": {
+              "calls_today": 2568,
+              "day_utc": "2026-12-03",
+              "last_ok": true,
+              "last_status": 200,
+              "rpd_limit": 1000,
+              "rpd_remaining": 990,
+              "rpd_reset_at": 1796297008.4703166,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 124737,
+              "tpm_limit": 8000,
+              "tpm_remaining": 3269,
+              "updated_at": 1796296144.4703166
+            },
+            "openai/gpt-oss-20b": {
+              "calls_today": 2757,
+              "day_utc": "2026-12-03",
+              "last_ok": true,
+              "last_status": 200,
+              "rpd_limit": 1000,
+              "rpd_remaining": 995,
+              "rpd_reset_at": 1796296586.6437995,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 119106,
+              "tpm_limit": 8000,
+              "tpm_remaining": 6539,
+              "updated_at": 1796296154.6437995
+            },
+            "qwen/qwen3.8-27b": {
+              "calls_today": 1,
+              "day_utc": "2026-11-30",
+              "last_ok": true,
+              "last_status": 200,
+              "rpd_limit": 1000,
+              "rpd_remaining": 999,
+              "rpd_reset_at": 1796027090.2518818,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 2593,
+              "tpm_limit": 8000,
+              "tpm_remaining": 5266,
+              "updated_at": 1796027003.8518817
+            }
+          },
+          "ok_today": 241,
+          "org_id": "org_01m74fty3ees0rb8125cx6kv56",
+          "probed_at": 1796296154.6437995,
+          "retry_after_at": 1796287926.8914754,
+          "rpd_limit": 1000,
+          "rpd_model": "openai/gpt-oss-20b",
+          "rpd_remaining": 995,
+          "rpd_reset_at": 1796296586.6437995,
+          "rpd_reset_raw": "7m12s",
+          "slot": 10,
+          "tokens_today": 243843,
+          "tpm_limit": 8000,
+          "tpm_remaining": 6539,
+          "tpm_reset_at": 1796296165.6007996
+        },
+        "a3d29182807fdb76034df69eb345833ff6d8f1f674d387fe46116577ebdd5418": {
+          "calls_today": 1,
+          "day_ist": "2026-12-04",
+          "day_utc": "2026-12-04",
+          "fail_today": 0,
+          "last_error": "",
+          "last_model": "openai/gpt-oss-120b",
+          "last_ok": true,
+          "last_seen": 1796404717.439334,
+          "last_source": "call",
+          "last_status": 200,
+          "models_quota": {
+            "openai/gpt-oss-120b": {
+              "calls_today": 1,
+              "day_utc": "2026-12-04",
+              "last_ok": true,
+              "last_status": 200,
+              "rpd_limit": 1000,
+              "rpd_remaining": 999,
+              "rpd_reset_at": 1796404803.839334,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 1823,
+              "tpm_limit": 8000,
+              "tpm_remaining": 5905,
+              "updated_at": 1796404717.439334
+            },
+            "openai/gpt-oss-20b": {
+              "calls_today": 2785,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "rpd_limit": 1000,
+              "rpd_remaining": 1000,
+              "rpd_reset_at": 1796287619.0648894,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 110335,
+              "tpm_limit": 8000,
+              "tpm_remaining": 8000,
+              "updated_at": 1796287559.0648894
+            },
+            "qwen/qwen3.8-27b": {
+              "calls_today": 625,
+              "day_utc": "2026-11-28",
+              "last_ok": true,
+              "last_status": 200,
+              "rpd_limit": 1000,
+              "rpd_remaining": 999,
+              "rpd_reset_at": 1795876160.4531476,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 2075,
+              "tpm_limit": 8000,
+              "tpm_remaining": 5247,
+              "updated_at": 1795876074.0531476
+            }
+          },
+          "ok_today": 1,
+          "org_id": "org_01m3ecd0j4ehjr3mytb3gzvape",
+          "probed_at": 1796404717.439334,
+          "retry_after_at": 1796287562.0648894,
+          "rpd_limit": 1000,
+          "rpd_model": "openai/gpt-oss-120b",
+          "rpd_remaining": 999,
+          "rpd_reset_at": 1796404803.839334,
+          "rpd_reset_raw": "1m26.4s",
+          "slot": 8,
+          "tokens_today": 1823,
+          "tpm_limit": 8000,
+          "tpm_remaining": 5905,
+          "tpm_reset_at": 1796404733.1513338
+        },
+        "a515f5e4d50254efcd09d1e2ff5094d6ea54fa7994f992cdbb77e885083e7ba4": {
+          "calls_today": 2,
+          "day_ist": "2026-12-04",
+          "day_utc": "2026-12-04",
+          "fail_today": 0,
+          "last_error": "",
+          "last_model": "openai/gpt-oss-120b",
+          "last_ok": true,
+          "last_seen": 1796405411.3871782,
+          "last_source": "call",
+          "last_status": 200,
+          "models_quota": {
+            "openai/gpt-oss-120b": {
+              "calls_today": 1,
+              "day_utc": "2026-12-04",
+              "last_ok": true,
+              "last_status": 200,
+              "rpd_limit": 1000,
+              "rpd_remaining": 999,
+              "rpd_reset_at": 1796405497.7871783,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 2423,
+              "tpm_limit": 8000,
+              "tpm_remaining": 5781,
+              "updated_at": 1796405411.3871782
+            },
+            "openai/gpt-oss-20b": {
+              "calls_today": 2821,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "rpd_limit": 1000,
+              "rpd_remaining": 976,
+              "rpd_reset_at": 1796298186.4035075,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 128393,
+              "tpm_limit": 8000,
+              "tpm_remaining": 3996,
+              "updated_at": 1796296112.8035076
+            },
+            "qwen/qwen3.8-27b": {
+              "calls_today": 1,
+              "day_utc": "2026-12-04",
+              "last_ok": true,
+              "last_status": 200,
+              "rpd_limit": 1000,
+              "rpd_remaining": 999,
+              "rpd_reset_at": 1796405429.3042328,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 2824,
+              "tpm_limit": 8000,
+              "tpm_remaining": 5711,
+              "updated_at": 1796405342.9042327
+            }
+          },
+          "ok_today": 2,
+          "org_id": "org_01m32gsbp2ee6vmmfv1jpqavks",
+          "probed_at": 1796405411.3871782,
+          "retry_after_at": 1796296312.8035076,
+          "rpd_limit": 1000,
+          "rpd_model": "openai/gpt-oss-120b",
+          "rpd_remaining": 999,
+          "rpd_reset_at": 1796405497.7871783,
+          "rpd_reset_raw": "1m26.4s",
+          "slot": 3,
+          "tokens_today": 5247,
+          "tpm_limit": 8000,
+          "tpm_remaining": 5781,
+          "tpm_reset_at": 1796405428.0291781
+        },
+        "e0bb2dba62500e958f22f78385744c5285aaaf6114dcca4d13b10015b44a5c39": {
+          "calls_today": 1,
+          "day_ist": "2026-12-04",
+          "day_utc": "2026-12-04",
+          "fail_today": 0,
+          "last_error": "",
+          "last_model": "openai/gpt-oss-120b",
+          "last_ok": true,
+          "last_seen": 1796405800.2037902,
+          "last_source": "call",
+          "last_status": 200,
+          "models_quota": {
+            "openai/gpt-oss-120b": {
+              "calls_today": 1,
+              "day_utc": "2026-12-04",
+              "last_ok": true,
+              "last_status": 200,
+              "rpd_limit": 1000,
+              "rpd_remaining": 999,
+              "rpd_reset_at": 1796405886.6037903,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 1792,
+              "tpm_limit": 8000,
+              "tpm_remaining": 5908,
+              "updated_at": 1796405800.2037902
+            },
+            "openai/gpt-oss-20b": {
+              "calls_today": 2778,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "rpd_limit": 1000,
+              "rpd_remaining": 1000,
+              "rpd_reset_at": 1796287618.609501,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 108977,
+              "tpm_limit": 8000,
+              "tpm_remaining": 8000,
+              "updated_at": 1796287558.609501
+            },
+            "qwen/qwen3.8-27b": {
+              "calls_today": 625,
+              "day_utc": "2026-11-28",
+              "last_ok": true,
+              "last_status": 200,
+              "rpd_limit": 1000,
+              "rpd_remaining": 999,
+              "rpd_reset_at": 1795876143.7097313,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 2081,
+              "tpm_limit": 8000,
+              "tpm_remaining": 5195,
+              "updated_at": 1795876057.3097312
+            }
+          },
+          "ok_today": 1,
+          "org_id": "org_01m72kdvwhe1rs2c9np15ts9x6",
+          "probed_at": 1796405800.2037902,
+          "retry_after_at": 1796287589.609501,
+          "rpd_limit": 1000,
+          "rpd_model": "openai/gpt-oss-120b",
+          "rpd_remaining": 999,
+          "rpd_reset_at": 1796405886.6037903,
+          "rpd_reset_raw": "1m26.4s",
+          "slot": 6,
+          "tokens_today": 1792,
+          "tpm_limit": 8000,
+          "tpm_remaining": 5908,
+          "tpm_reset_at": 1796405815.8937902
+        },
+        "e46c946ed69123d751b0beab1c69e714fe6704e730a7bb06710f17bfe0cec65d": {
+          "calls_today": 2,
+          "day_ist": "2026-12-04",
+          "day_utc": "2026-12-04",
+          "fail_today": 0,
+          "last_error": "",
+          "last_model": "openai/gpt-oss-120b",
+          "last_ok": true,
+          "last_seen": 1796405801.814279,
+          "last_source": "call",
+          "last_status": 200,
+          "models_quota": {
+            "openai/gpt-oss-120b": {
+              "calls_today": 2,
+              "day_utc": "2026-12-04",
+              "last_ok": true,
+              "last_status": 200,
+              "rpd_limit": 1000,
+              "rpd_remaining": 999,
+              "rpd_reset_at": 1796405888.2142792,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 2029,
+              "tpm_limit": 8000,
+              "tpm_remaining": 6091,
+              "updated_at": 1796405801.814279
+            },
+            "openai/gpt-oss-20b": {
+              "calls_today": 2782,
+              "day_utc": "2026-12-03",
+              "last_ok": false,
+              "last_status": 429,
+              "rpd_limit": 1000,
+              "rpd_remaining": 1000,
+              "rpd_reset_at": 1796287619.4681365,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 111368,
+              "tpm_limit": 8000,
+              "tpm_remaining": 8000,
+              "updated_at": 1796287559.4681365
+            },
+            "qwen/qwen3.8-27b": {
+              "calls_today": 625,
+              "day_utc": "2026-11-28",
+              "last_ok": true,
+              "last_status": 200,
+              "rpd_limit": 1000,
+              "rpd_remaining": 999,
+              "rpd_reset_at": 1795876157.3948548,
+              "source": "call",
+              "tpd_limit": 200000,
+              "tpd_used": 1546,
+              "tpm_limit": 8000,
+              "tpm_remaining": 5480,
+              "updated_at": 1795876070.9948547
+            }
+          },
+          "ok_today": 2,
+          "org_id": "org_01m1kn9fk3evj97mh86wakqxzf",
+          "probed_at": 1796405801.814279,
+          "retry_after_at": 1796287576.4681365,
+          "rpd_limit": 1000,
+          "rpd_model": "openai/gpt-oss-120b",
+          "rpd_remaining": 999,
+          "rpd_reset_at": 1796405888.2142792,
+          "rpd_reset_raw": "1m26.4s",
+          "slot": 7,
+          "tokens_today": 2029,
+          "tpm_limit": 8000,
+          "tpm_remaining": 6091,
+          "tpm_reset_at": 1796405816.131279
+        }
+      },
+      "models_count": 11,
+      "models_sample": [
+        "allam-2-7b",
+        "canopylabs/orpheus-arabic-saudi",
+        "canopylabs/orpheus-v1-english",
+        "meta-llama/llama-prompt-guard-2-22m",
+        "meta-llama/llama-prompt-guard-2-86m",
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b",
+        "openai/gpt-oss-safeguard-20b",
+        "qwen/qwen3.8-27b",
+        "whisper-large-v3",
+        "whisper-large-v3-turbo"
+      ],
+      "ok_today": 10,
+      "tokens_today": 17587
+    }
+  },
+  "version": 3
+}

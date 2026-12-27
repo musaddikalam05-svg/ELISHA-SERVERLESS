@@ -1,0 +1,8 @@
+{
+  "blk:-1004417352247:block_bots": {
+    "active": true,
+    "penalty": "off",
+    "exempt_admin": true,
+    "remove_bot": true
+  }
+}
