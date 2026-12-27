@@ -97,7 +97,7 @@ function payload(row) {
 function sessionSummary(row) {
   const p = payload(row);
   const correct = Number(p.correct_count || 0), wrong = Number(p.wrong_count || 0);
-  const total = p.question_ids?.length || p.questions?.length || p.count || correct+wrong+Number(p.skipped_count || 0);
+  const total = p.question_ids?.length || p.questions?.length || p.count || p.total_questions || correct+wrong+Number(p.skipped_count || 0);
   const finished_at = new Date(row.updatedAt * 1000).toISOString();
   return { session_id: row.sessionId, sessionId: row.sessionId, status: row.status, title: p.title || 'Practice Session',
     mode: p.mode || 'practice', subject: p.subject || 'Mixed', subjects: p.subjects || [], chapters: p.chapters || [],
@@ -110,7 +110,13 @@ function sessionSummary(row) {
 export async function readSessions(uid, limit) {
   const rows = await db.select().from(miniappSessions).where(eq(miniappSessions.userId, uid))
     .orderBy(desc(miniappSessions.updatedAt)).limit(limit).all();
-  return rows.map(sessionSummary);
+  if (rows.length) return rows.map(sessionSummary);
+  // Older migration wrote summary-only history into KV.
+  const legacy=await kv.get('elisha:ma_recent_prac:'+uid);
+  return (Array.isArray(legacy)?legacy:[]).slice(0,limit).map(r=>({
+    ...r,session_id:String(r.session_id || r.id),total:r.total || r.total_questions || 0,
+    total_questions:r.total || r.total_questions || 0,legacy_summary_only:true
+  }));
 }
 
 export async function handleStudentExtraRoute({ route, method, body, query, uid, owner, profile, normalizeQ }) {

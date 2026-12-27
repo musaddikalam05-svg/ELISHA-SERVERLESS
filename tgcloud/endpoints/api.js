@@ -1,5 +1,6 @@
+import { importLegacyUsers } from '../lib/legacy_import.js';
 import { studyPdfResult } from '../lib/study_pdf.js';
-import { db, kv, EndpointError } from 'sdk';
+import { db, kv, cache, EndpointError } from 'sdk';
 import { eq, and } from 'sdk/db';
 import {
   miniappUsers,
@@ -335,6 +336,7 @@ export default async function (input, ctx) {
       route.startsWith('/api/v53/notifications/news') || route === '/api/v24/pay/owner_tap')) {
     throw new EndpointError('Owner access required', { code: 'FORBIDDEN' });
   }
+  if (route === '/api/owner/import-legacy-users') return importLegacyUsers(uid,method,body);
   if (route === '/api/owner/study_pdf') return studyPdfResult(uid,String(query.id || body.id || ''));
   if (route === '/api/v24/pay/owner_tap') return confirmPayment(true,query);
   if (route === '/api/v24/pay/upi_webhook') {
@@ -381,9 +383,10 @@ export default async function (input, ctx) {
 
   const customKey = `elisha:custom_tests:${uid}`;
   const customTests = async () => await kv.get(customKey) || [];
-  const testsForUser = async () => [
-    ...await customTests(), ...await db.select().from(mockTests).limit(50).all(),
-  ];
+  const testsForUser = async () => {
+    const [custom, stored] = await Promise.all([customTests(),db.select().from(mockTests).limit(50).all()]);
+    return [...custom,...stored];
+  };
   const lookupTest = async id => id.startsWith('ps_')
     ? (await customTests()).find(t => t.id === id)
     : db.select().from(mockTests).where(eq(mockTests.id,id)).get();
@@ -397,11 +400,17 @@ export default async function (input, ctx) {
   // ── /api/bootstrap & /api/boot ──
   if (route === '/api/bootstrap' || route === '/api/boot' || action === 'bootstrap' || (!route && !action)) {
     const ist = getIstParts();
-    const [qb, tests, settings, savedRows, grpUser, ansStats, qotdBase, myQotdAtt, qotdWho, lockSt, recPrac, cbtAtts] = await Promise.all([
-      getQbSummary(),
+    const [qb, tests, settings, savedRows, grpUser, ansStats, qotdBase, myQotdAtt, qotdWho, lockSt, recPrac, cbtAtts, storeItems] = await Promise.all([
+      (async () => {
+        const saved=await cache.get('miniapp:qb_summary');
+        if(saved)return saved;
+        const summary=await getQbSummary();
+        await cache.set('miniapp:qb_summary',summary,{ttl:30});
+        return summary;
+      })(),
       testsForUser(),
       db.select().from(appSettings).all().catch(() => []),
-      db.select().from(miniappSavedQuestions).where(eq(miniappSavedQuestions.userId, uid)).all().catch(() => []),
+      db.get('SELECT COUNT(*) AS count FROM miniapp_saved_questions WHERE user_id = :uid', {':uid':uid}).then(r=>({length:Number(r?.count || 0)})),
       db.select().from(users).where(eq(users.id, uid)).get().catch(() => null),
       loadUserAnsStats(uid),
       getOrCreateDailyQotd(ist),
@@ -410,6 +419,7 @@ export default async function (input, ctx) {
       getUserLockStatus(uid, false),
       readSessions(uid, 8),
       kv.get(CBT_ATTEMPTS_KEY(uid)).catch(() => null),
+      getStoreItems(),
     ]);
     const cfg = parseSettingsRows(settings);
 
@@ -469,7 +479,7 @@ export default async function (input, ctx) {
       settings: cfg,
       maintenance: Boolean(cfg.maintenance_mode && !owner),
       maintenance_message: cfg.maintenance_message || '',
-      featured_store: (await getStoreItems()).filter(item => item.is_featured && !item.is_locked).slice(0, 4),
+      featured_store: storeItems.filter(item => item.is_featured && !item.is_locked).slice(0, 4),
       focus_areas: Object.entries(ansStats.bySubj).filter(([,s]) => s.tot > s.cor)
         .map(([subject,s]) => ({ subject, answered: s.tot, accuracy: Math.round(100*s.cor/s.tot) }))
         .sort((a,b) => a.accuracy-b.accuracy).slice(0, 5),

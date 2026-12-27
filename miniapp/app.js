@@ -391,13 +391,13 @@
     root.innerHTML = `<div class="loader-wrap"><div class="spinner"></div></div>`;
     try {
       if (!S.boot || tab === "home" || tab === "profile") {
-        const ok = await refreshBoot(!!S.boot);
+        const ok = await refreshBoot(false);
         if (!ok) return;
       }
       triggerPageAnim($("view-root"));
       if (tab === "home") renderHome();
       else if (tab === "practice") { S.practiceCatalog = await api("/api/practice/catalog"); renderPractice(); }
-      else if (tab === "tests") { S.testsData = await api("/api/tests"); renderTests(); }
+      else if (tab === "tests") { if (S.boot?.user?.is_owner) await window.__ELISHA_LOAD_FEATURE__?.("syllabus"); S.testsData = await api("/api/tests"); renderTests(); }
       else if (tab === "store") {
         const r = await api(`/api/store?category=${encodeURIComponent(S.storeCat)}&subject=${encodeURIComponent(S.storeSub)}&q=${encodeURIComponent(S.storeQ)}`);
         S.storeItems = r.items || [];
@@ -6024,6 +6024,8 @@
   }
 
   (function instantTurboInit() {
+    if ($("view-root")) $("view-root").innerHTML = '<div class="card stack" aria-busy="true"><h2>ELISHA Academy</h2><p class="muted">Loading your study dashboard…</p><div class="spinner"></div></div>';
+    requestAnimationFrame(() => window.__ELISHA_HIDE_SPLASH__?.());
     const cached = typeof window.__ELISHA_GET_CACHED_BOOT__ === "function" ? window.__ELISHA_GET_CACHED_BOOT__() : null;
     const lockOn = !!(cached && cached.lock_status && cached.lock_status.enabled);
     if (cached && !cached.maintenance && !lockOn) {

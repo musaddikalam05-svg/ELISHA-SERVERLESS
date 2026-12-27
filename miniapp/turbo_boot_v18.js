@@ -26,7 +26,7 @@
     if (!force && _lastBoot && (now - _lastBootTs) < 4000) {
       return Promise.resolve(_lastBoot);
     }
-    if (!force && _inflightBoot) {
+    if (_inflightBoot) {
       return _inflightBoot;
     }
     _inflightBoot = fetch("/api/bootstrap", { method: "GET", headers: _authHeaders() })
@@ -58,7 +58,7 @@
       // Expire local snapshot after 12 hours or if user switched Telegram account
       if (Date.now() - (parsed.ts || 0) > 12 * 3600 * 1000) return null;
       const tgUid = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : null;
-      if (tgUid && Number(parsed.data.user.user_id) !== Number(tgUid)) return null;
+      if (!tgUid || Number(parsed.data.user.user_id) !== Number(tgUid)) return null;
       return parsed.data;
     } catch (_) {
       return null;
