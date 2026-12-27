@@ -902,15 +902,18 @@ export async function handleUiCloneP1SettingsCallback(cq) {
       if (act === 'text') {
         const g = await db.select().from(groups).where(eq(groups.id, cid)).get().catch(() => null);
         const nxt = !(g ? Boolean(g.aiEnabled) : true);
+        if (!await enforceToggleLock(cq, cid, 'chatty:text', 'Chatty AI (Text)', nxt)) return true;
         await safeRun(db.update(groups).set({ aiEnabled: nxt }).where(eq(groups.id, cid)));
         await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Master Text AI ${nxt ? 'ON 🟢' : 'OFF 🔴'}` }).catch(() => {});
       } else if (['groupchatty', 'roastmode', 'flirtmode', 'ultraflirtmode'].includes(act)) {
         const cur = (await getGroupSetting(cid, 'ai_personality', 'neutral')) || 'neutral';
         const nxt = cur === act ? 'neutral' : act;
+        if (!await enforceToggleLock(cq, cid, `chatty:${act}`, `Chatty AI (${act.replaceAll('_', ' ').replace(/\b\w/g, c => c.toUpperCase())})`, nxt === act)) return true;
         await setGroupSetting(cid, 'ai_personality', nxt);
         await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Personality → ${nxt.toUpperCase()}` }).catch(() => {});
       } else if (['jumpin', 'jumpinnudge', 'jumpin_nudge'].includes(act)) {
         const cur = parseBoolSetting(await getGroupSetting(cid, `ai_${act}`, '0'), false);
+        if (!await enforceToggleLock(cq, cid, `chatty:${act}`, `Chatty AI (${act.replaceAll('_', ' ').replace(/\b\w/g, c => c.toUpperCase())})`, !cur)) return true;
         await setGroupSetting(cid, `ai_${act}`, cur ? '0' : '1');
         await api.answerCallbackQuery({ callback_query_id: cq.id, text: `${act}: ${!cur ? 'ON 🟢' : 'OFF'}` }).catch(() => {});
       }

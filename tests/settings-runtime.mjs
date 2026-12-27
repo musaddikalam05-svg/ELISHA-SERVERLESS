@@ -182,3 +182,11 @@ await verify('Night/Class mutations reject members at callback entry',async()=>{
   assert(!logs.some(l=>l.m==='editMessageText'||l.m==='sendMessage'));
  }
 });
+await verify('Advanced and Chatty member callbacks deny before mutation',async()=>{
+ for(const data of ['adv:'+group+':tog:block_links:checks','adv:'+group+':perm:permission_messages','chatty_action:'+group+':text','chatty_action:'+group+':roastmode','chatty_action:'+group+':jumpin']){
+  const before=structuredClone(await getGroupSettingsMap(group));logs.length=0;
+  await click(data,student);
+  assert.deepEqual(await getGroupSettingsMap(group),before);
+  assert(logs.some(l=>l.m==='answerCallbackQuery'&&l.p.show_alert));
+ }
+});

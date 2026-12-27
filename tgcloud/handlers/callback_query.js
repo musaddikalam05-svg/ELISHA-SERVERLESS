@@ -1,3 +1,4 @@
+import { enforceToggleLock, advToggleIsTurningOn } from '../lib/settings_rbac.js';
 import { isSettingsCallback, extractSettingsGroupId, getSettingsActorRole, getAccessibleSettingsGroups, NO_ACCESS_ALERT } from '../lib/settings_rbac.js';
 import { GroupRepository } from '../lib/core_repositories.js';
 import { botAccessCallback } from '../lib/bot_access.js';
@@ -318,7 +319,7 @@ export default async function (cq) {
     const cid = Number(cidStr || 0);
     const tid = Number(tidStr || 0);
     if (!(await isChatAdmin(cid, uid))) {
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Admin only!', show_alert: true }).catch(() => {});
+      await api.answerCallbackQuery({ callback_query_id: cq.id, text: NO_ACCESS_ALERT, show_alert: true }).catch(() => {});
       return;
     }
     if (act === 'tog') {
@@ -574,7 +575,7 @@ export default async function (cq) {
     const prefix = parts[0];
     const cid = Number(parts[1] || 0);
     if (!cid || !(await canManageGroupSettings(cid, uid))) {
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Admin only!', show_alert: true }).catch(() => {});
+      await api.answerCallbackQuery({ callback_query_id: cq.id, text: NO_ACCESS_ALERT, show_alert: true }).catch(() => {});
       return;
     }
     const sec = prefix === 'settings_section' ? (parts[2] || 'utility') : prefix.replace('settings_', '');
@@ -590,7 +591,7 @@ export default async function (cq) {
     const cid = Number(parts[1] || 0);
     const act = parts[2];
     if (!cid || !(await canManageGroupSettings(cid, uid))) {
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Admin only!', show_alert: true }).catch(() => {});
+      await api.answerCallbackQuery({ callback_query_id: cq.id, text: NO_ACCESS_ALERT, show_alert: true }).catch(() => {});
       return;
     }
     if (['pun','dur'].includes(act)) {
@@ -622,6 +623,7 @@ export default async function (cq) {
       const retPage = parts[4] || 'home';
       const curMap = hydrateAdvSettings(await getGroupSettingsMap(cid));
       const nextVal = !Boolean(curMap[key]);
+      if (!await enforceToggleLock(cq, cid, `adv:${key}`, key.replaceAll('_', ' ').replace(/\b\w/g, c => c.toUpperCase()), advToggleIsTurningOn(key, nextVal))) return;
       await setGroupSetting(cid, key, nextVal ? '1' : '0');
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: `${key}: ${nextVal ? 'ON' : 'OFF'}` }).catch(() => {});
       const v = retPage.startsWith('sub_')
@@ -678,6 +680,7 @@ export default async function (cq) {
       const key = parts[3];
       const curMap = hydrateAdvSettings(await getGroupSettingsMap(cid));
       curMap[key] = !Boolean(curMap[key]);
+      if (!await enforceToggleLock(cq, cid, `adv:${key}`, key.replaceAll('_', ' ').replace(/\b\w/g, c => c.toUpperCase()), advToggleIsTurningOn(key, curMap[key]))) return;
       if (!await applyLiveGroupPermissions(cid, curMap)) {
         await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Telegram could not update permissions. Check my admin rights.', show_alert: true });
         return;
@@ -723,7 +726,7 @@ export default async function (cq) {
     const [, act, cidStr, field] = data.split(':');
     const cid = Number(cidStr || 0);
     if (!cid || !(await canManageGroupSettings(cid, uid))) {
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Admin only!', show_alert: true }).catch(() => {});
+      await api.answerCallbackQuery({ callback_query_id: cq.id, text: NO_ACCESS_ALERT, show_alert: true }).catch(() => {});
       return;
     }
     const cur = (await db.select().from(quietModeSettings).where(eq(quietModeSettings.chatId, cid)).get().catch(() => null)) || {
@@ -774,7 +777,7 @@ export default async function (cq) {
     const cid = Number(parts[3]);
     const retPage = parts[4] || '';
     if (!(await isChatAdmin(cid, uid))) {
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Admin only!', show_alert: true }).catch(() => {});
+      await api.answerCallbackQuery({ callback_query_id: cq.id, text: NO_ACCESS_ALERT, show_alert: true }).catch(() => {});
       return;
     }
     if (key === 'silence') {

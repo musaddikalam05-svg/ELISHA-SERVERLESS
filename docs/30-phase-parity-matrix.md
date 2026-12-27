@@ -875,3 +875,11 @@ Implemented before-mutation gates in `ui_clone_p1_settings.js` for Night/Class e
 Verification: 14 Phase 2 groups (71 help views, 163 button and 66 quote cases retained), 8 Phase 1 groups, 11 Settings runtime groups, 4 modified runtime JS syntax checks, git diff --check. Tests cover Owner bypass, lower-role locked-parent rejection, permission revocation, silent pending-input denial and member callback rejection. Callback body formatting is outside this checkpoint.
 
 Broader Settings/message lock gate wiring remains TODO, not DONE: exhaustive advanced settings block/detail keys (advanced_group_settings.py:2546 onward), Chatty AI ownership gates, other delegated command consumers, and source-by-source pending-input parity still need completion. This checkpoint therefore does not close Phase 2B-3. No telemetry/deep-link/studio changes, main changes, deploy or live migration were performed.
+
+## Phase 2B-3b partial gate checkpoint (ELISHA-SERVERLESS)
+
+Reference: read-only origin/python-ref. Writable branch: main in ELISHA-SERVERLESS, starting a7f1a03. Advanced generic toggles and permission mutations now call enforceToggleLock with source adv:KEY ownership keys, title labels and reverse polarity; denied Advanced access uses NO_ACCESS_ALERT. Chatty text, personality and jump-in toggles call the corresponding chatty:ACTION lock before mutation. Inner business logic was retained.
+
+Verification: 14 Phase 2 groups, 8 Phase 1 groups, 12 Settings runtime groups (including newly added Advanced/Chatty member no-mutation tests), both modified JS syntax checks and git diff --check passed. Existing source-derived 71 help/163 button/66 quote cases retained.
+
+Overall lock-gate wiring remains TODO: Advanced block-detail callback family (block:CODE), complete delegated Group AI controls and remaining pending-command/input audit are incomplete. No claim of 100% closure. Downstream body parity remains in Phase 3+ rows. No telemetry, start-link or studio edits; no deploy or live migration. python-ref was not modified.
