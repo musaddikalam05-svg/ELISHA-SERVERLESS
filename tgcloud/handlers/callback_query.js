@@ -1,3 +1,6 @@
+import { isSettingsCallback, extractSettingsGroupId, getSettingsActorRole, getAccessibleSettingsGroups, NO_ACCESS_ALERT } from '../lib/settings_rbac.js';
+import { GroupRepository } from '../lib/core_repositories.js';
+import { botAccessCallback } from '../lib/bot_access.js';
 import { isPowerEnabled } from '../lib/power.js';
 import { handleStudyPdfCallback } from '../lib/study_pdf.js';
 import { reviewPayment } from '../lib/miniapp_payments.js';
@@ -84,6 +87,7 @@ import {
 import { handleHvqCallback } from '../lib/join_verify.js';
 import {
   buildProMenuView,
+  hasMenuAccess,
   grantMenuAccess,
   renderGuardsSummaryView,
   renderGroupAutoDeleteMuteHub,
@@ -144,6 +148,17 @@ export default async function (cq) {
   const owner = await isOwner(uid);
 
   if (await isSilentlyBlocked(uid)) return;
+  if (await botAccessCallback(cq)) return;
+  if (isSettingsCallback(data) && !owner) {
+    const gid = extractSettingsGroupId(data);
+    const allowed = gid !== null
+      ? await getSettingsActorRole(gid, uid)
+      : (await getAccessibleSettingsGroups(uid, await new GroupRepository().list_approved())).length > 0;
+    if (!allowed) {
+      await api.answerCallbackQuery({ callback_query_id: cq.id, text: NO_ACCESS_ALERT, show_alert: true }).catch(() => {});
+      return;
+    }
+  }
   if (/^elisha_inert_(?:yakeen|nrts)$/.test(data)) {
     try { await api.answerCallbackQuery({callback_query_id:cq.id}); }
     catch (error) {
@@ -153,6 +168,23 @@ export default async function (cq) {
   }
   if (!data.startsWith('ebtn:')) {
     await clearEasyBtnWizard(uid);
+  }
+
+  if (data === 'start_open_menu') {
+    if (['group','supergroup'].includes(cq.message?.chat?.type)) {
+      await api.answerCallbackQuery({ callback_query_id: cq.id, text: "Please use /start in the bot's private chat.", show_alert: true });
+      return;
+    }
+    await api.answerCallbackQuery({ callback_query_id: cq.id });
+    if (!(await hasMenuAccess(uid))) {
+      await api.sendMessage({ chat_id: cq.message.chat.id, text: '🔒 Menu access is restricted. Please contact the bot owner.' });
+      return;
+    }
+    const view = await buildProMenuView(owner);
+    await api.editMessageText({ chat_id: cq.message.chat.id, message_id: cq.message.message_id,
+      text: '╭──────────────────────────╮\n│      ✦ <b>ELISHA</b> ✦          │\n│        <b>QUIZ BOT</b>          │\n│   <code>SMART • SIMPLE • FAST</code>   │\n╰──────────────────────────╯\n\n<b>Choose an option:</b>',
+      parse_mode: 'HTML', reply_markup: view.reply_markup });
+    return;
   }
 
   // 1. /start buttons: Contact Owner & Interactive Help Center

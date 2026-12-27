@@ -34,7 +34,7 @@ const db={
 };
 const values=new Map(),apiCalls=[];
 const kv={async get(k){return structuredClone(values.get(k)??null)},async set(k,v){values.set(k,structuredClone(v));},async add(k,v){if(values.has(k))return false;values.set(k,v);return true;},async delete(k){values.delete(k);}};
-const api=new Proxy({},{get:(_,m)=>async p=>{apiCalls.push({m,p});if(m==='getChatMember')return {status:p.user_id===33?'administrator':'member',can_change_info:p.user_id===33};return {message_id:1};}});
+const api=new Proxy({},{get:(_,m)=>async p=>{apiCalls.push({m,p});if(m==='getMe')return {id:700};if(m==='getChatMember')return {status:[33,700].includes(p.user_id)?'administrator':'member',can_change_info:p.user_id===33};return {message_id:1};}});
 globalThis.phase1={dsl,sdk:{db,kv,api,tasks:{async enqueue(){}}}};
 registerHooks({resolve(s,c,n){
  if(s==='sdk/db')return {url:'data:text/javascript,export const {table,integer,text,real,boolean,json,index,uniqueIndex,primaryKey,sql,eq,and}=globalThis.phase1.dsl',shortCircuit:true};

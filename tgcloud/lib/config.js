@@ -175,15 +175,8 @@ export async function isChatAdmin(chatId, userId) {
 }
 
 export async function canManageGroupSettings(chatId, userId) {
-  if (await isOwner(userId)) return true;
-  try {
-    const m = await api.getChatMember({ chat_id: chatId, user_id: userId });
-    if (!m) return false;
-    if (m.status === 'creator') return true;
-    return m.status === 'administrator' && Boolean(m.can_change_info);
-  } catch {
-    return false;
-  }
+  const { getSettingsActorRole } = await import('./settings_rbac.js');
+  return (await getSettingsActorRole(chatId, userId)) !== null;
 }
 
 export async function getGroupSetting(chatId, key, fallback = '') {

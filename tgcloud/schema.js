@@ -1367,3 +1367,30 @@ export const v27GuardVerified = table('v27_guard_verified', {
   verifierModel: text('verifier_model').default(""),
   verifiedAt: text('verified_at').notNull(),
 });
+
+// app/services/settings_rbac_pro.py:175–186 (separate Python lock database).
+export const settingsToggleLocks = table('settings_toggle_locks', {
+  chatId: integer('chat_id').notNull(),
+  settingKey: text('setting_key').notNull(),
+  settingLabel: text('setting_label').notNull().default(''),
+  lockedById: integer('locked_by_id').notNull(),
+  lockedByRole: text('locked_by_role').notNull(),
+  lockedByName: text('locked_by_name').notNull().default(''),
+  lockedAt: text('locked_at').notNull(),
+}, t => [primaryKey({ columns: [t.chatId, t.settingKey] })]);
+
+// Durable equivalents of start.py's atomic, per-user JSON registries.
+export const scholarsDmRecipients = table('scholars_dm_recipients', {
+  id: integer('id').primaryKey(), username: text('username'), firstName: text('first_name'), lastName: text('last_name'),
+  firstStartedAt: text('first_started_at').notNull(), lastStartedAt: text('last_started_at').notNull(),
+});
+export const yptRegistrations = table('ypt_registrations', {
+  id: integer('id').primaryKey(), username: text('username'), firstName: text('first_name'), lastName: text('last_name'),
+  fullName: text('full_name').notNull(), registeredAt: text('registered_at').notNull(),
+});
+export const proLaunches = table('pro_launches', {
+  id: integer('id').primaryKey({ autoIncrement: true }), kind: text('kind').notNull(), title: text('title').notNull(),
+  targetChatId: integer('target_chat_id').notNull(), targetTitle: text('target_title'),
+  totalItems: integer('total_items').notNull().default(1), sentItems: integer('sent_items').notNull().default(0),
+  createdBy: integer('created_by').notNull(), ts: real('ts').notNull(),
+}, t => [index('idx_pro_launches_ts').on(t.ts)]);

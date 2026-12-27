@@ -22,19 +22,19 @@ import { workerPing } from './worker_client.js';
 import { buildMarkupFromButtons, getSlotOverride } from './easy_buttons.js';
 
 export const DEFAULT_START_TEXT = "🎓 𓆩 𝑾𝑬𝑳𝑪𝑶𝑴𝑬 𝑻𝑶 𝑬𝑳𝑰𝑺𝑯𝑨 𝑸𝑼𝑰𝒁 𝑩𝑶𝑻 𓆪 ⭐️\n\n━━━━━━━━━━━━━━━━━━━━\n\n🌟 𝒀𝒐𝒖𝒓 𝑲𝒏𝒐𝒘𝒍𝒆𝒅𝒈𝒆. 𝒀𝒐𝒖𝒓 𝑪𝒉𝒂𝒍𝒍𝒆𝒏𝒈𝒆. 𝒀𝒐𝒖𝒓 𝑽𝒊𝒄𝒕𝒐𝒓𝒚. 🏆\n\n👋 𝑾𝒆𝒍𝒄𝒐𝒎𝒆, {first_name}!\n\nReady to test your knowledge and level up your preparation? Let's get started! 🚀\n\n╭───────「 🔖 」\n│  𝑾𝑯𝑨𝑻 𝒀𝑶𝑼 𝑪𝑨𝑵 𝑫𝑶\n╰━━━━━━━━━━━━━━\n\n📝 ➤ 𝑪𝒓𝒆𝒂𝒕𝒆 & 𝑴𝒂𝒏𝒂𝒈𝒆 𝑸𝒖𝒊𝒛𝒛𝒆𝒔\n\n⚡️ ➤ 𝑷𝒂𝒓𝒕𝒊𝒄𝒊𝒑𝒂𝒕𝒆 𝒊𝒏 𝑳𝒊𝒗𝒆 𝑸𝒖𝒊𝒛𝒛𝒆𝒔\n\n🏆 ➤ 𝑪𝒐𝒎𝒑𝒆𝒕𝒆 𝒐𝒏 𝒕𝒉𝒆 𝑳𝒆𝒂𝒅𝒆𝒓𝒃𝒐𝒂𝒓𝒅\n\n📊 ➤ 𝑻𝒓𝒂𝒄𝒌 𝒀𝒐𝒖𝒓 𝑷𝒆𝒓𝒇𝒐𝒓𝒎𝒂𝒏𝒄𝒆 & 𝑺𝒕𝒂𝒕𝒊𝒔𝒕𝒊𝒄𝒔\n\n🗓 ➤ 𝑺𝒄𝒉𝒆𝒅𝒖𝒍𝒆 𝑼𝒑𝒄𝒐𝒎𝒊𝒏𝒈 𝑸𝒖𝒊𝒛𝒛𝒆𝒔\n\n━━━━━━━━━━━━━━━━━━━━\n\n❤️‍🔥 𝑳𝒆𝒂𝒓𝒏. 𝑷𝒓𝒂𝒄𝒕𝒊𝒄𝒆. 𝑰𝒎𝒑𝒓𝒐𝒗𝒆. 𝑹𝒆𝒑𝒆𝒂𝒕.\n\n💫 Every question brings you one step closer to your goal.\n\n👇 𝑪𝒉𝒐𝒐𝒔𝒆 𝒂𝒏 𝒐𝒑𝒕𝒊𝒐𝒏 𝒃𝒆𝒍𝒐𝒘 𝒕𝒐 𝒄𝒐𝒏𝒕𝒊𝒏𝒖𝒆.\n\n━━━━━━━━━━━━━━━━━━━━\n\n❤️ 𓆩 𝑬𝑳𝑰𝑺𝑯𝑨 𓆪\n𝒀𝒐𝒖𝒓 𝑸𝒖𝒊𝒛 𝑪𝒐𝒎𝒑𝒂𝒏𝒊𝒐𝒏 ✨";
-export const YPT_STUDY_LINK = "https://link.yeolpumta.com/";
+export const YPT_STUDY_LINK = "https://link.yeolpumta.com/P3R5cGU9Z3JvdXBJbnZpdGUmaWQ9NzQyMTQ5Nw==";
 
 const MENU_ACCESS_KV_KEY = 'elisha:menu_access_users';
 
 export async function getApprovedMenuUsers() {
   const arr = await kv.get(MENU_ACCESS_KV_KEY).catch(() => null);
-  return Array.isArray(arr) ? arr.map(Number) : [];
+  return Array.isArray(arr) ? arr.map(Number) : [8898755864];
 }
 
 export async function grantMenuAccess(userId) {
   const list = new Set(await getApprovedMenuUsers());
   list.add(Number(userId));
-  await kv.set(MENU_ACCESS_KV_KEY, [...list]).catch(() => {});
+  await kv.set(MENU_ACCESS_KV_KEY, [...list]);
 }
 
 export async function hasMenuAccess(userId) {
@@ -46,23 +46,35 @@ export async function hasMenuAccess(userId) {
 export async function buildExactStartView(user) {
   const displayName = user?.first_name || 'there';
   const fullName = [user?.first_name, user?.last_name].filter(Boolean).join(' ') || displayName;
-  const me = await api.getMe().catch(() => null);
-  const botUname = me?.username || 'Elisha_m_bot';
+  const me = await api.getMe();
+  const botUname = me.username;
   const groupAddUrl = `https://t.me/${botUname}?startgroup=true`;
 
   const ov = await getSlotOverride(0, 'private_start_ui');
-  const rawText = (ov && ov.customText) ? ov.customText : DEFAULT_START_TEXT;
+  const startUi = await kv.get('elisha:start_ui');
+  const rawText = (ov && ov.customText) ? ov.customText : startUi?.text || DEFAULT_START_TEXT;
   const welcomeText = rawText
     .replaceAll('{{first_name}}', displayName)
     .replaceAll('{first_name}', displayName)
     .replaceAll('{{full_name}}', fullName)
     .replaceAll('{full_name}', fullName);
 
-  const baseRows = [
+  let baseRows = [
     [{ text: '➕ Add to Group', url: groupAddUrl, style: 'success', _explicitStyle: true }],
     [{ text: '📘 Help & Commands', callback_data: 'start_help_commands', style: 'primary', _explicitStyle: true }],
     [{ text: '👑 Contact Owner', callback_data: 'contact_owner', style: 'primary', _explicitStyle: true }],
   ];
+
+  if (Array.isArray(startUi?.buttons)) {
+    const cut = value => Array.from(String(value)).slice(0, 64).join('');
+    baseRows = startUi.buttons.filter(Array.isArray).map(row => row.flatMap(item => {
+      if (!item || typeof item !== 'object' || !item.text || (!item.url && !item.callback_data)) return [];
+      const button = { text: cut(item.text), ...(item.url ? { url: String(item.url) } : { callback_data: cut(item.callback_data) }) };
+      if (['primary','success','danger'].includes(item.style)) button.style = item.style;
+      if (item.icon_custom_emoji_id) button.icon_custom_emoji_id = String(item.icon_custom_emoji_id);
+      return [button];
+    })).filter(row => row.length);
+  }
 
   let extraRows = [];
   if (ov && ov.buttonsJson) {

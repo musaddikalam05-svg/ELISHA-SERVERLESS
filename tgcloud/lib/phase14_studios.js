@@ -345,23 +345,23 @@ export async function tickYakeenAnnouncement() {
 // 5. YPT REGISTRATIONS REGISTRY (`/ypt` & Owner-only `/yptlist`) (File #138)
 // ==============================================================================
 export async function loadYptRegistry() {
-  const saved = await kv.get(YPT_KV_KEY).catch(() => null);
-  if (saved && typeof saved === 'object') return saved;
-  return JSON.parse(JSON.stringify(SEED_YPT));
+  const saved = await kv.get(YPT_KV_KEY);
+  const reg = saved && typeof saved === 'object' ? saved : JSON.parse(JSON.stringify(SEED_YPT));
+  for (const row of await db.all('SELECT * FROM ypt_registrations')) reg[String(row.id)] = row;
+  return reg;
 }
 
 export async function registerYptUser(user) {
   if (!user?.id) return null;
-  const reg = await loadYptRegistry();
-  const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ').trim() || `User ${user.id}`;
-  reg[String(user.id)] = {
-    id: Number(user.id),
-    username: user.username || '',
-    full_name: safeSlice(fullName, 50),
-    registered_at: getIstParts().prettyIst,
-  };
-  await kv.set(YPT_KV_KEY, reg).catch(() => {});
-  return Object.keys(reg).length;
+  try {
+    const reg = await loadYptRegistry();
+    if (Object.hasOwn(reg, String(user.id))) return false;
+    const result = await db.run(`INSERT INTO ypt_registrations(id,username,first_name,last_name,full_name,registered_at)
+      VALUES (:id,:username,:first,:last,:full,:at) ON CONFLICT(id) DO NOTHING RETURNING id`,
+    { ':id': user.id, ':username': user.username ?? null, ':first': user.first_name ?? null, ':last': user.last_name ?? null,
+      ':full': [user.first_name,user.last_name].filter(Boolean).join(' '), ':at': new Date().toISOString().replace('Z', '+00:00') });
+    return result.rows.length > 0;
+  } catch (error) { console.error('YPT_REGISTRY_WRITE_ERROR:', String(error?.message || error)); return null; }
 }
 
 export async function renderYptListText() {

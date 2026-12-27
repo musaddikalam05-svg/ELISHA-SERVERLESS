@@ -839,3 +839,15 @@ The matrix therefore does not mark all Phase 1 sources DONE. Doing so would hide
 No deployment, schema migration, Telegram message or production DB operation was performed during verification. The declaration changes require a reviewed migration before deployment. Primary-key changes require copying/backfilling existing rows, not simply changing the JS declaration. Existing poll rows need IDs and native run provenance where applicable. Existing question-bank rows with empty content hashes need source-compatible backfill and duplicate review before unique-index creation. Alias columns require copying known legacy values into warning_count and live_leaderboard_thread_id. Unknown historical actor IDs must be imported from source records or retained as explicitly unresolved provenance.
 
 The SQLite tests create a fresh in-memory database. They do not prove that a live database with old rows can already migrate safely.
+
+## Phase 2 work in progress
+
+Phase 2 remains TODO. This checkpoint contains verified partial changes, not a completed migration. The 17 original assignments plus the explicitly requested bot_access.py, premium_ui_engine_v102.py and settings_rbac_pro.py constitute 20 scoped files. AST inventory in docs/phase2-reference.json is not a substitute for completed behavioral audit.
+
+Verified so far: source-derived help catalog/layouts (71 views), button classifier/emoji cases (163), quote formatter (66), Botaccess per-admin SQL persistence, role checks, three-tier lock helpers and group-memory queries. Phase 1 core regression suite passes. These checks do not establish complete router or studio parity.
+
+Remaining: full menu_pro_studio.py wizard/poll/session port, menu_callbacks.py action and lock integration, source-accurate live menu telemetry, dripexp_ deep-link delivery, complete start animation/router integration tests, premium reaction preview dependency and the other mapped AI/roast/shayari/inline/render modules. No Phase 2 file has been marked DONE on partial evidence. No deployment or live migration has been run.
+
+Confirmed timing boundary: app/handlers/start.py:25–27 configures 0.08–0.50-second animation delays; :143–219 implements the animation with asyncio sleeps. docs/tgcloud-sdk.md:619 specifies integer-second task delays. The draft start_animation_tick adapter preserves frame generation and final keyboard but uses one-second delays. Its timing is not 1:1 and its complete runtime behavior is not yet verified. Python filesystem JSON and SQLite persistence are being mapped to managed storage; Cloud Vault file-sync integration remains incomplete, not an MTProto limitation.
+
+Checkpoint verification: 10 Phase 2 test groups (71 help views, 163 button cases, 66 quote cases), 8 Phase 1 regression groups, 14 JS syntax checks and git diff --check pass. No full studio, router or telemetry parity claim is made. Remaining work above is ordinary incomplete implementation, not a Serverless impossibility.

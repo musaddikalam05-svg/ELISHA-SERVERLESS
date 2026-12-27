@@ -1,3 +1,5 @@
+import { recordPrivateStart, sendStartWelcome, buildYptStartReply, notifyYptRegistration, notifyPrivateStart } from '../lib/start_ui.js';
+import { botAccessCommand } from '../lib/bot_access.js';
 import { isPowerEnabled, handlePowerCommand } from '../lib/power.js';
 import { startStudyPdf } from '../lib/study_pdf.js';
 import { db, kv, tasks } from 'sdk';
@@ -481,7 +483,7 @@ export default async function (msg) {
     }
 
     // ── EXACT /start (Private DM only — 100% same as app/handlers/start.py + data/elisha_start_ui.json!) ──
-    const launch = cmd === 'start' && isPrivate ? arg.toLowerCase() : cmd;
+    const launch = cmd;
     if (['miniapp', 'academy', 'app', 'qotd', 'prepvault'].includes(launch)) {
       const miniUrl = (await getEnv('MINIAPP_URL', '')).trim();
       if (!/^https:\/\//i.test(miniUrl)) {
@@ -506,6 +508,7 @@ export default async function (msg) {
 
     if (cmd === 'start') {
       if (!isPrivate) return;
+      await recordPrivateStart(msg.from);
       const payload = arg.split(/\s+/)[0]?.toLowerCase() || '';
 
       if (payload.startsWith('dmfwd_') && payload.length > 7) {
@@ -517,15 +520,12 @@ export default async function (msg) {
         return;
       }
       if (payload === 'ypt_register') {
-        await registerYptUser(msg.from);
-        await recordYptUser(msg.from);
-        const nm = escapeHtml([msg.from?.first_name, msg.from?.last_name].filter(Boolean).join(' ') || 'Student');
-        await notifyOwnerDm(`🔔 <b>NEW YPT REGISTRATION</b>\n\n👤 Name: <a href="tg://user?id=${userId}">${nm}</a>\n🆔 User ID: <code>${userId}</code>`);
-        await api.sendMessage({
-          chat_id: chatId,
-          text: `🎉 <b>YPT Registration Successful!</b>\n\nWelcome, <b>${nm}</b>!\nYour registration has been saved successfully.\n\n📚 Study together, grow together, achieve together!\n\n🔗 <a href="${YPT_STUDY_LINK}">JOIN OUR YPT STUDY GROUP</a>`,
-          parse_mode: 'HTML',
-        });
+        const registered = await registerYptUser(msg.from);
+        if (registered === true) {
+          await recordYptUser(msg.from);
+          await notifyYptRegistration(msg.from);
+        }
+        await api.sendMessage({ chat_id: chatId, text: buildYptStartReply(msg.from, registered, YPT_STUDY_LINK), parse_mode: 'HTML' });
         return;
       }
       if (payload === 'study_tracker' || payload === 'tracker' || payload.startsWith('study_tracker_')) {
@@ -535,22 +535,8 @@ export default async function (msg) {
         return;
       }
 
-      if (!owner) {
-        const fn = escapeHtml([msg.from?.first_name, msg.from?.last_name].filter(Boolean).join(' ') || 'Unknown');
-        const unLine = msg.from?.username ? `\n🔗 Username: @${escapeHtml(msg.from.username)}` : '';
-        await notifyOwnerDm(
-          '🔔 <b>NEW USER STARTED ELISHA</b>\n\n' +
-            `👤 Name: <a href="tg://user?id=${userId}">${fn}</a>\n` +
-            `🆔 User ID: <code>${userId}</code>${unLine}`
-        );
-      }
-
-      const startView = await buildExactStartView(msg.from);
-      await api.sendMessage({
-        chat_id: chatId,
-        text: startView.text,
-        reply_markup: startView.reply_markup,
-      });
+      if (!owner) await notifyPrivateStart(msg.from);
+      await sendStartWelcome(msg, await buildExactStartView(msg.from));
       return;
     }
 
@@ -570,20 +556,8 @@ export default async function (msg) {
 
     // ── EXACT /menu (ELISHA ULTRA PRO HUB from menu.py + menu_pro_studio.py!) ──
     if (cmd === 'menu') {
-      if (!isPrivate) {
-        await sendTempReply(chatId, 'Please use <code>/menu</code> in private DM.', { threadId, deleteAfterSec: 10 });
-        return;
-      }
       if (!(await hasMenuAccess(userId))) {
-        await api.sendMessage({
-          chat_id: chatId,
-          text: '🔒 <b>Menu Access Required</b>\nYour access request has been sent to the Bot Owner for approval.',
-          parse_mode: 'HTML',
-        });
-        await notifyOwnerDm(
-          `🔐 <b>MENU ACCESS REQUEST</b>\n👤 ${escapeHtml(msg.from?.first_name || 'User')} (<code>${userId}</code>)`,
-          { inline_keyboard: [[{ text: '✅ Approve /menu', callback_data: `macc:ok:${userId}` }]] }
-        );
+        await api.sendMessage({ chat_id: chatId, text: '🔒 Menu access is restricted. Please contact the bot owner.' });
         return;
       }
       const mv = await buildProMenuView(owner);
@@ -1662,9 +1636,8 @@ export default async function (msg) {
       return;
     }
 
-    if (cmd === 'botaccess' && owner) {
-      const bv = await renderBotAccessStudio();
-      await api.sendMessage({ chat_id: chatId, text: bv.text, parse_mode: 'HTML', reply_markup: bv.reply_markup });
+    if (cmd === 'botaccess') {
+      await botAccessCommand(msg);
       return;
     }
 
