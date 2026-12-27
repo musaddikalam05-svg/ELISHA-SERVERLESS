@@ -190,3 +190,14 @@ await verify('Advanced and Chatty member callbacks deny before mutation',async()
   assert(logs.some(l=>l.m==='answerCallbackQuery'&&l.p.show_alert));
  }
 });
+const {tryConsumeUiCloneP4Wizard}=await import(entry('lib/ui_clone_p4_help_ui'));
+await verify('Group UI callback and pending input require Owner private chat',async()=>{
+ logs.length=0;
+ await click('egui:'+group+':edit:welcome_text');
+ assert(logs.some(l=>l.m==='answerCallbackQuery'&&l.p.text==='Owner-only control'&&l.p.show_alert));
+ await kv.set('elisha:ui_wiz:'+student,{chatId:group,slot:'welcome_text'});
+ logs.length=0;
+ assert.equal(await tryConsumeUiCloneP4Wizard({from:{id:student},chat:{id:student,type:'private'},text:'unauthorized'}),false);
+ assert.equal(logs.length,0);
+ assert.equal(await tryConsumeUiCloneP4Wizard({from:{id:owner},chat:{id:group,type:'supergroup'},text:'wrong chat'}),false);
+});

@@ -81,7 +81,7 @@ export async function renderGroupUiCustomizer(chatId, title = 'Group') {
 }
 
 export async function tryConsumeUiCloneP4Wizard(msg) {
-  if (!msg || !msg.from?.id) return false;
+  if (!msg || !msg.from?.id || msg.chat?.type !== 'private' || !await isOwner(msg.from.id)) return false;
   const uid = msg.from.id;
   const wiz = await kv.get(UI_WIZ_KEY(uid)).catch(() => null);
   if (!wiz || !wiz.chatId || !wiz.slot) return false;
@@ -125,8 +125,8 @@ export async function handleUiCloneP4Callback(cq) {
   if (data.startsWith('egui:')) {
     const [, cidStr, act, slot] = data.split(':');
     const cid = Number(cidStr || 0);
-    if (!cid || !((await isOwner(uid)) || (await isChatAdmin(cid, uid)))) {
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Admin only!', show_alert: true }).catch(() => {});
+    if (!await isOwner(uid) || cq.message?.chat?.type !== 'private') {
+      await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Owner-only control', show_alert: true }).catch(() => {});
       return true;
     }
     if (act === 'edit' && slot) {
