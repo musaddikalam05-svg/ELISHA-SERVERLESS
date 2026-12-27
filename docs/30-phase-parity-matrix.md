@@ -4,7 +4,7 @@ Reference commit a4882d0f436462242e02a64597974bfec8f50c2f. There is no local mai
 
 Every Git tree entry is indexed once, including source, data, Mini App assets, scripts and operations files. Filenames do not imply that a data file was opened. No credentials or private database content are included.
 
-DONE means this Phase 1 file was audited and its scoped contract ported or its permitted OS boundary documented. TODO remains for incomplete parity. No file is marked DONE solely because it was indexed. Proposed later-phase JS destinations are planning assignments, not claims of behavioral equivalence. Counts are literal AST registrations, not unique commands, dynamic loop registrations or complete callback languages.
+DONE means the assigned scoped contract was audited and its scoped contract ported or its permitted OS boundary documented. TODO remains for incomplete parity. No file is marked DONE solely because it was indexed. Proposed later-phase JS destinations are planning assignments, not claims of behavioral equivalence. Counts are literal AST registrations, not unique commands, dynamic loop registrations or complete callback languages.
 
 Total indexed 728; unmapped 0; Phase 1 files 39.
 
@@ -13,14 +13,14 @@ Total indexed 728; unmapped 0; Phase 1 files 39.
 | Phase | Scope | Files |
 |---|---|---|
 | 1 | Core bootstrap, configuration, schema, models and repositories | 39 |
-| 2 | Start, menus, help and access | 17 |
-| 3 | Settings panels and interactive inputs | 20 |
+| 2 | Start, menus, help and access | 10 |
+| 3 | Settings panels and interactive inputs | 21 |
 | 4 | Anti-spam, warnings, links and moderation | 11 |
 | 5 | Quiet hours, silence, personal and topic mutes | 14 |
-| 6 | Membership, approvals, join verification and welcome | 15 |
+| 6 | Membership, approvals, join verification and welcome | 14 |
 | 7 | Reactions, stickers and emoji controls | 21 |
 | 8 | Native quiz creation, attempts, answers and leaderboards | 22 |
-| 9 | AI providers, key management and question generation | 21 |
+| 9 | AI providers, key management and question generation | 25 |
 | 10 | Question library and All-Day Quiz | 8 |
 | 11 | Scheduled quizzes, daily autoquiz and drip practice | 16 |
 | 12 | Yakeen, NRTS, announcements and QOTD | 19 |
@@ -30,7 +30,7 @@ Total indexed 728; unmapped 0; Phase 1 files 39.
 | 16 | File search, library scanning and book retrieval | 8 |
 | 17 | PDF rebranding and rendering | 20 |
 | 18 | DM communication, support, contact Owner and reports | 27 |
-| 19 | Engagement, voting and secret messages | 15 |
+| 19 | Engagement, voting and secret messages | 18 |
 | 20 | Video stories | 1 |
 | 21 | Owner information, group management and deletion tools | 29 |
 | 22 | MTProto, userbot automation and recovery | 13 |
@@ -89,7 +89,7 @@ Total indexed 728; unmapped 0; Phase 1 files 39.
 | 5 | `app/data/quiet_notif_custom.json` | `tgcloud/lib/moderation.js`, `tgcloud/lib/phase8_studios.js` | N/A | TODO | Not audited in this phase. |
 | 8 | `app/data/quiz_reader_config.json` | `tgcloud/lib/quiz_engine.js`, `tgcloud/lib/ui_clone_p5_quiz_studios.js` | N/A | TODO | Not audited in this phase. |
 | 13 | `app/data/sangmata_pro_config.json` | `tgcloud/lib/phase6_studios.js` | N/A | TODO | Not audited in this phase. |
-| 2 | `app/data/shayari_topics.json` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | N/A | TODO | Not audited in this phase. |
+| 19 | `app/data/shayari_topics.json` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | N/A | TODO | Shayari content; engagement body parity stays open. |
 | 7 | `app/data/smart_reactions.db` | `tgcloud/lib/smart_reactions.js`, `tgcloud/lib/phase12_studios.js` | N/A | TODO | Not audited in this phase. |
 | 7 | `app/data/sticker_ban_settings.json` | `tgcloud/lib/smart_reactions.js`, `tgcloud/lib/phase12_studios.js` | N/A | TODO | Not audited in this phase. |
 | 7 | `app/data/stickermaker_sources.json` | `tgcloud/lib/smart_reactions.js`, `tgcloud/lib/phase12_studios.js` | N/A | TODO | Not audited in this phase. |
@@ -127,7 +127,7 @@ Total indexed 728; unmapped 0; Phase 1 files 39.
 | 4 | `app/handlers/bio_link_detector_config.json` | `tgcloud/lib/moderation.js`, `tgcloud/lib/deep_p6_guard_vault.js` | N/A | TODO | Not audited in this phase. |
 | 13 | `app/handlers/bonus_points.py` | `tgcloud/lib/phase6_studios.js` | 0 / 0 | TODO | Not audited in this phase. |
 | 16 | `app/handlers/book_hunter_handler.py` | `tgcloud/lib/deep_p10_rebrand_final.js` | 2 / 1 | TODO | Not audited in this phase. |
-| 6 | `app/handlers/bot_access.py` | `tgcloud/handlers/chat_member.js`, `tgcloud/handlers/chat_join_request.js`, `tgcloud/lib/join_verify.js` | 0 / 0 | TODO | Not audited in this phase. |
+| 2 | `app/handlers/bot_access.py` | `tgcloud/lib/bot_access.js` | 0 / 0 | DONE | Core contract verified across Phase 2 commits; downstream delegates and runtime boundaries are listed in the closure section. |
 | 30 | `app/handlers/chat_history_bot_v34.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 3 / 1 | TODO | Not audited in this phase. |
 | 22 | `app/handlers/chatautomation.py` | `tgcloud/lib/worker_client.js` | 4 / 1 | TODO | Not audited in this phase. |
 | 5 | `app/handlers/chup_lock.py` | `tgcloud/lib/moderation.js`, `tgcloud/lib/phase8_studios.js` | 0 / 0 | TODO | Not audited in this phase. |
@@ -152,8 +152,8 @@ Total indexed 728; unmapped 0; Phase 1 files 39.
 | 24 | `app/handlers/font_studio_bot_v51.py` | `tgcloud/lib/easy_buttons.js`, `tgcloud/lib/font_studio.js` | 1 / 1 | TODO | Not audited in this phase. |
 | 9 | `app/handlers/groq_ai.py` | `tgcloud/lib/ai_client.js`, `tgcloud/lib/deep_p6_guard_vault.js` | 0 / 0 | TODO | Not audited in this phase. |
 | 6 | `app/handlers/group_access.py` | `tgcloud/handlers/chat_member.js`, `tgcloud/handlers/chat_join_request.js`, `tgcloud/lib/join_verify.js` | 0 / 0 | TODO | Not audited in this phase. |
-| 2 | `app/handlers/group_ai.py` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | 0 / 0 | TODO | Not audited in this phase. |
-| 2 | `app/handlers/group_ai_controls.py` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | 0 / 0 | TODO | Not audited in this phase. |
+| 9 | `app/handlers/group_ai.py` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | 0 / 0 | TODO | Group AI bodies belong to the AI phase; not included in Phase 2 core closure. |
+| 3 | `app/handlers/group_ai_controls.py` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | 0 / 0 | TODO | Settings/Group AI panel body parity stays open. |
 | 30 | `app/handlers/group_pin.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 0 / 0 | TODO | Not audited in this phase. |
 | 3 | `app/handlers/group_ui_studio.py` | `tgcloud/lib/settings_ui.js`, `tgcloud/lib/deep_p1_settings_live.js` | 2 / 1 | TODO | Not audited in this phase. |
 | 30 | `app/handlers/id_swipe_pro.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 0 / 1 | TODO | Not audited in this phase. |
@@ -165,9 +165,9 @@ Total indexed 728; unmapped 0; Phase 1 files 39.
 | 21 | `app/handlers/member_info_plus.py` | `tgcloud/lib/owner_tools.js`, `tgcloud/lib/owner_nl_engine.js` | 0 / 0 | TODO | Not audited in this phase. |
 | 7 | `app/handlers/member_sticker_controls.py` | `tgcloud/lib/smart_reactions.js`, `tgcloud/lib/phase12_studios.js` | 0 / 0 | TODO | Not audited in this phase. |
 | 21 | `app/handlers/member_tracker.py` | `tgcloud/lib/owner_tools.js`, `tgcloud/lib/owner_nl_engine.js` | 0 / 0 | TODO | Not audited in this phase. |
-| 2 | `app/handlers/menu.py` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | 0 / 0 | TODO | Not audited in this phase. |
-| 2 | `app/handlers/menu_callbacks.py` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | 0 / 0 | TODO | Not audited in this phase. |
-| 2 | `app/handlers/menu_pro_studio.py` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | 0 / 1 | TODO | Not audited in this phase. |
+| 2 | `app/handlers/menu.py` | `tgcloud/lib/menu_pro.js`, `tgcloud/handlers/message.js` | 0 / 0 | DONE | Core contract verified across Phase 2 commits; downstream delegates and runtime boundaries are listed in the closure section. |
+| 3 | `app/handlers/menu_callbacks.py` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | 0 / 0 | TODO | Monolithic delegated Settings bodies remain open here; quiz/study/broadcast bodies are tracked in Phases 8–21. Phase 2 menu entry seams are complete. |
+| 2 | `app/handlers/menu_pro_studio.py` | `tgcloud/lib/menu_pro_studio.js`, `tgcloud/lib/menu_studio_views.js`, `tgcloud/lib/menu_studio_ai.js`, `tgcloud/lib/menu_studio_batch.js`, `tgcloud/tasks/menu_studio_tick.js` | 0 / 1 | DONE | Core contract verified across Phase 2 commits; downstream delegates and runtime boundaries are listed in the closure section. |
 | 25 | `app/handlers/miniapp_command.py` | `miniapp/index.html`, `miniapp/app.js`, `tgcloud/endpoints/api.js` | 2 / 0 | TODO | Not audited in this phase. |
 | 30 | `app/handlers/mod_dashboard.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 0 / 0 | TODO | Not audited in this phase. |
 | 4 | `app/handlers/moderation.py` | `tgcloud/lib/moderation.js`, `tgcloud/lib/deep_p6_guard_vault.js` | 0 / 0 | TODO | Not audited in this phase. |
@@ -201,7 +201,7 @@ Total indexed 728; unmapped 0; Phase 1 files 39.
 | 7 | `app/handlers/reaction_lock.py` | `tgcloud/lib/smart_reactions.js`, `tgcloud/lib/phase12_studios.js` | 0 / 2 | TODO | Not audited in this phase. |
 | 30 | `app/handlers/report_handler.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 1 / 1 | TODO | Not audited in this phase. |
 | 13 | `app/handlers/richest.py` | `tgcloud/lib/phase6_studios.js` | 0 / 0 | TODO | Not audited in this phase. |
-| 2 | `app/handlers/roast.py` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | 3 / 0 | TODO | Not audited in this phase. |
+| 19 | `app/handlers/roast.py` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | 3 / 0 | TODO | Roast engagement body parity stays open. |
 | 13 | `app/handlers/sangmata.py` | `tgcloud/lib/phase6_studios.js` | 5 / 1 | TODO | Not audited in this phase. |
 | 21 | `app/handlers/scan_deleted_users.py` | `tgcloud/lib/owner_tools.js`, `tgcloud/lib/owner_nl_engine.js` | 1 / 1 | TODO | Not audited in this phase. |
 | 16 | `app/handlers/scanbooks.py` | `tgcloud/lib/deep_p10_rebrand_final.js` | 0 / 0 | TODO | Not audited in this phase. |
@@ -213,10 +213,10 @@ Total indexed 728; unmapped 0; Phase 1 files 39.
 | 8 | `app/handlers/setliveleaderboard.py` | `tgcloud/lib/quiz_engine.js`, `tgcloud/lib/ui_clone_p5_quiz_studios.js` | 0 / 0 | TODO | Not audited in this phase. |
 | 8 | `app/handlers/setquiz.py` | `tgcloud/lib/quiz_engine.js`, `tgcloud/lib/ui_clone_p5_quiz_studios.js` | 0 / 0 | TODO | Not audited in this phase. |
 | 3 | `app/handlers/settings_live_actions.py` | `tgcloud/lib/settings_ui.js`, `tgcloud/lib/deep_p1_settings_live.js` | 2 / 1 | TODO | Not audited in this phase. |
-| 2 | `app/handlers/shayari.py` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | 0 / 0 | TODO | Not audited in this phase. |
+| 19 | `app/handlers/shayari.py` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | 0 / 0 | TODO | Shayari engagement body parity stays open. |
 | 4 | `app/handlers/smart_moderation.py` | `tgcloud/lib/moderation.js`, `tgcloud/lib/deep_p6_guard_vault.js` | 0 / 0 | TODO | Not audited in this phase. |
 | 7 | `app/handlers/smart_reactions_pro.py` | `tgcloud/lib/smart_reactions.js`, `tgcloud/lib/phase12_studios.js` | 4 / 1 | TODO | Not audited in this phase. |
-| 2 | `app/handlers/start.py` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | 0 / 0 | TODO | Not audited in this phase. |
+| 2 | `app/handlers/start.py` | `tgcloud/lib/start_ui.js`, `tgcloud/lib/menu_pro.js`, `tgcloud/handlers/message.js` | 0 / 0 | DONE | Core contract verified across Phase 2 commits; downstream delegates and runtime boundaries are listed in the closure section. |
 | 13 | `app/handlers/steal_protect.py` | `tgcloud/lib/phase6_studios.js` | 0 / 0 | TODO | Not audited in this phase. |
 | 7 | `app/handlers/sticker_ban_manager.py` | `tgcloud/lib/smart_reactions.js`, `tgcloud/lib/phase12_studios.js` | 0 / 1 | TODO | Not audited in this phase. |
 | 7 | `app/handlers/sticker_delete_mode.py` | `tgcloud/lib/smart_reactions.js`, `tgcloud/lib/phase12_studios.js` | 0 / 0 | TODO | Not audited in this phase. |
@@ -428,16 +428,16 @@ Total indexed 728; unmapped 0; Phase 1 files 39.
 | 24 | `app/services/global_typewriter_pro.py` | `tgcloud/lib/easy_buttons.js`, `tgcloud/lib/font_studio.js` | 1 / 1 | TODO | Not audited in this phase. |
 | 9 | `app/services/groq_ai.py` | `tgcloud/lib/ai_client.js`, `tgcloud/lib/deep_p6_guard_vault.js` | 0 / 0 | TODO | Not audited in this phase. |
 | 9 | `app/services/groq_telemetry.py` | `tgcloud/lib/ai_client.js`, `tgcloud/lib/deep_p6_guard_vault.js` | 0 / 0 | TODO | Not audited in this phase. |
-| 2 | `app/services/group_ai_memory.py` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | 0 / 0 | TODO | Not audited in this phase. |
+| 9 | `app/services/group_ai_memory.py` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | 0 / 0 | TODO | Memory helper exists; integration with Group AI bodies stays in Phase 9. |
 | 3 | `app/services/group_ai_settings.py` | `tgcloud/lib/settings_ui.js`, `tgcloud/lib/deep_p1_settings_live.js` | 0 / 0 | TODO | Not audited in this phase. |
 | 5 | `app/services/group_mute_permission.py` | `tgcloud/lib/moderation.js`, `tgcloud/lib/phase8_studios.js` | 0 / 0 | TODO | Not audited in this phase. |
 | 30 | `app/services/group_service.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 0 / 0 | TODO | Not audited in this phase. |
 | 30 | `app/services/guard_gate_server.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 0 / 0 | TODO | Not audited in this phase. |
 | 30 | `app/services/guard_multi_approver.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 3 / 0 | TODO | Not audited in this phase. |
 | 30 | `app/services/handwritten_notebook_renderer.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 0 / 0 | TODO | Not audited in this phase. |
-| 2 | `app/services/help_center_pro.py` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | 0 / 0 | TODO | Not audited in this phase. |
+| 2 | `app/services/help_center_pro.py` | `tgcloud/lib/help_center.js` | 0 / 0 | DONE | Core contract verified across Phase 2 commits; downstream delegates and runtime boundaries are listed in the closure section. |
 | 30 | `app/services/id_swipe_service.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 0 / 0 | TODO | Not audited in this phase. |
-| 2 | `app/services/inline_doubt_solver.py` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | 2 / 1 | TODO | Not audited in this phase. |
+| 9 | `app/services/inline_doubt_solver.py` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | 2 / 1 | TODO | Inline doubt-solver body parity stays open. |
 | 19 | `app/services/inline_whisper_history_pro.py` | `tgcloud/lib/phase13_studios.js`, `tgcloud/lib/settings_engagement.js` | 6 / 0 | TODO | Not audited in this phase. |
 | 6 | `app/services/join_request_autodm.py` | `tgcloud/handlers/chat_member.js`, `tgcloud/handlers/chat_join_request.js`, `tgcloud/lib/join_verify.js` | 4 / 4 | TODO | Not audited in this phase. |
 | 6 | `app/services/join_verify_quiz.py` | `tgcloud/handlers/chat_member.js`, `tgcloud/handlers/chat_join_request.js`, `tgcloud/lib/join_verify.js` | 1 / 1 | TODO | Not audited in this phase. |
@@ -485,7 +485,7 @@ Total indexed 728; unmapped 0; Phase 1 files 39.
 | 13 | `app/services/points_wallet.py` | `tgcloud/lib/phase6_studios.js` | 0 / 0 | TODO | Not audited in this phase. |
 | 8 | `app/services/poll_option_photo_service.py` | `tgcloud/lib/quiz_engine.js`, `tgcloud/lib/ui_clone_p5_quiz_studios.js` | 0 / 0 | TODO | Not audited in this phase. |
 | 15 | `app/services/premium_study_pdf.py` | `tgcloud/lib/study_pdf.js`, `tgcloud/lib/miniapp_files.js` | 0 / 0 | TODO | Not audited in this phase. |
-| 24 | `app/services/premium_ui_engine_v102.py` | `tgcloud/lib/easy_buttons.js`, `tgcloud/lib/font_studio.js` | 1 / 1 | TODO | Not audited in this phase. |
+| 2 | `app/services/premium_ui_engine_v102.py` | `tgcloud/lib/premium_ui_v102.js`, `tgcloud/lib/tg_api.js` | 1 / 1 | DONE | Core contract verified across Phase 2 commits; downstream delegates and runtime boundaries are listed in the closure section. |
 | 28 | `app/services/prep_vault_ai_online_v65.py` | `tgcloud/lib/miniapp_student_api.js`, `tgcloud/lib/miniapp_tracker.js` | 0 / 0 | TODO | Not audited in this phase. |
 | 28 | `app/services/prep_vault_ncert_data_v57.py` | `tgcloud/lib/miniapp_student_api.js`, `tgcloud/lib/miniapp_tracker.js` | 0 / 0 | TODO | Not audited in this phase. |
 | 28 | `app/services/prep_vault_ncert_extras_v57_1.py` | `tgcloud/lib/miniapp_student_api.js`, `tgcloud/lib/miniapp_tracker.js` | 0 / 0 | TODO | Not audited in this phase. |
@@ -520,7 +520,7 @@ Total indexed 728; unmapped 0; Phase 1 files 39.
 | 30 | `app/services/render_ram_guard.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 1 / 0 | TODO | Not audited in this phase. |
 | 13 | `app/services/sangmata_pro.py` | `tgcloud/lib/phase6_studios.js` | 0 / 0 | TODO | Not audited in this phase. |
 | 18 | `app/services/scholars_dm_turbo.py` | `tgcloud/lib/phase4_studios.js`, `tgcloud/lib/owner_studios.js` | 0 / 0 | TODO | Not audited in this phase. |
-| 3 | `app/services/settings_rbac_pro.py` | `tgcloud/lib/settings_ui.js`, `tgcloud/lib/deep_p1_settings_live.js` | 0 / 0 | TODO | Not audited in this phase. |
+| 2 | `app/services/settings_rbac_pro.py` | `tgcloud/lib/settings_rbac.js`, `tgcloud/lib/advanced_block_gate.js` | 0 / 0 | DONE | Core contract verified across Phase 2 commits; downstream delegates and runtime boundaries are listed in the closure section. |
 | 30 | `app/services/smart_quiz_quality.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 0 / 0 | TODO | Not audited in this phase. |
 | 7 | `app/services/smart_reactions_store.py` | `tgcloud/lib/smart_reactions.js`, `tgcloud/lib/phase12_studios.js` | 0 / 0 | TODO | Not audited in this phase. |
 | 7 | `app/services/sticker_studio_image.py` | `tgcloud/lib/smart_reactions.js`, `tgcloud/lib/phase12_studios.js` | 0 / 0 | TODO | Not audited in this phase. |
@@ -590,7 +590,7 @@ Total indexed 728; unmapped 0; Phase 1 files 39.
 | 30 | `data/dm_forensic_archive.db` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | N/A | TODO | Not audited in this phase. |
 | 3 | `data/elisha_group_ui_v6.sqlite3` | `tgcloud/lib/settings_ui.js`, `tgcloud/lib/deep_p1_settings_live.js` | N/A | TODO | Not audited in this phase. |
 | 30 | `data/elisha_miniapp_pro.db` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | N/A | TODO | Not audited in this phase. |
-| 2 | `data/elisha_start_ui.json` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | N/A | TODO | Not audited in this phase. |
+| 2 | `data/elisha_start_ui.json` | `tgcloud/lib/menu_pro.js` | N/A | DONE | Core contract verified across Phase 2 commits; downstream delegates and runtime boundaries are listed in the closure section. |
 | 30 | `data/elisha_ui_customizations.sqlite3` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | N/A | TODO | Not audited in this phase. |
 | 30 | `data/elisha_voice_prefs.db` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | N/A | TODO | Not audited in this phase. |
 | 19 | `data/elisha_whisper.db` | `tgcloud/lib/phase13_studios.js`, `tgcloud/lib/settings_engagement.js` | N/A | TODO | Not audited in this phase. |
@@ -607,7 +607,7 @@ Total indexed 728; unmapped 0; Phase 1 files 39.
 | 30 | `data/generated_practice_pdfs/Mathematics 1 ch_8949872235_20261201_173923.pdf` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | N/A | TODO | Not audited in this phase. |
 | 30 | `data/generated_practice_pdfs/Mixed All Hard_8949872235_20261130_222724.pdf` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | N/A | TODO | Not audited in this phase. |
 | 30 | `data/generated_practice_pdfs/Mixed Hard 3 subjects  4 ch_8949872235_20261130_235520.pdf` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | N/A | TODO | Not audited in this phase. |
-| 2 | `data/menu_pro_studio.db` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | N/A | TODO | Not audited in this phase. |
+| 2 | `data/menu_pro_studio.db` | `tgcloud/schema.js`, `tgcloud/lib/menu_telemetry.js` | N/A | DONE | Core contract verified across Phase 2 commits; downstream delegates and runtime boundaries are listed in the closure section. |
 | 30 | `data/miniapp_audit.jsonl` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | N/A | TODO | Not audited in this phase. |
 | 30 | `data/miniapp_pdfs/doc_electrochemistry_500q_5565.pdf` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | N/A | TODO | Not audited in this phase. |
 | 30 | `data/miniapp_public_url.txt` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | N/A | TODO | Not audited in this phase. |
@@ -669,7 +669,7 @@ Total indexed 728; unmapped 0; Phase 1 files 39.
 | 12 | `info_announcements.db` | `tgcloud/lib/yakeen_planner.js`, `tgcloud/lib/phase14_studios.js` | N/A | TODO | Not audited in this phase. |
 | 22 | `login_telethon.py` | `tgcloud/lib/worker_client.js` | 0 / 0 | TODO | Not audited in this phase. |
 | 9 | `manage_groq_keys.py` | `tgcloud/lib/ai_client.js`, `tgcloud/lib/deep_p6_guard_vault.js` | 0 / 0 | TODO | Not audited in this phase. |
-| 2 | `menu_access.json` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | N/A | TODO | Not audited in this phase. |
+| 2 | `menu_access.json` | `tgcloud/lib/menu_pro.js` | N/A | DONE | Core contract verified across Phase 2 commits; downstream delegates and runtime boundaries are listed in the closure section. |
 | 30 | `migrations/env.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 0 / 0 | TODO | Not audited in this phase. |
 | 30 | `migrations/script.py.mako` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | N/A | TODO | Not audited in this phase. |
 | 13 | `migrations/versions/014c072e4ab9_add_group_profile_toggle.py` | `tgcloud/lib/phase6_studios.js` | 0 / 0 | TODO | Not audited in this phase. |
@@ -692,7 +692,7 @@ Total indexed 728; unmapped 0; Phase 1 files 39.
 | 30 | `migrations/versions/b7d8e9f0a1b2_add_dynamic_day_mode_times.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 0 / 0 | TODO | Not audited in this phase. |
 | 3 | `migrations/versions/c1d2e3f4a5b6_add_dynamic_mode_settings.py` | `tgcloud/lib/settings_ui.js`, `tgcloud/lib/deep_p1_settings_live.js` | 0 / 0 | TODO | Not audited in this phase. |
 | 30 | `migrations/versions/d4e5f6a7b8c9_add_autoquiz_jobs.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 0 / 0 | TODO | Not audited in this phase. |
-| 2 | `migrations/versions/e9c54329c1b4_add_group_ai_memory.py` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | 0 / 0 | TODO | Not audited in this phase. |
+| 9 | `migrations/versions/e9c54329c1b4_add_group_ai_memory.py` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | 0 / 0 | TODO | Schema is declared; Group AI feature verification stays in Phase 9. |
 | 30 | `migrations/versions/f1a7c9d2e4b6_add_question_image_file_id.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 0 / 0 | TODO | Not audited in this phase. |
 | 6 | `migrations/versions/f2c7a91d4e6b_add_group_welcome.py` | `tgcloud/handlers/chat_member.js`, `tgcloud/handlers/chat_join_request.js`, `tgcloud/lib/join_verify.js` | 0 / 0 | TODO | Not audited in this phase. |
 | 30 | `miniapp_tunnel.sh` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | N/A | TODO | Not audited in this phase. |
@@ -746,7 +746,7 @@ Total indexed 728; unmapped 0; Phase 1 files 39.
 | 30 | `qgate.sh` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | N/A | TODO | Not audited in this phase. |
 | 7 | `reaction_lock_users.json` | `tgcloud/lib/smart_reactions.js`, `tgcloud/lib/phase12_studios.js` | N/A | TODO | Not audited in this phase. |
 | 22 | `reauthorize_telethon.py` | `tgcloud/lib/worker_client.js` | 0 / 0 | TODO | Not audited in this phase. |
-| 2 | `render_start.py` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | 0 / 0 | TODO | Not audited in this phase. |
+| 24 | `render_start.py` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | 0 / 0 | TODO | OS image-rendering script belongs to branding/rendering; body parity stays open. |
 | 30 | `repair_sessions.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 0 / 0 | TODO | Not audited in this phase. |
 | 30 | `requirements-edge.txt` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | N/A | TODO | Not audited in this phase. |
 | 30 | `requirements.txt` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | N/A | TODO | Not audited in this phase. |
@@ -913,3 +913,18 @@ Ported `parse_poll_or_quiz_batch` (menu_pro_studio.py:539–641) to `menu_poll_p
 Verification run once after coding: six source-derived parser fixtures; six menu-display and six uptime cases; 15 Phase 2 groups; 8 Phase 1 groups; 13 Settings runtime groups; two modified/new JS syntax checks; git diff --check, all passed. No completed helpers or main-menu rendering were edited.
 
 Phase 2 remains TODO because templates/preview/destination/full batch-session and callback/layout parity is not implemented. These remain in-scope Studio work, not a fabricated runtime boundary or downstream deferral. No phase-wide COMPLETE/DONE claim is made. Existing documented animation/Drip/downstream boundaries are unchanged; no deployment or live migration; python-ref untouched.
+
+
+## Phase 2 core closure — DONE
+
+Current authoritative scope follows the user's core-only Phase 2 clarification: /start, /help, /menu, Botaccess, shared RBAC/UI core and Menu Pro Studio. Ten core rows are DONE. The previous filename-based allocation also put Group AI, roast/shayari, the monolithic delegated Settings module and OS image rendering in Phase 2; those ten rows have been explicitly reassigned to Phases 3, 9, 19 and 24 and remain TODO. This is a scope correction, not a claim that those downstream bodies were migrated. Every original file remains indexed once (728 total; zero unmapped). Earlier checkpoint TODO sections are historical.
+
+Menu Pro Studio now has a dedicated runtime module, replacing the removed ui_clone_p3_menu.js implementation. Implemented: all four source quick templates and auto-generation; source AI/Poll cards, preview truncation and buttons; all source preset/privacy/multiple/pin controls and toasts; twenty-minute topic/paste wizards with retry/cancel/expiry; approved-group and own-DM destinations; Groq key/model fallback with source prompts and validation; queued multi-poll sending without the old five-question/ten-send caps; SQLite session/score persistence, stop flags, progress, pinning, retry handling, launch logging, poll answers and final leaderboards. Source guide/directory/history/guard/intel panels and newquiz handoff helper exports are ported. The source has neither template CRUD/storage nor preview pagination/channel/topic-selection menus: its templates are four fixed constants, previews show the first five/six items, and destinations are approved groups plus DM. No invented CRUD or selection UI was added.
+
+Downstream handoffs: Promo/Scholars → Phase 18 (the Scholars callback now opens its DM studio, rather than Promo); Owner Cockpit → Phase 21; classic newquiz creator/handoff helpers → Phase 8; Settings/menu_callbacks bodies → Phase 3 onward; animated-reaction preview → Phase 7; tracker deep-link target → Phase 14; uncached Drip generation → Phase 11. These body contracts remain open in their phases. Menu command/start/help/RBAC code was not re-audited in this Studio implementation pass.
+
+Documented runtime adaptations: welcome animation uses whole-second task delays; Studio's 2.5-second announcement pause becomes 3 seconds. Batch gaps use one-second continuations so stop flags are checked before further sends. Task execution is at-most-once and queue/storage failures remain operational limits; no claim of exactly-once Telegram delivery is made. The isolated Python process/version and local main/promo SQLite file sizes have no Serverless equivalent: health fields honestly identify Python as not running and storage as managed SQLite. Groq keys are supplied through GROQ_API_KEYS, GROQ_API_KEY or GROQ_KEY; local .env file parsing and urllib's per-call OS timeout are replaced by SDK configuration/fetch and platform request limits. No Python version or DB-file size is fabricated.
+
+Verification: one consolidated Studio test file with eight workflow groups, including four direct Python card/layout oracles; source-derived parser (6), main-menu rendering (6) and uptime (6) fixtures; existing Phase 2 (15 groups; 71 help views, 163 button cases, 66 quote cases retained), Phase 1 (8 groups) and Settings (13 groups) suites pass. SDK mock missing desc was corrected before the Studio suite passed; focused tests were rerun after subsequent fixes. Syntax checks and git diff --check passed. Network behavior is mocked; no live Telegram test, deployment or live schema migration was run. python-ref remains read-only.
+
+Studio draft storage also uses SQLite (including legacy KV read fallback) to avoid the 64-KB KV ceiling on valid 25-poll Unicode batches. Persistence failures propagate instead of reporting a saved draft. An over-64-KB round-trip is included in the consolidated tests.

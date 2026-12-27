@@ -1394,3 +1394,15 @@ export const proLaunches = table('pro_launches', {
   totalItems: integer('total_items').notNull().default(1), sentItems: integer('sent_items').notNull().default(0),
   createdBy: integer('created_by').notNull(), ts: real('ts').notNull(),
 }, t => [index('idx_pro_launches_ts').on(t.ts)]);
+
+// Durable adapter for menu_pro_studio.py's _LIVE_SESSIONS/_BATCH_STOP RAM state.
+export const menuStudioSessions = table('menu_studio_sessions', {
+  id: text('id').primaryKey(), data: text('data').notNull(),
+});
+export const menuStudioScores = table('menu_studio_scores', {
+  sessionId: text('session_id').notNull(), userId: integer('user_id').notNull(), name: text('name').notNull(),
+  correct: integer('correct').notNull().default(0), answered: integer('answered').notNull().default(0),
+}, t => [primaryKey({ columns: [t.sessionId,t.userId] })]);
+export const menuStudioDrafts = table('menu_studio_drafts', {
+  key: text('key').primaryKey(), data: text('data').notNull(),
+});

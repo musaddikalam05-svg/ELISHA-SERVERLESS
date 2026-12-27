@@ -71,7 +71,7 @@ import { handleDeepP8Callback } from '../lib/deep_p8_native_typewriter.js';
 import { handleDeepP9Callback } from '../lib/deep_p9_profile_sched_pmd.js';
 import { handleDeepP10FinalCallback } from '../lib/deep_p10_rebrand_final.js';
 import { handleLinkTypeRulesCallback } from '../lib/ui_clone_p2_linktypes.js';
-import { handleUiCloneP3MenuCallback } from '../lib/ui_clone_p3_menu.js';
+import { handleStudioCallback } from '../lib/menu_pro_studio.js';
 import { handleUiCloneP4Callback } from '../lib/ui_clone_p4_help_ui.js';
 import { handleUiCloneP5QuizCallback } from '../lib/ui_clone_p5_quiz_studios.js';
 import { handleMemberCaptcha, handleUiCloneP6ModCallback } from '../lib/ui_clone_p6_mod_panels.js';
@@ -402,6 +402,8 @@ export default async function (cq) {
     return;
   }
 
+  if (await handleStudioCallback(cq)) return;
+
   // 6. EXACT `/menu` (`ELISHA ULTRA PRO HUB`) Callbacks!
   if (data === 'mpro:home' || data === 'el:home') {
     await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Refreshed ✨' }).catch(() => {});
@@ -493,7 +495,15 @@ export default async function (cq) {
     await safeEdit(cq, v.text, v.reply_markup);
     return;
   }
-  if (data === 'mpro:open_promo' || data === 'mpro:open_scholars' || data === 'el:promo') {
+  if (data === 'mpro:open_scholars') {
+    if (!owner) return;
+    await api.answerCallbackQuery({callback_query_id:cq.id});
+    const recipients=await db.get('SELECT COUNT(*) AS n FROM scholars_dm_recipients');
+    if(!Number(recipients?.n || 0)) {await api.answerCallbackQuery({callback_query_id:cq.id,text:'No registered Scholars DM recipients yet.',show_alert:true});return;}
+    const {renderScholarsDmStudio}=await import('../lib/phase11_studios.js');
+    const view=await renderScholarsDmStudio();await safeEdit(cq,view.text,view.reply_markup);return;
+  }
+  if (data === 'mpro:open_promo' || data === 'el:promo') {
     if (!owner) return;
     await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
     const v = await renderInteractivePromoHub();
@@ -567,7 +577,7 @@ export default async function (cq) {
     await safeEdit(cq, v.text, v.reply_markup);
     return;
   }
-  if (await handleUiCloneP3MenuCallback(cq)) return;
+
   if (await handleUiCloneP4Callback(cq)) return;
   if (await handleLinkTypeRulesCallback(cq)) return;
   if (await handleDeepP1Callback(cq)) return;

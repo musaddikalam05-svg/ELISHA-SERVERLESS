@@ -1,0 +1,288 @@
+[
+  {
+    "kind": "ai",
+    "draft": {
+      "subject": "Physics",
+      "topic": "",
+      "count": 10,
+      "timer": 30,
+      "style": "standard",
+      "anonymous": false,
+      "auto_pin": false,
+      "items": []
+    },
+    "text": "⚡ <b>AI QUIZ STUDIO PRO (GROQ NEET ENGINE)</b>\n━━━━━━━━━━━━━━━━━━\n📚 <b>Subject:</b> <code>Physics</code>\n📌 <b>Chapter / Topic:</b> <i>Not set — tap Set Chapter/Topic below</i>\n🧠 <b>Style:</b> 🎯 NEET Standard\n📝 <b>Questions:</b> <code>10</code>  |  ⏱️ <b>Timer:</b> <code>30s</code>\n👤 <b>Mode:</b> <code>Public (Live Leaderboard)</code>  |  📌 <b>Pin:</b> <code>OFF</code>",
+    "reply_markup": {
+      "inline_keyboard": [
+        [
+          {
+            "text": "📚 Subject: Physics",
+            "callback_data": "mpro:ai_subj"
+          },
+          {
+            "text": "✏️ Set Chapter/Topic",
+            "callback_data": "mpro:ai_topic"
+          }
+        ],
+        [
+          {
+            "text": "📝 Qty: 10Q",
+            "callback_data": "mpro:ai_cnt"
+          },
+          {
+            "text": "⏱️ Timer: 30s",
+            "callback_data": "mpro:ai_tmr"
+          },
+          {
+            "text": "🧠 Style",
+            "callback_data": "mpro:ai_sty"
+          }
+        ],
+        [
+          {
+            "text": "👤 Leaderboard",
+            "callback_data": "mpro:ai_anon"
+          },
+          {
+            "text": "📌 Pin: OFF",
+            "callback_data": "mpro:ai_pin"
+          }
+        ],
+        [
+          {
+            "text": "✨ Generate AI Quiz Now",
+            "callback_data": "mpro:ai_gen"
+          }
+        ],
+        [
+          {
+            "text": "🔥 NEET Quick Templates",
+            "callback_data": "mpro:templates"
+          },
+          {
+            "text": "🏠 Main Menu",
+            "callback_data": "mpro:home"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "kind": "ai",
+    "draft": {
+      "subject": "Physics",
+      "topic": "",
+      "count": 10,
+      "timer": 30,
+      "style": "standard",
+      "anonymous": false,
+      "auto_pin": false,
+      "items": [
+        {
+          "question": "A&B?",
+          "options": [
+            "One",
+            "Two"
+          ],
+          "correct_idx": 0,
+          "explanation": "Because"
+        }
+      ]
+    },
+    "text": "⚡ <b>AI QUIZ STUDIO PRO (GROQ NEET ENGINE)</b>\n━━━━━━━━━━━━━━━━━━\n📚 <b>Subject:</b> <code>Physics</code>\n📌 <b>Chapter / Topic:</b> <i>Not set — tap Set Chapter/Topic below</i>\n🧠 <b>Style:</b> 🎯 NEET Standard\n📝 <b>Questions:</b> <code>10</code>  |  ⏱️ <b>Timer:</b> <code>30s</code>\n👤 <b>Mode:</b> <code>Public (Live Leaderboard)</code>  |  📌 <b>Pin:</b> <code>OFF</code>\n\n✅ <b>Ready Draft:</b> <code>1</code> generated MCQs ready to preview or launch!",
+    "reply_markup": {
+      "inline_keyboard": [
+        [
+          {
+            "text": "📚 Subject: Physics",
+            "callback_data": "mpro:ai_subj"
+          },
+          {
+            "text": "✏️ Set Chapter/Topic",
+            "callback_data": "mpro:ai_topic"
+          }
+        ],
+        [
+          {
+            "text": "📝 Qty: 10Q",
+            "callback_data": "mpro:ai_cnt"
+          },
+          {
+            "text": "⏱️ Timer: 30s",
+            "callback_data": "mpro:ai_tmr"
+          },
+          {
+            "text": "🧠 Style",
+            "callback_data": "mpro:ai_sty"
+          }
+        ],
+        [
+          {
+            "text": "👤 Leaderboard",
+            "callback_data": "mpro:ai_anon"
+          },
+          {
+            "text": "📌 Pin: OFF",
+            "callback_data": "mpro:ai_pin"
+          }
+        ],
+        [
+          {
+            "text": "✨ Generate AI Quiz Now",
+            "callback_data": "mpro:ai_gen"
+          }
+        ],
+        [
+          {
+            "text": "👀 Preview Questions",
+            "callback_data": "mpro:ai_prev"
+          },
+          {
+            "text": "🚀 Launch to Group / DM",
+            "callback_data": "mpro:ai_dest"
+          }
+        ],
+        [
+          {
+            "text": "🔥 NEET Quick Templates",
+            "callback_data": "mpro:templates"
+          },
+          {
+            "text": "🏠 Main Menu",
+            "callback_data": "mpro:home"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "kind": "poll",
+    "draft": {
+      "title": "Quick Poll",
+      "items": [],
+      "timer": 0,
+      "anonymous": false,
+      "multiple": false,
+      "auto_pin": false
+    },
+    "text": "📊 <b>PRO POLL &amp; BATCH QUIZ-POLL STUDIO</b>\n━━━━━━━━━━━━━━━━━━\n📦 <b>Loaded Polls:</b> <code>0</code>  (Quiz: <code>0</code> · Voting: <code>0</code>)\n⏱️ <b>Timer:</b> <code>Open</code>  |  👤 <b>Privacy:</b> <code>Public</code>\n☑️ <b>Multi-Answer:</b> <code>OFF</code>  |  📌 <b>Auto-Pin:</b> <code>OFF</code>\n\n<blockquote>Tap <b>✏️ Paste Poll / Quiz Batch</b> to create 1 voting poll OR paste up to 25 MCQs in one shot!</blockquote>",
+    "reply_markup": {
+      "inline_keyboard": [
+        [
+          {
+            "text": "✏️ Paste Poll / Quiz Batch",
+            "callback_data": "mpro:p_paste"
+          }
+        ],
+        [
+          {
+            "text": "⏱️ Timer: Open",
+            "callback_data": "mpro:p_tmr"
+          },
+          {
+            "text": "👤 Public",
+            "callback_data": "mpro:p_anon"
+          }
+        ],
+        [
+          {
+            "text": "☑️ Multi: OFF",
+            "callback_data": "mpro:p_mul"
+          },
+          {
+            "text": "📌 Pin: OFF",
+            "callback_data": "mpro:p_pin"
+          }
+        ],
+        [
+          {
+            "text": "📋 Classic Polls Hub",
+            "callback_data": "menu_quiz_polls"
+          },
+          {
+            "text": "🏠 Main Menu",
+            "callback_data": "mpro:home"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "kind": "poll",
+    "draft": {
+      "title": "Quick Poll",
+      "items": [
+        {
+          "question": "A&B?",
+          "options": [
+            "One",
+            "Two"
+          ],
+          "correct_idx": 0,
+          "explanation": "Because"
+        }
+      ],
+      "timer": 0,
+      "anonymous": false,
+      "multiple": false,
+      "auto_pin": false
+    },
+    "text": "📊 <b>PRO POLL &amp; BATCH QUIZ-POLL STUDIO</b>\n━━━━━━━━━━━━━━━━━━\n📦 <b>Loaded Polls:</b> <code>1</code>  (Quiz: <code>1</code> · Voting: <code>0</code>)\n⏱️ <b>Timer:</b> <code>Open</code>  |  👤 <b>Privacy:</b> <code>Public</code>\n☑️ <b>Multi-Answer:</b> <code>OFF</code>  |  📌 <b>Auto-Pin:</b> <code>OFF</code>\n\n📌 <b>First Poll:</b> <i>A&amp;B?</i> (2 options)",
+    "reply_markup": {
+      "inline_keyboard": [
+        [
+          {
+            "text": "✏️ Paste Poll / Quiz Batch",
+            "callback_data": "mpro:p_paste"
+          }
+        ],
+        [
+          {
+            "text": "⏱️ Timer: Open",
+            "callback_data": "mpro:p_tmr"
+          },
+          {
+            "text": "👤 Public",
+            "callback_data": "mpro:p_anon"
+          }
+        ],
+        [
+          {
+            "text": "☑️ Multi: OFF",
+            "callback_data": "mpro:p_mul"
+          },
+          {
+            "text": "📌 Pin: OFF",
+            "callback_data": "mpro:p_pin"
+          }
+        ],
+        [
+          {
+            "text": "👀 Preview Polls",
+            "callback_data": "mpro:p_prev"
+          },
+          {
+            "text": "🚀 Launch to Group / DM",
+            "callback_data": "mpro:p_dest"
+          }
+        ],
+        [
+          {
+            "text": "🗑️ Clear Loaded Polls",
+            "callback_data": "mpro:p_clear"
+          }
+        ],
+        [
+          {
+            "text": "📋 Classic Polls Hub",
+            "callback_data": "menu_quiz_polls"
+          },
+          {
+            "text": "🏠 Main Menu",
+            "callback_data": "mpro:home"
+          }
+        ]
+      ]
+    }
+  }
+]

@@ -452,7 +452,7 @@
     "fix": "Not audited in this phase."
   },
   {
-    "phase": 2,
+    "phase": 19,
     "python_file": "app/data/shayari_topics.json",
     "js": [
       "tgcloud/lib/menu_pro.js",
@@ -460,7 +460,7 @@
     ],
     "count": "N/A",
     "status": "TODO",
-    "fix": "Not audited in this phase."
+    "fix": "Shayari content; engagement body parity stays open."
   },
   {
     "phase": 7,
@@ -870,16 +870,14 @@
     "fix": "Not audited in this phase."
   },
   {
-    "phase": 6,
+    "phase": 2,
     "python_file": "app/handlers/bot_access.py",
     "js": [
-      "tgcloud/handlers/chat_member.js",
-      "tgcloud/handlers/chat_join_request.js",
-      "tgcloud/lib/join_verify.js"
+      "tgcloud/lib/bot_access.js"
     ],
     "count": "0 / 0",
-    "status": "TODO",
-    "fix": "Not audited in this phase."
+    "status": "DONE",
+    "fix": "Core contract verified across Phase 2 commits; downstream delegates and runtime boundaries are listed in the closure section."
   },
   {
     "phase": 30,
@@ -1149,7 +1147,7 @@
     "fix": "Not audited in this phase."
   },
   {
-    "phase": 2,
+    "phase": 9,
     "python_file": "app/handlers/group_ai.py",
     "js": [
       "tgcloud/lib/menu_pro.js",
@@ -1157,10 +1155,10 @@
     ],
     "count": "0 / 0",
     "status": "TODO",
-    "fix": "Not audited in this phase."
+    "fix": "Group AI bodies belong to the AI phase; not included in Phase 2 core closure."
   },
   {
-    "phase": 2,
+    "phase": 3,
     "python_file": "app/handlers/group_ai_controls.py",
     "js": [
       "tgcloud/lib/menu_pro.js",
@@ -1168,7 +1166,7 @@
     ],
     "count": "0 / 0",
     "status": "TODO",
-    "fix": "Not audited in this phase."
+    "fix": "Settings/Group AI panel body parity stays open."
   },
   {
     "phase": 30,
@@ -1297,14 +1295,14 @@
     "python_file": "app/handlers/menu.py",
     "js": [
       "tgcloud/lib/menu_pro.js",
-      "tgcloud/lib/help_center.js"
+      "tgcloud/handlers/message.js"
     ],
     "count": "0 / 0",
-    "status": "TODO",
-    "fix": "Not audited in this phase."
+    "status": "DONE",
+    "fix": "Core contract verified across Phase 2 commits; downstream delegates and runtime boundaries are listed in the closure section."
   },
   {
-    "phase": 2,
+    "phase": 3,
     "python_file": "app/handlers/menu_callbacks.py",
     "js": [
       "tgcloud/lib/menu_pro.js",
@@ -1312,18 +1310,21 @@
     ],
     "count": "0 / 0",
     "status": "TODO",
-    "fix": "Not audited in this phase."
+    "fix": "Monolithic delegated Settings bodies remain open here; quiz/study/broadcast bodies are tracked in Phases 8\u201321. Phase 2 menu entry seams are complete."
   },
   {
     "phase": 2,
     "python_file": "app/handlers/menu_pro_studio.py",
     "js": [
-      "tgcloud/lib/menu_pro.js",
-      "tgcloud/lib/help_center.js"
+      "tgcloud/lib/menu_pro_studio.js",
+      "tgcloud/lib/menu_studio_views.js",
+      "tgcloud/lib/menu_studio_ai.js",
+      "tgcloud/lib/menu_studio_batch.js",
+      "tgcloud/tasks/menu_studio_tick.js"
     ],
     "count": "0 / 1",
-    "status": "TODO",
-    "fix": "Not audited in this phase."
+    "status": "DONE",
+    "fix": "Core contract verified across Phase 2 commits; downstream delegates and runtime boundaries are listed in the closure section."
   },
   {
     "phase": 25,
@@ -1690,7 +1691,7 @@
     "fix": "Not audited in this phase."
   },
   {
-    "phase": 2,
+    "phase": 19,
     "python_file": "app/handlers/roast.py",
     "js": [
       "tgcloud/lib/menu_pro.js",
@@ -1698,7 +1699,7 @@
     ],
     "count": "3 / 0",
     "status": "TODO",
-    "fix": "Not audited in this phase."
+    "fix": "Roast engagement body parity stays open."
   },
   {
     "phase": 13,
@@ -1819,7 +1820,7 @@
     "fix": "Not audited in this phase."
   },
   {
-    "phase": 2,
+    "phase": 19,
     "python_file": "app/handlers/shayari.py",
     "js": [
       "tgcloud/lib/menu_pro.js",
@@ -1827,7 +1828,7 @@
     ],
     "count": "0 / 0",
     "status": "TODO",
-    "fix": "Not audited in this phase."
+    "fix": "Shayari engagement body parity stays open."
   },
   {
     "phase": 4,
@@ -1855,12 +1856,13 @@
     "phase": 2,
     "python_file": "app/handlers/start.py",
     "js": [
+      "tgcloud/lib/start_ui.js",
       "tgcloud/lib/menu_pro.js",
-      "tgcloud/lib/help_center.js"
+      "tgcloud/handlers/message.js"
     ],
     "count": "0 / 0",
-    "status": "TODO",
-    "fix": "Not audited in this phase."
+    "status": "DONE",
+    "fix": "Core contract verified across Phase 2 commits; downstream delegates and runtime boundaries are listed in the closure section."
   },
   {
     "phase": 13,
@@ -4099,7 +4101,7 @@
     "fix": "Not audited in this phase."
   },
   {
-    "phase": 2,
+    "phase": 9,
     "python_file": "app/services/group_ai_memory.py",
     "js": [
       "tgcloud/lib/menu_pro.js",
@@ -4107,7 +4109,7 @@
     ],
     "count": "0 / 0",
     "status": "TODO",
-    "fix": "Not audited in this phase."
+    "fix": "Memory helper exists; integration with Group AI bodies stays in Phase 9."
   },
   {
     "phase": 3,
@@ -4179,12 +4181,11 @@
     "phase": 2,
     "python_file": "app/services/help_center_pro.py",
     "js": [
-      "tgcloud/lib/menu_pro.js",
       "tgcloud/lib/help_center.js"
     ],
     "count": "0 / 0",
-    "status": "TODO",
-    "fix": "Not audited in this phase."
+    "status": "DONE",
+    "fix": "Core contract verified across Phase 2 commits; downstream delegates and runtime boundaries are listed in the closure section."
   },
   {
     "phase": 30,
@@ -4198,7 +4199,7 @@
     "fix": "Not audited in this phase."
   },
   {
-    "phase": 2,
+    "phase": 9,
     "python_file": "app/services/inline_doubt_solver.py",
     "js": [
       "tgcloud/lib/menu_pro.js",
@@ -4206,7 +4207,7 @@
     ],
     "count": "2 / 1",
     "status": "TODO",
-    "fix": "Not audited in this phase."
+    "fix": "Inline doubt-solver body parity stays open."
   },
   {
     "phase": 19,
@@ -4726,15 +4727,15 @@
     "fix": "Not audited in this phase."
   },
   {
-    "phase": 24,
+    "phase": 2,
     "python_file": "app/services/premium_ui_engine_v102.py",
     "js": [
-      "tgcloud/lib/easy_buttons.js",
-      "tgcloud/lib/font_studio.js"
+      "tgcloud/lib/premium_ui_v102.js",
+      "tgcloud/lib/tg_api.js"
     ],
     "count": "1 / 1",
-    "status": "TODO",
-    "fix": "Not audited in this phase."
+    "status": "DONE",
+    "fix": "Core contract verified across Phase 2 commits; downstream delegates and runtime boundaries are listed in the closure section."
   },
   {
     "phase": 28,
@@ -5109,15 +5110,15 @@
     "fix": "Not audited in this phase."
   },
   {
-    "phase": 3,
+    "phase": 2,
     "python_file": "app/services/settings_rbac_pro.py",
     "js": [
-      "tgcloud/lib/settings_ui.js",
-      "tgcloud/lib/deep_p1_settings_live.js"
+      "tgcloud/lib/settings_rbac.js",
+      "tgcloud/lib/advanced_block_gate.js"
     ],
     "count": "0 / 0",
-    "status": "TODO",
-    "fix": "Not audited in this phase."
+    "status": "DONE",
+    "fix": "Core contract verified across Phase 2 commits; downstream delegates and runtime boundaries are listed in the closure section."
   },
   {
     "phase": 30,
@@ -5884,12 +5885,11 @@
     "phase": 2,
     "python_file": "data/elisha_start_ui.json",
     "js": [
-      "tgcloud/lib/menu_pro.js",
-      "tgcloud/lib/help_center.js"
+      "tgcloud/lib/menu_pro.js"
     ],
     "count": "N/A",
-    "status": "TODO",
-    "fix": "Not audited in this phase."
+    "status": "DONE",
+    "fix": "Core contract verified across Phase 2 commits; downstream delegates and runtime boundaries are listed in the closure section."
   },
   {
     "phase": 30,
@@ -6071,12 +6071,12 @@
     "phase": 2,
     "python_file": "data/menu_pro_studio.db",
     "js": [
-      "tgcloud/lib/menu_pro.js",
-      "tgcloud/lib/help_center.js"
+      "tgcloud/schema.js",
+      "tgcloud/lib/menu_telemetry.js"
     ],
     "count": "N/A",
-    "status": "TODO",
-    "fix": "Not audited in this phase."
+    "status": "DONE",
+    "fix": "Core contract verified across Phase 2 commits; downstream delegates and runtime boundaries are listed in the closure section."
   },
   {
     "phase": 30,
@@ -6752,12 +6752,11 @@
     "phase": 2,
     "python_file": "menu_access.json",
     "js": [
-      "tgcloud/lib/menu_pro.js",
-      "tgcloud/lib/help_center.js"
+      "tgcloud/lib/menu_pro.js"
     ],
     "count": "N/A",
-    "status": "TODO",
-    "fix": "Not audited in this phase."
+    "status": "DONE",
+    "fix": "Core contract verified across Phase 2 commits; downstream delegates and runtime boundaries are listed in the closure section."
   },
   {
     "phase": 30,
@@ -7002,7 +7001,7 @@
     "fix": "Not audited in this phase."
   },
   {
-    "phase": 2,
+    "phase": 9,
     "python_file": "migrations/versions/e9c54329c1b4_add_group_ai_memory.py",
     "js": [
       "tgcloud/lib/menu_pro.js",
@@ -7010,7 +7009,7 @@
     ],
     "count": "0 / 0",
     "status": "TODO",
-    "fix": "Not audited in this phase."
+    "fix": "Schema is declared; Group AI feature verification stays in Phase 9."
   },
   {
     "phase": 30,
@@ -7588,7 +7587,7 @@
     "fix": "Not audited in this phase."
   },
   {
-    "phase": 2,
+    "phase": 24,
     "python_file": "render_start.py",
     "js": [
       "tgcloud/lib/menu_pro.js",
@@ -7596,7 +7595,7 @@
     ],
     "count": "0 / 0",
     "status": "TODO",
-    "fix": "Not audited in this phase."
+    "fix": "OS image-rendering script belongs to branding/rendering; body parity stays open."
   },
   {
     "phase": 30,

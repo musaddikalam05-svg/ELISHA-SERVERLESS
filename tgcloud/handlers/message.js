@@ -73,7 +73,7 @@ import {
   renderTopicStickerDeletePanel,
 } from '../lib/phase12_studios.js';
 import { renderPremiumUiStudio } from '../lib/premium_ui_v102.js';
-import { clearUiCloneP3Wizards, tryConsumeUiCloneP3Wizard } from '../lib/ui_clone_p3_menu.js';
+import { clearStudioWizards, consumeStudioInput } from '../lib/menu_pro_studio.js';
 import { clearUiCloneP4Wizards, renderGroupUiCustomizer, tryConsumeUiCloneP4Wizard } from '../lib/ui_clone_p4_help_ui.js';
 import { clearUiCloneP5Wizards, renderExactAllDayControlCenter, renderExactDripPracticeMenu, renderExactV37EngineHome, tryConsumeUiCloneP5Wizard } from '../lib/ui_clone_p5_quiz_studios.js';
 import { handleJoinSettingsCommand, startMemberCaptchas, getReactionLockCfg, renderExactAutoDeletionPanel, renderExactInfoCard, renderExactJoinCaptchaPanel, renderExactReactionLockPanel, renderExactStickerBanPro } from '../lib/ui_clone_p6_mod_panels.js';
@@ -387,7 +387,7 @@ export default async function (msg) {
   // Consume Phase 3 Menu Pro Studio DM wizards (AI Topic & Poll Batch Paste)
   if (await tryConsumeUiCloneP5Wizard(msg)) return;
   if (await tryConsumeUiCloneP4Wizard(msg)) return;
-  if (await tryConsumeUiCloneP3Wizard(msg)) return;
+  if (await consumeStudioInput(msg)) return;
 
   // Consume Phase 13 DM wizards (Tag Mention Reply & Inline Voting Campaign Create)
   if (await tryConsumePhase13Wizard(msg)) return;
@@ -466,7 +466,7 @@ export default async function (msg) {
       await clearPhase9Wizards(userId);
       await clearPhase11Wizards(userId);
       await clearPhase13Wizards(userId);
-      await clearUiCloneP3Wizards(userId);
+      await clearStudioWizards(userId);
       await clearUiCloneP4Wizards(userId);
       await clearUiCloneP5Wizards(userId);
       await clearUiCloneP7Wizards(userId);

@@ -578,7 +578,7 @@ export async function handleUiCloneP5QuizCallback(cq) {
   }
   if (data === 'quiz_create') {
     await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
-    const { renderExactAiQuizStudio } = await import('./ui_clone_p3_menu.js');
+    const { renderExactAiQuizStudio } = await import('./menu_pro_studio.js');
     await edit(await renderExactAiQuizStudio(uid));
     return true;
   }
