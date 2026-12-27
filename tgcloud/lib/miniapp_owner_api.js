@@ -1,13 +1,14 @@
+import { uploadPdf, svgImage } from './miniapp_files.js';
 import { db, kv } from 'sdk';
 import { api } from './tg_api.js';
 import { eq } from 'sdk/db';
-import { groups, miniappUsers, mockTests, appSettings, allDayQuizConfigs } from '../schema.js';
+import { groups, miniappUsers, mockTests, appSettings, questionBank, allDayQuizConfigs } from '../schema.js';
 import { escapeHtml, getEnv, getIstParts, nowSec, safeRun } from './config.js';
 import { askElishaAi, rotateProviderOrder } from './ai_client.js';
 import { loadAutoQuizConfig } from './autoquiz_daily.js';
 import { getQbSummary, pickRandomQuestion } from './quiz_engine.js';
 import { getUserLockStatus, getAvatars, getStoreItems } from './miniapp_student_api.js';
-import { paymentConfig } from './miniapp_payments.js';
+import { paymentConfig, reviewPayment } from './miniapp_payments.js';
 
 const LOCK_KEY = (uid) => `elisha:applock_v15:${uid}`;
 const SUPPORT_TICKETS_KEY = 'elisha:v61_owner_tickets';
@@ -222,7 +223,9 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
   // ── 5. Owner Bot Center v11 (Live Questions, AI Keys, AutoQuiz, QAudit) ──
   if (route === '/api/owner/bot/livequestions' || route === '/api/owner/bot/qaudit' || route === '/api/owner/bot/qaudit/run') {
     const qb = await getQbSummary();
-    return { ok: true, total: qb.total, by_subject: qb.bySubject, subjects: qb.bySubject, verified: qb.total, flagged: 0 };
+    const rows = qb.bySubject.map(r => ({ ...r, count: Number(r.cnt || 0) }));
+    const subjects = route.endsWith('/livequestions') ? rows : Object.fromEntries(rows.map(r => [r.subject, r.count]));
+    return { ok: true, total: qb.total, total_questions: qb.total, by_subject: rows, subjects, verified: qb.total, flagged: 0 };
   }
   if (route === '/api/owner/bot/aikeystatus' || route === '/api/owner/bot/aikeystatus/test') {
     const keys = ['GROQ_API_KEY', 'CLOUDFLARE_API_TOKEN', 'GEMINI_API_KEY', 'SARVAM_API_KEY', 'ELEVENLABS_API_KEY'];
@@ -261,9 +264,10 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
   if (route === '/api/owner/coupons/action') {
     const list = (await kv.get(COUPONS_KEY).catch(() => null)) || [];
     const code = String(body.code || '').toUpperCase();
-    const next = body.action === 'delete' ? list.filter((c) => c.code !== code) : list.map((c) => (c.code === code ? { ...c, active: !c.active } : c));
+    const action = body.delete === true || body.action === 'delete' ? 'delete' : 'toggle';
+    const next = action === 'delete' ? list.filter((c) => c.code !== code) : list.map((c) => (c.code === code ? { ...c, active: !c.active } : c));
     await kv.set(COUPONS_KEY, next).catch(() => {});
-    return { ok: true, coupons: next, result: { code, action: body.action, coupon: next.find(c => c.code === code) || null } };
+    return { ok: true, coupons: next, result: { code, action, coupon: next.find(c => c.code === code) || null } };
   }
   if (route === '/api/owner/tests/upsert') {
     const tid = String(body.id || `owner_test_${Date.now().toString(36)}`);
@@ -320,38 +324,27 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
   if (route === '/api/owner/payments/action' || route === '/api/owner/v24/autopay/approve' || route === '/api/owner/v24/autopay/revoke') {
     const oid = String(body.order_id || body.request_id || '');
     const approve = route.endsWith('/approve') || body.action === 'approve';
-    const orders = (await kv.get('elisha:v24_pay_orders').catch(() => null)) || [];
-    let targetUid = Number(body.user_id || 0);
-    for (const o of orders) {
-      if (String(o.order_id) === oid) {
-        o.status = approve ? 'approved' : 'rejected';
-        if (!targetUid) targetUid = Number(o.user_id || 0);
-      }
-    }
-    await kv.set('elisha:v24_pay_orders', orders).catch(() => {});
-    if (targetUid > 0) {
-      await safeRun(db.update(miniappUsers).set({ hasPass: approve, updatedAt: nowSec() }).where(eq(miniappUsers.userId, targetUid)));
-      await api.sendMessage({
-        chat_id: targetUid,
-        text: approve ? '🎉 <b>Payment Approved!</b> Your ELISHA Scholar Pass is now ACTIVE ✨' : '⚠️ Your payment request could not be verified. Contact Owner.',
-        parse_mode: 'HTML',
-      }).catch(() => {});
-    }
-    return { ok: true, order_id: oid, status: approve ? 'approved' : 'rejected', orders };
+    return reviewPayment(oid,body.user_id,approve);
   }
   if (route === '/api/owner/store/upsert' || route === '/api/owner/store/upload_pdf') {
     const items = (await kv.get('elisha:store_items_v10').catch(() => null)) || [];
     const id = String(body.id || `doc_${Date.now().toString(36)}`);
+    if (!/^[a-zA-Z0-9_-]{1,90}$/.test(id)) return { ok: false, error: 'Invalid document ID.' };
+    const existing = items.find(x => x.id === id);
+    if (route.endsWith('/upload_pdf')) {
+      const fileId = await uploadPdf(uid,body.file);
+      await kv.set('elisha:store_file:'+id,fileId);
+    }
     const item = {
-      id,
-      title: String(body.title || 'Study Material').slice(0, 120),
+      id, has_local_pdf: route.endsWith('/upload_pdf') || Boolean(existing?.has_local_pdf),
+      title: String(body.title || body.filename || 'Study Material').slice(0, 120),
       category: String(body.category || 'Notes'),
       subject: String(body.subject || 'General'),
       pages: Number(body.pages || 20),
       size_label: String(body.size_label || 'PDF'),
       price_inr: Number(body.price_inr || 0),
       price_stars: Number(body.price_stars || 0),
-      is_free: Number(body.price_inr || 0) === 0,
+      is_free: Number(body.price_inr || 0) === 0 && Number(body.price_stars || 0) === 0,
       requires_pass: Boolean(body.requires_pass),
       is_locked: Boolean(body.is_locked),
       cover_color: String(body.cover_color || '#6366f1'),
@@ -360,7 +353,7 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
       is_featured: Boolean(body.is_featured),
     };
     const next = [item, ...items.filter((x) => x.id !== id)].slice(0, 80);
-    await kv.set('elisha:store_items_v10', next).catch(() => {});
+    await kv.set('elisha:store_items_v10', next);
     return { ok: true, item, items: next };
   }
   if (route === '/api/owner/store/clear_all') {
@@ -470,11 +463,12 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
     if (route.endsWith('/generate')) {
       const sub = String(body.subject || st.focusSubject || 'Biology');
       const chap = String(body.chapter || 'NCERT High-Yield');
+      const level = /^L[1-4]$/.test(body.level) ? body.level : 'AUTO';
       const qty = Math.max(1, Math.min(5, Number(body.count || 2)));
       const ai = await askElishaAi({
         chatId: uid,
         userName: 'Owner',
-        prompt: `Generate ${qty} NEET MCQ JSON object(s) in an array for Subject="${sub}" Chapter="${chap}" with keys: question_text, option_a, option_b, option_c, option_d, correct_option (A/B/C/D), explanation. Return ONLY JSON array.`,
+        prompt: `Generate ${qty} NEET MCQ JSON object(s) in an array for Subject="${sub}" Chapter="${chap}" difficulty=${level} pattern=${Number(body.type_id) || "mixed"} with keys: question_text, option_a, option_b, option_c, option_d, correct_option (A/B/C/D), explanation. Return ONLY JSON array.`,
         mode: 'notes',
         maxTokens: 900,
       });
@@ -493,8 +487,7 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
               const qt = String(it?.question_text || '').trim();
               if (!qt || !it.option_a || !it.option_b) continue;
               const corr = String(it.correct_option || 'A').trim().toUpperCase().slice(0, 1);
-              await safeRun(
-                db.insert(questionBank).values({
+              await db.insert(questionBank).values({
                   id: nextId,
                   subject: sub,
                   chapter: chap.slice(0, 120),
@@ -507,12 +500,11 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
                   correctOption: ['A', 'B', 'C', 'D'].includes(corr) ? corr : 'A',
                   explanation: String(it.explanation || '').slice(0, 600),
                   imageFileId: '',
-                  difficulty: 'L2',
+                  difficulty: level === 'AUTO' ? 'L2' : level,
                   examType: 'NEET',
                   questionFormat: 'NCERT MCQ',
                   source: `v37_miniapp_${ai.provider}`,
-                })
-              );
+              }).run();
               created.push({ id: nextId, question_text: qt, subject: sub });
               nextId += 1;
               savedCnt += 1;
@@ -525,9 +517,14 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
         st.todayDay = dayKey;
         await kv.set(V37_KEY, st).catch(() => {});
       }
-      return { ok: savedCnt > 0, generated: savedCnt, items: created, total: qb.total + savedCnt, config: st };
+      return { ok: savedCnt > 0, saved: savedCnt, generated: savedCnt, items: created, total: qb.total + savedCnt, config: st };
     }
 
+    const subjects = Object.fromEntries([...st.selectedSubjects, ...qb.bySubject.map(s => s.subject)].map(s => [s, []]));
+    const chapters = await db.all("SELECT subject, chapter FROM question_bank WHERE chapter <> '' GROUP BY subject, chapter ORDER BY subject, chapter");
+    for (const { subject, chapter } of chapters) {
+      if (Object.hasOwn(subjects, subject) && chapter) subjects[subject].push(chapter);
+    }
     return {
       ok: true,
       running: st.enabled, enabled: st.enabled, focus_subject: st.focusSubject, live_qb_count: qb.total,
@@ -536,7 +533,7 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
       today_count: st.todayCount,
       daily_target: st.dailyTarget,
       total: qb.total,
-      subjects: qb.bySubject,
+      subjects,
       types: [
         'T1 Direct NCERT (L1)',
         'T2 Statement I/II (L2)',
@@ -548,7 +545,7 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
         'T8 Multi-Concept (L4)',
         'T9 Order/Sequence (L3)',
         'T10 Case/Chain (L4)',
-      ],
+      ].map((label, i) => ({ id: i+1, short: label, name: label.slice(label.indexOf(' ')+1,-5), default_level: label.slice(-3,-1) })),
     };
   }
 
@@ -572,28 +569,80 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
       await safeRun(db.delete(mockTests).where(eq(mockTests.id, String(body.test_id))));
       return { ok: true, deleted: true };
     }
-    if ((route.endsWith('/create') || route.endsWith('/auto_create')) && body && (body.title || body.name)) {
-      const id = String(body.id || `syl_${Date.now()}`);
-      const title = String(body.title || body.name || 'NEET Syllabus Test').slice(0, 120);
-      const parsed = { title, subjects: Array.isArray(body.subjects) ? body.subjects : Object.keys(body.sections || {}),
-        duration_minutes: Number(body.duration_minutes || body.duration_min || 180), max_marks: Number(body.total_marks || 720) };
-      const row = { id, title, category: body.exam_type || 'NEET', durationMinutes: parsed.duration_minutes,
-        maxMarks: parsed.max_marks, totalQuestions: Number(body.total_questions || parsed.max_marks/4),
-        isFree: body.is_free !== false, subjectsJson: JSON.stringify(parsed.subjects) };
-      await db.insert(mockTests).values(row).onConflictDoUpdate({ target: mockTests.id, set: row }).run();
-      return { ok: true, id, title, created: formatMockTestRow(row), parsed };
+    if (route.endsWith('/ai_status')) {
+      // The local parser runs against the live bank, without an OCR or LLM service.
+      const bank = await getQbSummary();
+      return { ok: true, vision_ready: false, llm_ready: false, parser_engine: 'Local chapter matching', bank_total: bank.total };
     }
+    if (route.endsWith('/preview') || route.endsWith('/create') || route.endsWith('/auto_create')) {
+      if (method !== 'POST') return { ok: false, error: 'POST required.' };
+      const source = body.parsed || body;
+      const normalize = v => String(v || '').trim().toLowerCase().replace(/\s+/g,' ');
+      const text = normalize(body.pasted_text || body.syllabus_text);
+      const requested = source.sections || {};
+      const subjects = Array.isArray(source.subjects) ? source.subjects : [];
+      const chapters = await db.all("SELECT subject, chapter, COUNT(*) AS cnt FROM question_bank WHERE chapter <> '' GROUP BY subject, chapter");
+      const matched = chapters.filter(c => {
+        if (!c.chapter) return false;
+        if (text) return text.includes(normalize(c.chapter));
+        if (Array.isArray(requested[c.subject])) return requested[c.subject].some(v => normalize(v.chapter || v) === normalize(c.chapter));
+        return !Object.keys(requested).length && subjects.includes(c.subject);
+      });
+      if (!matched.length) return { ok: false, error: 'No matching chapters. Paste the chapter names as listed in the question bank.' };
+      if (matched.length > 100) return { ok: false, error: 'Please select at most 100 chapters per test.' };
+      const sections = {}, params = {}, per_subject = {};
+      const cond = matched.map((c,i) => {
+        (sections[c.subject] ||= []).push(c.chapter);
+        const stats = per_subject[c.subject] ||= { available_matched: 0, matched: 0, selected: 0 };
+        stats.available_matched += Number(c.cnt || 0);
+        params[':s'+i] = c.subject;
+        params[':c'+i] = c.chapter;
+        return `(subject=:s${i} AND chapter=:c${i})`;
+      });
+      const count = Math.min(180, Math.max(1, Math.floor(Number(source.total_questions) || 180)));
+      const rows = await db.all('SELECT id, subject FROM question_bank WHERE '+cond.join(' OR ')+
+        ' ORDER BY RANDOM() LIMIT '+count,params);
+      if (!rows.length) return { ok: false, error: 'No questions for the selected syllabus.' };
+      for (const q of rows) {
+        per_subject[q.subject].selected++;
+        per_subject[q.subject].matched++;
+      }
+      const match_stats = { per_subject, total_matched: rows.length, total_selected: rows.length };
+      const title = String(source.title || source.name || body.pasted_text?.split('\n')[0] || body.filename || 'NEET Syllabus Test').slice(0,120);
+      const parsed = { title, sections, subjects: Object.keys(sections), batch: String(source.batch || 'NEET').slice(0,60),
+        parser_engine: 'Local chapter matching', total_questions: rows.length, max_marks: 4*rows.length,
+        duration_minutes: Math.min(360, Math.max(10, Math.floor(Number(source.duration_minutes || source.duration_min) || 180))) };
+      if (route.endsWith('/preview')) return { ok: true, parsed, match_preview: match_stats };
+      const existing = body.overwrite_existing ? await db.select().from(mockTests).where(eq(mockTests.title,title)).get() : null;
+      const id = existing?.id || String(body.id || `syl_${Date.now()}_${Math.random().toString(36).slice(2,8)}`);
+      const row = { id, title, batch: parsed.batch, category: body.exam_type || 'NEET', durationMinutes: parsed.duration_minutes,
+        maxMarks: parsed.max_marks, totalQuestions: rows.length, isLive: true,
+        isFree: !(body.is_locked || Number(body.price_inr) > 0 || body.is_free === false),
+        questionIdsJson: JSON.stringify(rows.map(q => q.id)), subjectsJson: JSON.stringify(parsed.subjects) };
+      await db.insert(mockTests).values(row).onConflictDoUpdate({ target: mockTests.id, set: row }).run();
+      if (existing) await kv.delete(`elisha:syllabus:${id}`);
+      const created = { ...formatMockTestRow(row), updated_existing: Boolean(existing), match_stats, sections,
+        is_locked: !row.isFree, price_inr: Number(body.price_inr || 0) };
+      return { ok: true, ...created, created, parsed };
+    }
+    if (route !== '/api/owner/tests/syllabus_catalog') return { ok: false, error: 'Unknown syllabus action.' };
     const tests = await db.select().from(mockTests).limit(40).all().catch(() => []);
-    return { ok: true, ai_ready: true, tests, catalog: tests };
+    return { ok: true, tests, catalog: tests };
   }
 
   // ── v20 Owner Studio Deck, PDF Rename & Quick Commands ──
   if (route.startsWith('/api/owner/v20/')) {
-    if (route === '/api/owner/v20/pdfs/rename' && body.pdf_key && body.title) {
-      const meta = (await kv.get('elisha:v20_pdfs_meta').catch(() => null)) || {};
-      meta[String(body.pdf_key)] = { ...(meta[String(body.pdf_key)] || {}), title: String(body.title).slice(0, 120), updated_at: nowSec() };
-      await kv.set('elisha:v20_pdfs_meta', meta).catch(() => {});
-      return { ok: true, renamed: true, pdf_key: body.pdf_key, title: body.title };
+    if (route === '/api/owner/v20/pdfs/rename') {
+      const items = await getStoreItems();
+      const id = String(body.pdf_id || body.pdf_key || '');
+      const pdf = items.find(item => id ? String(item.id) === id : item.title === body.old_title);
+      const title = String(body.new_title || body.title || '').trim().slice(0,120);
+      if (!pdf || !title) return { ok: false, error: 'Select a PDF and enter its new title.' };
+      pdf.title = title;
+      if (body.new_subject) pdf.subject = String(body.new_subject).slice(0,90);
+      if (body.new_category) pdf.category = String(body.new_category).slice(0,90);
+      await kv.set('elisha:store_items_v10',items);
+      return { ok: true, renamed: true, pdf, pdf_key: pdf.id, title };
     }
     const [grpRows, dmRow, qb] = await Promise.all([
       db.select().from(groups).all().catch(() => []),
@@ -631,19 +680,27 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
     const inboxRaw = (await kv.get('elisha:owner_dm_inbox').catch(() => null)) || [];
     const allMsgs = Array.isArray(inboxRaw) ? inboxRaw : [];
 
-    if (route.endsWith('/delete') && body.user_id) {
-      const targetUid = Number(body.user_id);
-      const kept = allMsgs.filter((m) => Number(m.uid) !== targetUid);
-      await kv.set('elisha:owner_dm_inbox', kept).catch(() => {});
-      return { ok: true, deleted: true, remaining: kept.length };
+    const targetUid = Number(query.user_id || body.user_id || 0);
+    const range = String(body.range || query.range || '24h');
+    const days = { '24h': 1, '7d': 7, '30d': 30, all: Infinity }[range];
+    const rows = allMsgs.map((m,i) => ({ ...m, id: Number(m.ts)*100 + allMsgs.length-i,
+      is_target: true, full_name: m.name || 'User', time_short: new Date(Number(m.ts || 0)*1000).toISOString().slice(0,16) }));
+    const selected = rows.filter(m => Number(m.uid) === targetUid &&
+      (body.row_id != null ? m.id === Number(body.row_id) : m.ts >= nowSec()-days*86400));
+    if (route.endsWith('/delete')) {
+      if (method !== 'POST' || !targetUid || (!body.row_id && !body.range)) return { ok: false, error: 'Specify the message or range.' };
+      const kept = allMsgs.filter((m,i) => !selected.includes(rows[i]));
+      if (!(await kv.compareAndSwap('elisha:owner_dm_inbox',inboxRaw,kept)).ok) return { ok:false, error:'Chat changed. Refresh and retry.' };
+      return { ok: true, deleted: true, deleted_count: selected.length, remaining: kept.length };
     }
     if (route.endsWith('/view')) {
-      const targetUid = Number(query.user_id || body.user_id || 0);
-      const msgs = allMsgs
-        .filter((m) => Number(m.uid) === targetUid)
-        .slice(0, 50)
-        .map((m) => ({ role: m.role || 'user', text: m.text || '', ts: m.ts || 0, name: m.name || '' }));
-      return { ok: true, user_id: targetUid, messages: msgs };
+      return { ok: true, user_id: targetUid, messages: selected, range_label: range, total_messages: selected.length,
+        chat_title: selected[0]?.name || 'Direct messages', top_partners: [] };
+    }
+    if (route.endsWith('/card.png')) {
+      const lines = selected.slice(0,15).map(m => m.time_short+'  '+m.text);
+      if (!lines.length) lines.push('No saved direct messages in this range.');
+      return svgImage(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="${90+lines.length*36}"><rect width="100%" height="100%" fill="#172554"/><g fill="white" font-family="sans-serif" font-size="16"><text x="20" y="40">ELISHA · Direct messages · ${targetUid}</text>${lines.map((line,i) => `<text x="20" y="${80+i*36}">${escapeHtml(line.slice(0,76))}</text>`).join('')}</g></svg>`);
     }
     const byUser = new Map();
     for (const m of allMsgs) {
@@ -654,7 +711,10 @@ export async function handleOwnerExtraRoute({ route, body, query, uid, normalize
       if (!cur.last_text) cur.last_text = String(m.text || '').slice(0, 80);
       byUser.set(k, cur);
     }
-    return { ok: true, users: [...byUser.values()], total: byUser.size };
+    const term = String(query.q || '').toLowerCase().replace(/^@/,'');
+    const users = [...byUser.values()].filter(u => [u.name,u.username,u.user_id].some(v => String(v).toLowerCase().includes(term)))
+      .map(u => ({ ...u, full_name: u.name, msg_count: u.count }));
+    return { ok: true, users, total: users.length };
   }
 
   if (route.startsWith('/api/owner/v38/tunnel/')) {

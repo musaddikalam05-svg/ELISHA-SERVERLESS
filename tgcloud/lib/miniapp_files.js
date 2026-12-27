@@ -1,3 +1,4 @@
+import { loadLarge, saveLarge } from './miniapp_storage.js';
 import * as sdk from 'sdk';
 
 // UPI links are ASCII after percent encoding. QR version 9-L has two
@@ -82,13 +83,44 @@ export async function avatarImage(id, preset) {
   const photo = photos?.photos?.[0]?.[0];
   if (!photo) return svgImage('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#172554"/><path d="M70 25H32V75H70M32 50H61" fill="none" stroke="#67e8f9" stroke-width="10"/></svg>');
   const bytes = await sdk.api.getFileContent(photo.file_id);
-  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-  let url = 'data:image/jpeg;base64,';
+  return fileResponse(bytes, 'image/jpeg');
+}
+
+const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+export function fileResponse(bytes, type) {
+  let url = 'data:'+type+';base64,';
   for (let i=0; i<bytes.length; i+=3) {
     const v = (bytes[i]<<16) | (bytes[i+1]<<8) | bytes[i+2];
     url += alphabet[v>>18]+alphabet[(v>>12)&63]+(i+1<bytes.length ? alphabet[(v>>6)&63] : '=')+(i+2<bytes.length ? alphabet[v&63] : '=');
   }
-  return { ok: true, content_type: 'image/jpeg', data_url: url };
+  return { ok: true, content_type: type, data_url: url };
+}
+
+// Archive the uploaded document in the owner's bot chat. Only the file ID
+// is retained server-side. The Bot API caps getFile downloads at 20 MB.
+export async function uploadPdf(uid, encoded) {
+  if (typeof encoded !== 'string' || encoded.length > 27962028 || !encoded.startsWith('JVBERi0') ||
+      encoded.length % 4 || /[^A-Za-z0-9+/]/.test(encoded.replace(/={1,2}$/, ''))) {
+    throw new Error('Select a PDF of up to 20 MiB.');
+  }
+  const bytes = new Uint8Array(Math.floor(encoded.replace(/=+$/, '').length * 3 / 4));
+  for (let i=0, j=0; i<encoded.length; i+=4) {
+    const v = alphabet.indexOf(encoded[i])<<18 | alphabet.indexOf(encoded[i+1])<<12 |
+      Math.max(0,alphabet.indexOf(encoded[i+2]))<<6 | Math.max(0,alphabet.indexOf(encoded[i+3]));
+    bytes[j++] = v>>16;
+    bytes[j++] = v>>8;
+    bytes[j++] = v;
+  }
+  const sent = await sdk.api.sendDocument({ chat_id: uid, document: new sdk.InputFile(bytes, 'ELISHA.pdf', { type: 'application/pdf' }) });
+  if (!sent?.document?.file_id) throw new Error('Telegram did not store the PDF.');
+  return sent.document.file_id;
+}
+
+export async function storePdf(id) {
+  const fileId = await sdk.kv.get('elisha:store_file:'+id);
+  if (!fileId) return { ok: false, error: 'PDF has not been uploaded.' };
+  return fileResponse(await sdk.api.getFileContent(fileId), 'application/pdf');
 }
 
 // Keep the transport JSON-only. The same PDF is downloadable and sent as a document.
@@ -124,17 +156,17 @@ export async function practicePdf(uid, body, token) {
   const id = token || Date.now().toString(36)+'_'+Math.random().toString(36).slice(2);
   if (!/^[a-zA-Z0-9_-]{1,70}$/.test(id)) return { ok: false, error: 'Invalid report ID.' };
   const key = `elisha:pdf:${uid}:${id}`;
-  const pdf = token ? await sdk.kv.get(key) : reportPdf(body);
+  const pdf = token ? await loadLarge(key) : reportPdf(body);
   if (!pdf) return { ok: false, error: 'PDF link expired. Please regenerate the report.' };
   const result = { ok: true, content_type: 'application/pdf', filename: 'ELISHA_Practice.pdf', token: id,
     download_url: 'data:application/pdf,'+encodeURIComponent(pdf) };
   if (token) return result;
-  await sdk.kv.set(key,pdf,{ ttl: 3600 });
+  await saveLarge(key,pdf,3600);
   try {
     const bytes = Uint8Array.from(pdf, c => c.charCodeAt(0));
     const doc = new sdk.InputFile(bytes,result.filename,{ type: result.content_type });
     await sdk.api.sendDocument({ chat_id: uid, document: doc, protect_content: Boolean(body.protect_content) });
     result.dm_sent = true;
   } catch { result.dm_sent = false; }
-  return { ...result, sent_dm: result.dm_sent, message: result.dm_sent ? 'Report sent to Telegram.' : 'Report ready to download.' };
+  return { ...result, download_token: id, size_kb: Math.ceil(pdf.length/1024), sent_dm: result.dm_sent, message: result.dm_sent ? 'Report sent to Telegram.' : 'Report ready to download.' };
 }

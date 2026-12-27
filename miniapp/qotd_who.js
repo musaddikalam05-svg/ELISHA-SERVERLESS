@@ -97,7 +97,7 @@
               ${opt.users.map((u) => `
                 <div class="who-user-row ${u.is_me ? "me" : ""}">
                   <div class="who-user-left">
-                    <div class="who-user-av"><img src="${esc(u.avatar_url)}" alt="" /></div>
+                    <div class="who-user-av"><img data-el-avatar="${esc(u.avatar_url)}" alt="" /></div>
                     <div style="min-width:0">
                       <div class="who-user-name">${esc(u.name)}${u.is_me ? " (You)" : ""}</div>
                       ${u.username ? `<div class="muted xs">@${esc(u.username)}</div>` : ""}

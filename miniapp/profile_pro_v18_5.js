@@ -140,7 +140,7 @@
       <div class="p185-top-row">
         <div class="p185-identity">
           <div class="p185-av-wrap" id="p185-av-btn" title="Change Profile Picture">
-            <div class="p185-av-ring"><img src="${esc(avUrl)}" alt="" /></div>
+            <div class="p185-av-ring"><img data-el-avatar="${esc(avUrl)}" alt="" /></div>
             <span class="p185-av-edit">✎</span>
           </div>
           <div class="p185-name-col">

@@ -2,9 +2,9 @@ import { db, kv } from 'sdk';
 import { api } from './tg_api.js';
 import { eq, and, desc } from 'sdk/db';
 import { miniappUsers, miniappSavedQuestions, miniappSessions, questionBank } from '../schema.js';
-import { escapeHtml, getIstParts, isOwner, notifyOwnerDm, nowSec, safeRun } from './config.js';
+import { escapeHtml, getIstParts, notifyOwnerDm, nowSec, safeRun } from './config.js';
 import { askElishaAi } from './ai_client.js';
-import { avatarImage, practicePdf } from './miniapp_files.js';
+import { avatarImage, practicePdf, storePdf } from './miniapp_files.js';
 import { checkout, paymentConfig, paymentImage } from './miniapp_payments.js';
 import { logStudyHours } from './study_tracker.js';
 
@@ -126,7 +126,17 @@ export async function handleStudentExtraRoute({ route, method, body, query, uid,
     if (avatar[3] && !preset) return { ok: false, error: 'Avatar not found.' };
     return avatarImage(id,preset);
   }
-  if (route.startsWith('/api/v29/pdf/download/')) return practicePdf(uid, body, route.split('/').pop());
+  if (route === '/api/practice/send_pdf_dm' && Array.isArray(body.question_ids)) {
+    const ids = body.question_ids.map(Number).filter(Number.isSafeInteger).slice(0,100);
+    const rows = ids.length ? await db.all(`SELECT * FROM question_bank WHERE id IN (${ids.join(',')})`) : [];
+    if (!rows.length) return { ok: false, error: 'Session questions unavailable.' };
+    const items = rows.map(q => ({ ...normalizeQ(q), selected_option: body.user_answers?.[q.id] }));
+    const correct = items.filter(q => q.selected_option === q.correct_option).length;
+    const wrong = items.filter(q => q.selected_option && q.selected_option !== q.correct_option).length;
+    return practicePdf(uid, { ...body, items, correct, wrong, skipped: items.length-correct-wrong,
+      accuracy_pct: Math.round(100*correct/Math.max(1,correct+wrong)) });
+  }
+  if (route.startsWith('/api/v29/pdf/download/') || route.startsWith('/api/practice/pdf_download/')) return practicePdf(uid, body, route.split('/').pop());
   if (route === '/api/v29/pdf/practice_report' || route === '/api/practice/send_pdf_dm') return practicePdf(uid, body);
   if (route === '/api/payments/qr_svg' || route.startsWith('/api/v24/pay/qr/')) {
     return paymentImage(uid, route === '/api/payments/qr_svg' ? null : route.split('/').pop(), query);
@@ -165,7 +175,7 @@ export async function handleStudentExtraRoute({ route, method, body, query, uid,
     const cur = await getUserLockStatus(uid, true);
     const curPw = String(body.current_password || '').trim();
     const newPw = String(body.new_password || '').trim();
-    if (cur.has_password && curPw && curPw !== cur.password) {
+    if (cur.has_password && curPw !== cur.password) {
       return { ok: false, error: 'Current password incorrect.' };
     }
     if (!newPw || newPw.length < 4 || newPw.length > 20) {
@@ -460,7 +470,7 @@ export async function handleStudentExtraRoute({ route, method, body, query, uid,
     return { ok: true, updated: upd };
   }
   if (route === '/api/v49/gmail/status') {
-    return { ok: true, linked: false, email: '' };
+    return { ok: true, linked: false, gmail: '', email: '', available: false };
   }
   if (route === '/api/activity/recent') {
     const sess = await readSessions(uid,10);
@@ -488,32 +498,62 @@ export async function handleStudentExtraRoute({ route, method, body, query, uid,
   }
 
   // ── 8. STORE, LIBRARY, V20 STUDIO & MISTAKES NOTEBOOK ──
-  if (route === '/api/store') {
-    const items = await getStoreItems();
-    const cat = String(query.category || 'All');
-    const sub = String(query.subject || 'All');
-    const qStr = String(query.q || '').trim().toLowerCase();
-    const libIds = new Set((await kv.get(`elisha:user_lib:${uid}`).catch(() => null)) || []);
-    const filtered = items
-      .filter((it) => (cat === 'All' || !cat || it.category === cat) && (sub === 'All' || !sub || it.subject === sub) && (!qStr || String(it.title || '').toLowerCase().includes(qStr)))
-      .map((it) => ({ ...it, owned: Boolean(it.is_free || owner || profile.hasPass || libIds.has(it.id)) }));
-    return { ok: true, items: filtered };
-  }
-  if (route === '/api/library') {
-    const items = (await kv.get('elisha:store_items_v10').catch(() => null)) || [];
-    const libIds = new Set((await kv.get(`elisha:user_lib:${uid}`).catch(() => null)) || []);
-    const qStr = String(query.q || '').trim().toLowerCase();
-    const mine = items.filter((it) => (it.is_free || libIds.has(it.id) || owner) && (!qStr || String(it.title || '').toLowerCase().includes(qStr)));
-    return { ok: true, items: mine };
-  }
-  if (route === '/api/store/claim') {
-    const itemId = String(body.item_id || '');
-    const lib = new Set((await kv.get(`elisha:user_lib:${uid}`).catch(() => null)) || []);
-    const item = (await getStoreItems()).find(i => String(i.id) === itemId);
-    if (!item || (!owner && !lib.has(itemId) && (item.is_locked || (!item.is_free && !profile.hasPass)))) return { ok: false, error: 'Item unavailable.' };
-    lib.add(itemId);
-    await kv.set(`elisha:user_lib:${uid}`, [...lib]).catch(() => {});
-    return { ok: true, claimed: true, item: { ...item, owned: true }, item_id: itemId, message: 'Added to your Library!' };
+  if (['/api/store','/api/library','/api/store/claim','/api/v20/pdfs_meta','/api/v20/library','/api/v20/cart'].includes(route) || route.startsWith('/api/pdf/file/')) {
+    const lib = new Set((await kv.get(`elisha:user_lib:${uid}`) || []).map(String));
+    const items = (await getStoreItems()).map(item => {
+      const purchased = lib.has(String(item.id));
+      const can_read = owner || purchased || (!item.is_locked && (item.requires_pass ? profile.hasPass : item.is_free));
+      return { ...item, purchased, owned: Boolean(can_read), can_read: Boolean(can_read), has_local_pdf: Boolean(item.has_local_pdf) };
+    });
+    const key = String(body.pdf_key || body.item_id || decodeURIComponent(route.split('/').pop()));
+    const item = items.find(i => String(i.id) === key);
+    if (route.startsWith('/api/pdf/file/') || route === '/api/store/claim') {
+      if (!item?.can_read) return { ok: false, error: 'Item unavailable.' };
+      if (route.startsWith('/api/pdf/file/')) return storePdf(key);
+      if (!item.requires_pass) {
+        lib.add(key);
+        await kv.set(`elisha:user_lib:${uid}`, [...lib]);
+      }
+      return { ok: true, claimed: true, item, item_id: key, message: 'Added to your Library!' };
+    }
+    if (route === '/api/store' || route === '/api/library') {
+      const filtered = items.filter(i => (route === '/api/store' || i.can_read)
+        && (!query.category || query.category === 'All' || query.category === i.category)
+        && (!query.subject || query.subject === 'All' || query.subject === i.subject)
+        && String(i.title).toLowerCase().includes(String(query.q || '').trim().toLowerCase()));
+      return { ok: true, items: filtered };
+    }
+
+    const stateKey = `elisha:v20_state:${uid}`;
+    const st = await kv.get(stateKey) || {};
+    const saved = new Set(st.saved_keys || st.saved || []), cart = new Set(st.cart_keys || st.cart || []);
+    const pinned = new Set(st.pinned_keys || []), removed = new Set(st.removed_keys || []);
+    const recent_map = st.recent_map || {};
+    if (route.endsWith('/cart')) {
+      if (body.action === 'clear') cart.clear();
+      else if (body.action === 'save_free_bulk') {
+        for (const pdf of items) {
+          if (pdf.is_free && pdf.can_read && body.bulk_keys?.includes(pdf.id)) {
+            saved.add(pdf.id); removed.delete(pdf.id); cart.delete(pdf.id);
+          }
+        }
+      } else if (body.action === 'remove') cart.delete(key);
+      else if (item) cart.add(key);
+      else return { ok: false, error: 'Unknown PDF.' };
+    } else if (route.endsWith('/library')) {
+      if (body.action === 'remove') {
+        removed.add(key); saved.delete(key); pinned.delete(key); delete recent_map[key];
+      } else if (!item?.can_read) return { ok: false, error: 'Item unavailable.' };
+      else {
+        removed.delete(key);
+        saved.add(key);
+        if (body.action === 'pin') pinned.has(key) ? pinned.delete(key) : pinned.add(key);
+        if (body.action === 'mark_read') recent_map[key] = nowSec();
+      }
+    }
+    const state = { saved_keys: [...saved], cart_keys: [...cart], pinned_keys: [...pinned], removed_keys: [...removed], recent_map };
+    if (!route.endsWith('/pdfs_meta')) await kv.set(stateKey,state);
+    return { ok: true, ...state, state, pdfs: items, items, saved: state.saved_keys, cart: state.cart_keys };
   }
   if (route === '/api/mistakes') {
     const ansStats = (await kv.get(`elisha:ma_ans_stats:${uid}`).catch(() => null)) || { mistakes: [] };
@@ -536,24 +576,6 @@ export async function handleStudentExtraRoute({ route, method, body, query, uid,
     const top_weak_chapters = Object.entries(chapters).map(([chapter,count]) => ({ chapter,count })).sort((a,b) => b.count-a.count).slice(0,10);
     return { ok: true, items, mistakes: items, total: items.length, total_mistakes: items.length, by_subject, top_weak_chapters };
   }
-  if (route === '/api/v20/pdfs_meta' || route === '/api/v20/library' || route === '/api/v20/cart') {
-    const st = (await kv.get(`elisha:v20_state:${uid}`).catch(() => null)) || { saved: [], cart: [] };
-    if (route === '/api/v20/library' && body.pdf_key) {
-      const set = new Set(st.saved || []);
-      if (body.action === 'remove') set.delete(body.pdf_key);
-      else set.add(body.pdf_key);
-      st.saved = [...set];
-      await kv.set(`elisha:v20_state:${uid}`, st).catch(() => {});
-    } else if (route === '/api/v20/cart' && body.pdf_key) {
-      const set = new Set(st.cart || []);
-      if (body.action === 'remove') set.delete(body.pdf_key);
-      else set.add(body.pdf_key);
-      st.cart = [...set];
-      await kv.set(`elisha:v20_state:${uid}`, st).catch(() => {});
-    }
-    return { ok: true, state: st, pdfs: [], items: [], saved: st.saved, cart: st.cart };
-  }
-
   // ── 9. PAYMENTS, TELEGRAM STARS INVOICE & AUTOPAY V24 ──
   if (route === '/api/payments/checkout' || route === '/api/v24/pay/config') {
     const cfg = await paymentConfig();
@@ -583,6 +605,12 @@ export async function handleStudentExtraRoute({ route, method, body, query, uid,
       ? String(body.order_id) : ('ELP'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).toUpperCase();
     const existing = orders.find(o => o.order_id === oid);
     if (existing && existing.user_id !== uid) return { ok: false, error: 'Order not found.' };
+    if (route === '/api/v24/pay/auto_confirm') {
+      if (!existing) return { ok: false, error: 'Order not found.' };
+      const status = existing.status === 'pending' && existing.created_ts < nowSec()-1800 ? 'expired' : existing.status;
+      return { ok: true, order: existing, status, message: status === 'pending' ? 'Awaiting verified payment.' : status };
+    }
+    if (route === '/api/v24/pay/razorpay_verify') return { ok: false, error: 'Razorpay verification is unavailable.' };
     if (route === '/api/v24/pay/create_order') {
       const target = await checkout(body, oid);
       if (target.error) return target;
@@ -605,6 +633,8 @@ export async function handleStudentExtraRoute({ route, method, body, query, uid,
       return { ok: true, order: { ...ord, qr_data_url: target.qr_url }, order_id: oid, upi_link: target.upi_link, amount_inr: amt, status: 'pending' };
     }
     const utr = String(body.utr_ref || body.utr || 'Submitted').trim();
+    const target = existing || await checkout(body, oid);
+    if (target.error) return target;
     const rec = {
       order_id: oid,
       id: oid,
@@ -613,18 +643,18 @@ export async function handleStudentExtraRoute({ route, method, body, query, uid,
       target_type: String(body.target_type || 'pass'),
       target_id: String(body.target_id || 'monthly'),
       item_title: String(body.item_title || 'ELISHA Scholar Pass'),
-      amount_inr: Number(body.amount_inr || 49),
+      amount_inr: target.price_inr ?? target.amount_inr,
       utr_ref: utr,
-      status: 'submitted',
+      status: 'pending', created_ts: nowSec(),
       created_at: getIstParts().prettyIst,
     };
     if (existing) {
-      if (existing.status !== 'pending') return { ok: true, order_id: oid, order: existing, status: existing.status };
+      if (existing.status !== 'pending' || existing.utr_ref) return { ok: true, order_id: oid, order: existing, status: existing.status };
       Object.assign(rec, existing, { utr_ref: utr });
       orders.splice(orders.indexOf(existing),1);
     }
     orders.unshift(rec);
-    await kv.set('elisha:v24_pay_orders', orders.slice(0, 100)).catch(() => {});
+    await kv.set('elisha:v24_pay_orders', orders.slice(0, 100));
     await notifyOwnerDm(
       `💳 <b>NEW UPI PAYMENT SUBMITTED</b>\n` +
         `• <b>Order:</b> <code>${oid}</code>\n` +
@@ -648,28 +678,14 @@ export async function handleStudentExtraRoute({ route, method, body, query, uid,
   }
 
   // ── 10. Test results and Telegram Mini App account ──
-  if (route.startsWith('/api/tests/result')) {
-    const attId = route.split('/').pop();
-    const att = await kv.get(`elisha:cbt_att_detail:${uid}:${attId}`).catch(() => null);
-    return att ? { ok: true, ...(att.summary || {}), attempt: att, questions: att.questions || [] } : { ok: false, error: 'Attempt not found.' };
+  if (route === '/api/v99/videostory/import') {
+    return { ok: false, error: 'External video imports require a signed raw HTTP request. This endpoint only accepts Telegram Mini App JSON.' };
   }
-  if (route.startsWith('/api/practice/pdf_download') || route.startsWith('/api/pdf/file')) {
-    const title = String(body.title || 'Practice Session Report');
-    const cor = Number(body.correct || 0);
-    const wrg = Number(body.wrong || 0);
-    const tot = Number(body.total || (cor + wrg) || 0);
-    await api.sendMessage({
-      chat_id: uid,
-      text: `📊 <b>ELISHA PRACTICE REPORT — ${escapeHtml(title)}</b>\n━━━━━━━━━━━━━━━━━━\n• ✅ <b>Correct:</b> <code>${cor}</code>\n• ❌ <b>Wrong:</b> <code>${wrg}</code>\n• 📝 <b>Total:</b> <code>${tot}</code>\n• 🎯 <b>Accuracy:</b> <code>${tot > 0 ? Math.round((cor / tot) * 100) : 0}%</code>`,
-      parse_mode: 'HTML',
-    }).catch(() => {});
-    return { ok: true, sent_dm: true, message: 'Summary report sent to your Telegram DM!' };
-  }
-  if (route.startsWith('/api/web_auth')) {
+  if (['/api/web_auth/config','/api/web_auth/me'].includes(route)) {
     return { ok: true, authenticated: true, token: null, google_enabled: false, user: { user_id: uid, first_name: profile.firstName, username: profile.username } };
   }
-  if (route.startsWith('/api/v49/gmail')) {
-    return { ok: true, linked: false, email: '', message: 'Telegram Mini App auth is active (no Gmail linking needed).' };
+  if (route.startsWith('/api/v49/gmail/') || route.startsWith('/api/web_auth/')) {
+    return { ok: false, error: 'This Mini App uses Telegram sign-in. Website accounts and Gmail linking are unavailable.' };
   }
 
   return null;

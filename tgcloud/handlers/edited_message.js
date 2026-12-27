@@ -1,5 +1,7 @@
-import { forwardUpdate } from '../lib/forward.js';
+import { checkGroupMessageGuards } from '../lib/moderation.js';
 
-export default async function (_payload, ctx) {
-  await forwardUpdate(ctx);
+export default async function (msg) {
+  if (['group', 'supergroup'].includes(msg?.chat?.type)) {
+    await checkGroupMessageGuards(msg, true);
+  }
 }

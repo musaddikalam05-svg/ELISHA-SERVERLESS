@@ -132,6 +132,8 @@ export async function handleJoinRequest(req) {
   const dedupKey = `jr_dedup:${chatId}:${user.id}`;
   if (!(await cache.add(dedupKey, 1, { ttl: 20 }).catch(() => true))) return;
 
+  // Post-admission CAPTCHA can target request-based joins independently of DMs.
+  await kv.set(['captcha', chatId, 'requested', user.id].join(':'), true, { ttl: 86400 }).catch(() => {});
   const jrCfg = await getJoinReqAutoDmCfg();
   if (!jrCfg.enabled) return;
 

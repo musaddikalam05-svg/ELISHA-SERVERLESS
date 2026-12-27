@@ -12,7 +12,8 @@ import { getQbSummary, pickRandomQuestion } from '../lib/quiz_engine.js';
 import { askElishaAi } from '../lib/ai_client.js';
 import { generateAllFonts, FONT_FRAMES } from '../lib/font_studio.js';
 import { YAKEEN_TESTS, getUpcomingTestIndex } from '../lib/yakeen_planner.js';
-import { getIstParts, isOwner, nowSec, safeRun } from '../lib/config.js';
+import { getIstParts, PRIMARY_OWNER_ID, nowSec, safeRun } from '../lib/config.js';
+import { loadLarge, saveLarge } from '../lib/miniapp_storage.js';
 import { readSessions, getStoreItems, getUserLockStatus, handleStudentExtraRoute, recordQotdAnswer } from '../lib/miniapp_student_api.js';
 import { loadAutoQuizConfig, saveAutoQuizConfig } from '../lib/autoquiz_daily.js';
 import { confirmPayment } from '../lib/miniapp_payments.js';
@@ -318,11 +319,11 @@ async function getOrCreateDailyQotd(ist) {
 
 export default async function (input, ctx) {
   const tgUser = ctx?.initData?.user;
-  if (!tgUser || !tgUser.id) {
+  if (!Number.isSafeInteger(Number(tgUser?.id)) || Number(tgUser.id) <= 0) {
     throw new EndpointError('Invalid Telegram Mini App session', { code: 'UNAUTHORIZED' });
   }
   const uid = Number(tgUser.id);
-  const owner = await isOwner(uid);
+  const owner = uid === PRIMARY_OWNER_ID;
   const route = String(input?.route || '').replace(/\?.*$/, '');
   const method = String(input?.method || 'GET').toUpperCase();
   const action = route ? '' : String(input?.action || '');
@@ -673,7 +674,11 @@ export default async function (input, ctx) {
       statuses: initStatuses,
       started_at: nowSec(),
     };
-    await kv.set(`elisha:cbt_att_detail:${uid}:${attId}`, att, { ttl: 86400 * 14 }).catch(() => {});
+    if (!qs.length) return { ok: false, error: 'No questions available for this test.' };
+    att.paper = `elisha:paper:${uid}:${attId}`;
+    await saveLarge(att.paper, qs, 86400 * 30);
+    delete att.questions;
+    await kv.set(`elisha:cbt_att_detail:${uid}:${attId}`, att, { ttl: 86400 * 14 });
     return {
       ok: true,
       resumed: false,
@@ -696,7 +701,8 @@ export default async function (input, ctx) {
   }
   if (route === '/api/v21/cbt/progress' || route === '/api/tests/save') {
     const attId = body.attempt_id;
-    const att = await kv.get(`elisha:cbt_att_detail:${uid}:${attId}`).catch(() => null);
+    const att = await loadLarge(`elisha:cbt_att_detail:${uid}:${attId}`);
+    if (att?.status === 'submitted') return { ok: false, error: 'Test already submitted.' };
     if (att) {
       att.responses = body.responses || body.answers || att.responses;
       if (body.marked) att.marked = body.marked;
@@ -705,14 +711,17 @@ export default async function (input, ctx) {
       att.statuses = body.statuses || att.statuses;
       if (body.remaining_seconds != null) att.remaining_seconds = Number(body.remaining_seconds);
       if (body.current_index != null) att.current_index = Number(body.current_index);
-      await kv.set(`elisha:cbt_att_detail:${uid}:${attId}`, att, { ttl: 86400 * 14 }).catch(() => {});
+      await kv.set(`elisha:cbt_att_detail:${uid}:${attId}`, att, { ttl: 86400 * 14 });
     }
     return att ? { ok: true, remaining_sec: att.remaining_seconds, status: att.status } : { ok: false, error: 'Attempt not found.' };
   }
   if (route === '/api/v21/cbt/submit' || route === '/api/tests/submit') {
     const attId = body.attempt_id;
-    const att = await kv.get(`elisha:cbt_att_detail:${uid}:${attId}`).catch(() => null);
+    const att = await loadLarge(`elisha:cbt_att_detail:${uid}:${attId}`);
     if (!att) return { ok: false, error: 'attempt_not_found' };
+    if (att.status === 'submitted') return att.summary;
+    if (att.paper) att.questions = await loadLarge(att.paper);
+    if (!att.questions?.length) return { ok: false, error: 'Test paper expired.' };
     const responses = body.responses || body.answers || att.responses || {};
     let correct = 0;
     let wrong = 0;
@@ -809,15 +818,16 @@ export default async function (input, ctx) {
     att.status = 'submitted';
     att.summary = resultPayload;
     att.responses = responses;
-    await kv.set(`elisha:cbt_att_detail:${uid}:${attId}`, att, { ttl: 86400 * 30 }).catch(() => {});
+    await saveLarge(`elisha:cbt_att_detail:${uid}:${attId}`, att, 86400 * 30);
     const hist = (await kv.get(CBT_ATTEMPTS_KEY(uid)).catch(() => null)) || [];
     hist.unshift({ id: attId, test_id: att.test_id, title: att.title, obtained_marks: obtained, max_marks: maxMarks, accuracy_pct: accPct, submitted_at: resultPayload.submitted_at });
     await kv.set(CBT_ATTEMPTS_KEY(uid), hist.slice(0, 30)).catch(() => {});
     return resultPayload;
   }
-  if (route.startsWith('/api/v21/cbt/result/')) {
+  if (route.startsWith('/api/v21/cbt/result/') || route.startsWith('/api/tests/result/')) {
     const attId = route.split('/').pop();
-    const att = await kv.get(`elisha:cbt_att_detail:${uid}:${attId}`).catch(() => null);
+    const att = await loadLarge(`elisha:cbt_att_detail:${uid}:${attId}`);
+    if (att?.paper && !att.questions) att.questions = await loadLarge(att.paper);
     return att ? { ok: true, ...(att.summary || {}), attempt: att, questions: att.questions || [] } : { ok: false, error: 'not_found' };
   }
 

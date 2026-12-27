@@ -209,7 +209,7 @@
               <div class="v52-crest-wrap">
                 <div class="v52-crest-ring"></div>
                 <div class="v52-crest-inner">
-                  <img src="/api/avatar/bot" alt="ELISHA" onerror="this.style.display='none'" />
+                  <img data-el-avatar="/api/avatar/bot" alt="ELISHA" onerror="this.style.display='none'" />
                 </div>
               </div>
               <span class="v52-pill-badge"><span class="v52-live-dot"></span> ULTRA WEB PORTAL</span>

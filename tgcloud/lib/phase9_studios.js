@@ -284,15 +284,86 @@ export async function renderPremiumPacksPanel() {
   };
 }
 
-export async function addPremiumPack(packName) {
-  const clean = String(packName || '').trim();
-  if (!clean) return false;
-  const packs = (await kv.get(PACKS_KEY).catch(() => null)) || [];
-  if (!packs.some((p) => p.name === clean)) {
-    packs.unshift({ name: clean, active: true, addedAt: nowSec() });
-    await kv.set(PACKS_KEY, packs.slice(0, 30)).catch(() => {});
+const EMOJI_SETTINGS = 'elisha:pack_preferences';
+export async function managePremiumPack(msg, cmd, arg) {
+  const prefs = await kv.get(EMOJI_SETTINGS) || {};
+  const value = arg.trim().toLowerCase();
+  if (cmd === 'replaceemoji' && msg.chat.type !== 'private') return 'Use /replaceemoji in DM.';
+  if (cmd === 'premiumreact' || cmd === 'premiumsticker' || (cmd === 'replaceemoji' && ['on','off'].includes(value))) {
+    if (!['on','off'].includes(value)) return `Use /${cmd} on or /${cmd} off.`;
+    prefs[cmd] = value === 'on';
+    await kv.set(EMOJI_SETTINGS, prefs);
+    return `/${cmd} is ${value}.`;
   }
-  return true;
+  const reply = msg.reply_to_message;
+  const packs = await kv.get(PACKS_KEY) || [];
+  const name = (arg || reply?.sticker?.set_name || '').trim().replace(/^https?:\/\/t\.me\/(?:addstickers|addemoji)\//i, '').split(/[?#]/)[0];
+  if (cmd === 'delpack') {
+    const remaining = packs.filter(p => p.name.toLowerCase() !== value);
+    if (remaining.length === packs.length) return 'Pack not found. Check /mypacks.';
+    await kv.set(PACKS_KEY, remaining);
+    return `Removed ${arg}.`;
+  }
+  let items = [];
+  if (name && /^[a-zA-Z0-9_]{1,64}$/.test(name)) {
+    const pack = await api.getStickerSet({ name }).catch(() => null);
+    if (!pack?.stickers?.length) return 'Telegram could not load that sticker set.';
+    items = pack.stickers;
+  } else if (!name && reply) {
+    const text = reply.text || reply.caption || '';
+    items = (reply.entities || reply.caption_entities || []).filter(e => e.type === 'custom_emoji')
+      .map(e => ({ emoji: text.slice(e.offset, e.offset + e.length), custom_emoji_id: e.custom_emoji_id }));
+    if (reply.sticker) items.push(reply.sticker);
+  }
+  if (!items.length) return `Use /${cmd} PACK_SHORT_NAME or reply to a sticker or custom emoji.`;
+  const custom = {}, stickers = new Set();
+  for (const item of items) {
+    if (!item.emoji || item.emoji.length > 24 || /[<>&]/.test(item.emoji)) continue;
+    if (item.custom_emoji_id && /^\d+$/.test(item.custom_emoji_id)) custom[item.emoji] = String(item.custom_emoji_id);
+    else if (item.file_id) stickers.add(item.emoji);
+  }
+  if (!Object.keys(custom).length && (cmd !== 'addpack' || !stickers.size)) return 'No matching emoji found in the pack.';
+  const id = name || `reply_${reply.message_id}`;
+  await kv.set(`elisha:pack:${id}`, { custom, stickers: [...stickers] });
+  const other = packs.filter(p => p.name.toLowerCase() !== id.toLowerCase());
+  await kv.set(PACKS_KEY, [{ name: id, active: true, addedAt: nowSec() }, ...other].slice(0,30));
+  if (cmd === 'replaceemoji') await kv.set(EMOJI_SETTINGS, { ...prefs, replaceemoji: true });
+  return `Added ${id} · ${Object.keys(custom).length} custom emoji · ${stickers.size} sticker tags.`;
+}
+
+// Like the Python sticker responder, react to an existing emoji in the answer
+// instead of sending an unrelated second message.
+export async function sendPackAwareAnswer(msg, params) {
+  const packs = (await kv.get(PACKS_KEY) || []).filter(p => p.active);
+  const prefs = await kv.get(EMOJI_SETTINGS) || {};
+  const entities = [];
+  let reaction;
+  for (const pack of packs) {
+    const data = await kv.get(`elisha:pack:${pack.name}`).catch(() => null);
+    if (!data) continue;
+    for (const [emoji,id] of Object.entries(data.custom)) {
+      const offset = params.text.indexOf(emoji);
+      if (offset < 0) continue;
+      if (prefs.replaceemoji && entities.length < 80 && !entities.some(e => offset < e.offset + e.length && e.offset < offset + emoji.length)) {
+        entities.push({ type: 'custom_emoji', offset, length: emoji.length, custom_emoji_id: id });
+      }
+      if (!reaction && prefs.premiumreact !== false) reaction = { type: 'custom_emoji', custom_emoji_id: id };
+    }
+    if (!reaction && prefs.premiumsticker !== false) {
+      const emoji = data.stickers.find(e => !['🍑','😏'].includes(e) && params.text.includes(e));
+      if (emoji) reaction = { type: 'emoji', emoji };
+    }
+  }
+  if (entities.length) {
+    entities.sort((a,b) => a.offset - b.offset);
+    await api.sendMessage({ ...params, entities }).catch(error => {
+      if (error?.code !== 400) throw error;
+      return api.sendMessage(params);
+    });
+  } else await api.sendMessage(params);
+  if (reaction && await kv.add(`elisha:pack_react:${msg.chat.id}`, true, { ttl: 45 })) {
+    await api.setMessageReaction({ chat_id: msg.chat.id, message_id: msg.message_id, reaction: [reaction] }).catch(() => {});
+  }
 }
 
 // ==============================================================================

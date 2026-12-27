@@ -1,4 +1,4 @@
-import { db, kv } from 'sdk';
+import { db, kv, api } from 'sdk';
 import { eq } from 'sdk/db';
 import { mockTests, miniappUsers } from '../schema.js';
 import { getEnv, nowSec } from './config.js';
@@ -97,9 +97,28 @@ export async function confirmPayment(tap, params) {
   const matches = prev.filter(o => o.status === 'pending' && (tap || o.created_ts > nowSec()-1800) &&
     (oid ? o.order_id === oid : amount > 0 && Math.abs(o.amount_inr-amount) < 0.005));
   if (matches.length !== 1) return tap ? error('Pending order not found.') : { ok: true, matched: false, reason: 'No unique pending order.' };
-  const order = { ...matches[0], status: approve ? 'approved' : 'rejected' };
+  return settle(prev, matches[0], approve, amount);
+}
+
+// The caller must already have verified owner access.
+export async function reviewPayment(oid, uid, approve) {
+  const prev = await kv.get(ordersKey) || [];
+  const match = prev.find(o => String(o.order_id) === String(oid));
+  if (!match || (uid && Number(match.user_id) !== Number(uid)) || !['pending','submitted'].includes(match.status)) {
+    return error('Pending order not found.');
+  }
+  const result = await settle(prev, match, approve);
+  if (result.ok) {
+    await api.sendMessage({ chat_id: match.user_id, text: approve ? 'Your payment was approved and access granted.' : 'Your payment could not be verified. Please contact support.' }).catch(() => {});
+    return { ...result, status:result.action, orders:await kv.get(ordersKey) };
+  }
+  return result;
+}
+
+async function settle(prev, match, approve, amount) {
+  const order = { ...match, status: approve ? 'approved' : 'rejected' };
   if (amount > 0 && Math.abs(order.amount_inr-amount) >= 0.005) return error('Order amount mismatch.');
-  const next = prev.map(o => o === matches[0] ? order : o);
+  const next = prev.map(o => o === match ? order : o);
   if (!(await kv.compareAndSwap(ordersKey,prev,next)).ok) return error('Order changed. Retry.');
   try {
     if (approve && ['pass','practice_pass'].includes(order.target_type)) {

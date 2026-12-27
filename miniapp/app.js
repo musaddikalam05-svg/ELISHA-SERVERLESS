@@ -286,7 +286,7 @@
             <div class="elisha-orbit-stage">
               <div class="elisha-ring-outer"></div>
               <div class="elisha-ring-inner"></div>
-              <div class="elisha-splash-logo"><img src="/api/avatar/bot" alt="ELISHA" /></div>
+              <div class="elisha-splash-logo"><img data-el-avatar="/api/avatar/bot" alt="ELISHA" /></div>
             </div>
             <div class="elisha-splash-title">✨ELISHA ACADEMY</div>
             <div class="elisha-splash-sub">✦ by 𓆩𝓜𝓾𝓼𝓪𝓭𝓭𝓲𝓴𓆪</div>
@@ -312,12 +312,12 @@
 
     // Real Bot DP
     const bImg = $("brand-logo-img");
-    if (bImg) bImg.src = (S.boot.bot_avatar_url || "/api/avatar/bot") + `?t=${Math.floor(Date.now() / 60000)}`;
+    if (bImg) bImg.dataset.elAvatar = (S.boot.bot_avatar_url || "/api/avatar/bot") + `?t=${Math.floor(Date.now() / 60000)}`;
 
     // Real User DP (original Telegram DP OR equipped custom avatar)
     const av = $("top-avatar");
     const avUrl = (u.photo_url || `/api/avatar/user/${u.user_id}`) + `${(u.photo_url || "").includes("?") ? "&" : "?"}v=${encodeURIComponent(u.selected_avatar || "original")}`;
-    av.innerHTML = `<img src="${esc(avUrl)}" alt="" />`;
+    av.innerHTML = `<img data-el-avatar="${esc(avUrl)}" alt="" />`;
 
     // Top Pass / Pro pill
     const payBtn = $("top-pay-btn");
@@ -1152,7 +1152,7 @@
       floatPill.classList.remove("hidden");
       buildContinuousSlots(currentPage);
     } catch (err) {
-      $("pdf-scroll-box").innerHTML = `<div class="card stack" style="max-width:600px"><div class="bold">PDF Viewer Notice</div><div class="muted small">${esc(err.message)}</div><iframe src="${esc(pdfUrl)}" style="width:100%;height:72vh;border:0;border-radius:12px;background:#fff"></iframe></div>`;
+      $("pdf-scroll-box").innerHTML = `<div class="card stack" style="max-width:600px"><div class="bold">PDF Viewer Notice</div><div class="muted small">${esc(err.message)}</div></div>`;
     }
   }
   window.__ELISHA_OPEN_PDF__ = openInAppPdfViewer;
@@ -2357,7 +2357,7 @@
                 <button class="res-pdf-btn" id="psd-pdf-dm" ${pdfState.busy ? "disabled" : ""}>
                   ${pdfState.busy ? "⏳ Generating Colourful AI PDF..." : (pdfState.sent ? "✅ AI PDF Sent to Telegram DM! (Send Again)" : "📄 Get Detailed AI PDF in DM")}
                 </button>
-                ${pdfState.msg ? `<div class="muted xs" style="text-align:center">${esc(pdfState.msg)} ${pdfState.dlUrl ? `· <a href="${esc(pdfState.dlUrl)}" target="_blank" style="color:var(--primary);font-weight:800">Download PDF</a>` : ""}</div>` : ""}
+                ${pdfState.msg ? `<div class="muted xs" style="text-align:center">${esc(pdfState.msg)} ${pdfState.dlUrl ? `· <a href="${esc(pdfState.dlUrl)}" download="ELISHA_Practice.pdf" style="color:var(--primary);font-weight:800">Download PDF</a>` : ""}</div>` : ""}
               </div>
 
               <div class="stack" style="margin-top:6px">
@@ -2425,7 +2425,7 @@
             pdfState.busy = false;
             pdfState.sent = !!r.sent_dm;
             pdfState.msg = `${r.message} (${r.size_kb || 0} KB)`;
-            pdfState.dlUrl = r.download_token ? `/api/practice/pdf_download/${encodeURIComponent(r.download_token)}${authQuerySuffix()}` : "";
+            pdfState.dlUrl = r.download_url || "";
             toast(r.sent_dm ? "📄 AI PDF sent to your Telegram DM!" : "📄 PDF ready!");
           } catch (e) { pdfState.busy = false; pdfState.msg = "❌ " + e.message; toast(e.message); }
           drawDetail();
@@ -3443,7 +3443,7 @@
                 <button class="res-pdf-btn" id="res-pdf-dm" ${pdfState.busy ? "disabled" : ""}>
                   ${pdfState.busy ? "⏳ Generating Colourful AI PDF Booklet..." : (pdfState.sent ? "✅ AI PDF Sent to Your Telegram DM! (Send Again)" : "📄 Get Detailed AI PDF in DM")}
                 </button>
-                ${pdfState.msg ? `<div class="muted xs" style="text-align:center">${esc(pdfState.msg)} ${pdfState.dlUrl ? `· <a href="${esc(pdfState.dlUrl)}" target="_blank" style="color:var(--primary);font-weight:800">Download PDF directly</a>` : ""}</div>` : ""}
+                ${pdfState.msg ? `<div class="muted xs" style="text-align:center">${esc(pdfState.msg)} ${pdfState.dlUrl ? `· <a href="${esc(pdfState.dlUrl)}" download="ELISHA_Practice.pdf" style="color:var(--primary);font-weight:800">Download PDF directly</a>` : ""}</div>` : ""}
                 <button class="btn btn-soft btn-block" id="res-prac-more">📖 Practice more</button>
                 <button class="btn btn-ghost btn-block" id="res-go-home">Back to Home</button>
               </div>
@@ -3519,7 +3519,7 @@
             pdfState.busy = false;
             pdfState.sent = !!r.sent_dm;
             pdfState.msg = `${r.message} (${r.size_kb || 0} KB)`;
-            pdfState.dlUrl = r.download_token ? `/api/practice/pdf_download/${encodeURIComponent(r.download_token)}${authQuerySuffix()}` : "";
+            pdfState.dlUrl = r.download_url || "";
             toast(r.sent_dm ? "📄 Detailed AI PDF sent to your Telegram DM!" : "📄 PDF generated!");
           } catch (err) {
             pdfState.busy = false;
@@ -4078,7 +4078,7 @@
           <div class="nta-header">
             <div class="nta-cand-block">
               <button class="btn btn-ghost btn-sm" id="cbt-exit-btn">← Back</button>
-              <div class="nta-cand-dp"><img src="${esc(candAvatar)}" alt="" /></div>
+              <div class="nta-cand-dp"><img data-el-avatar="${esc(candAvatar)}" alt="" /></div>
               <div class="nta-meta-grid">
                 <span class="nta-meta-lbl">Candidate Name</span>
                 <span class="nta-meta-val accent">: ${esc(u.first_name || "Scholar")}</span>
@@ -4291,7 +4291,7 @@
               </div>` : ""}
           </div>`;
       } else if (subView === "leaderboard" && isOwner) {
-        body = `<div class="stack">${(res.leaderboard || []).map((r) => `<div class="lb-row ${r.is_me ? "me" : ""}"><div class="row-wrap"><div class="bold" style="width:24px">#${r.rank}</div><div class="avatar-sm" style="width:32px;height:32px"><img src="${esc(r.avatar_url)}" /></div><div><div class="bold small">${esc(r.name)}</div><div class="muted xs">${r.right} right · ${r.wrong} wrong</div></div></div><div class="bold" style="color:var(--primary)">${r.score}</div></div>`).join("") || `<div class="card muted">No attempts yet.</div>`}</div>`;
+        body = `<div class="stack">${(res.leaderboard || []).map((r) => `<div class="lb-row ${r.is_me ? "me" : ""}"><div class="row-wrap"><div class="bold" style="width:24px">#${r.rank}</div><div class="avatar-sm" style="width:32px;height:32px"><img data-el-avatar="${esc(r.avatar_url)}" /></div><div><div class="bold small">${esc(r.name)}</div><div class="muted xs">${r.right} right · ${r.wrong} wrong</div></div></div><div class="bold" style="color:var(--primary)">${r.score}</div></div>`).join("") || `<div class="card muted">No attempts yet.</div>`}</div>`;
       } else {
         const allRev = res.review || [];
         const items = allRev.filter((q) => (revFilter === "ALL" || q.status === revFilter) && (revSec === "ALL" || q.section === revSec));
@@ -4478,12 +4478,12 @@
     const lb = S.lbData || { podium: [], entries: [] };
     const p = lb.podium || [];
     const podCol = (item, cls, num) => item
-      ? `<div class="podium-col ${cls}">${num === 1 ? "<div>👑</div>" : ""}<div class="podium-avatar"><img src="${esc(item.avatar_url)}" alt="" /></div><div class="bold small" style="max-width:95px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(item.name)}</div><div class="bold" style="color:var(--primary)">${Number(item.points).toLocaleString("en-IN")}</div><div class="podium-bar">${num}</div></div>`
+      ? `<div class="podium-col ${cls}">${num === 1 ? "<div>👑</div>" : ""}<div class="podium-avatar"><img data-el-avatar="${esc(item.avatar_url)}" alt="" /></div><div class="bold small" style="max-width:95px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(item.name)}</div><div class="bold" style="color:var(--primary)">${Number(item.points).toLocaleString("en-IN")}</div><div class="podium-bar">${num}</div></div>`
       : `<div class="podium-col ${cls}"><div class="podium-bar" style="opacity:0.2">${num}</div></div>`;
 
     const restRows = (lb.entries || []).slice(3).map((r) => `
       <div class="lb-row ${r.is_me ? "me" : ""}">
-        <div class="row-wrap"><div class="bold muted" style="width:26px">${r.rank}</div><div class="avatar-sm" style="width:34px;height:34px"><img src="${esc(r.avatar_url)}" alt="" /></div><div><div class="bold small">${esc(r.name)}</div><div class="muted small">${r.accuracy}% · ${r.answers} answers</div></div></div>
+        <div class="row-wrap"><div class="bold muted" style="width:26px">${r.rank}</div><div class="avatar-sm" style="width:34px;height:34px"><img data-el-avatar="${esc(r.avatar_url)}" alt="" /></div><div><div class="bold small">${esc(r.name)}</div><div class="muted small">${r.accuracy}% · ${r.answers} answers</div></div></div>
         <div class="bold">${Number(r.points).toLocaleString("en-IN")}</div>
       </div>`).join("");
 
@@ -4550,7 +4550,7 @@
           <div class="profile-hero">
             <div class="row-wrap" style="gap:16px">
               <div class="profile-av-wrap" id="prof-av-click" title="Change Profile Picture">
-                <div class="profile-av-ring"><img src="${esc(avUrl)}" alt="" /></div>
+                <div class="profile-av-ring"><img data-el-avatar="${esc(avUrl)}" alt="" /></div>
                 <div class="profile-av-edit">✏️</div>
               </div>
               <div>
@@ -5203,7 +5203,7 @@
         <div class="stack">
           <div class="row-between">
             <div class="row-wrap">
-              <div class="avatar-sm"><img src="${esc(u.avatar_url)}" /></div>
+              <div class="avatar-sm"><img data-el-avatar="${esc(u.avatar_url)}" /></div>
               <div>
                 <div class="bold" style="font-size:17px">${esc(u.first_name)} ${u.username ? "(@" + esc(u.username) + ")" : ""}</div>
                 <div class="muted xs">Telegram ID: <b>${u.user_id}</b> · Theme: ${esc(u.theme)}</div>
@@ -5774,7 +5774,7 @@
             ${filteredUsers.map((u) => `
               <div class="card row-between">
                 <div class="row-wrap">
-                  <div class="avatar-sm" style="width:42px;height:42px"><img src="${esc(u.avatar_url)}" /></div>
+                  <div class="avatar-sm" style="width:42px;height:42px"><img data-el-avatar="${esc(u.avatar_url)}" /></div>
                   <div>
                     <div class="bold">${esc(u.first_name)} ${u.username ? "(@" + esc(u.username) + ")" : ""}</div>
                     <div class="muted xs">ID ${u.user_id} · ${u.answered_count || 0} Qs (${u.accuracy_pct || 0}%) · ${u.mock_count || 0} mocks · ${u.has_pass ? `⭐ Pass (${u.pass_expires_at || "ON"})` : "Free"}</div>
@@ -5861,7 +5861,7 @@
       await api("/api/owner/payments", { method: "POST", body: { pass_price_inr: Number($("op-inr").value || 99), pass_price_stars: Number($("op-stars").value || 50), pass_duration_days: Number($("op-days").value || 30), custom_test_price_inr: Number($("op-ct-inr").value || 49), custom_test_price_stars: Number($("op-ct-st").value || 49), pass_3m_inr: Number($("op-3m-inr").value || 0), pass_3m_stars: Number($("op-3m-st").value || 0), pass_6m_inr: Number($("op-6m-inr").value || 0), pass_6m_stars: Number($("op-6m-st").value || 0), pass_1y_inr: Number($("op-1y-inr").value || 0), pass_1y_stars: Number($("op-1y-st").value || 0), upi_id: $("op-upi").value, upi_qr_url: $("op-qr").value, payment_note: $("op-note").value, upi_enabled: $("op-upi-on").checked, stars_enabled: $("op-stars-on").checked } });
       toast("✅ Payment prices & QR saved!"); await refreshBoot(); switchTab("owner");
     });
-    document.querySelectorAll("[data-pay-act]").forEach((b) => (b.onclick = async () => { await api("/api/owner/payments/action", { method: "POST", body: { request_id: Number(b.dataset.payId), action: b.dataset.payAct } }); toast(b.dataset.payAct === "approve" ? "✅ Approved & unlocked!" : "❌ Rejected"); switchTab("owner"); }));
+    document.querySelectorAll("[data-pay-act]").forEach((b) => (b.onclick = async () => { await api("/api/owner/payments/action", { method: "POST", body: { request_id: b.dataset.payId, action: b.dataset.payAct } }); toast(b.dataset.payAct === "approve" ? "✅ Approved & unlocked!" : "❌ Rejected"); switchTab("owner"); }));
 
     // Upload PDFs
     $("up-go")?.addEventListener("click", async () => {
@@ -6009,6 +6009,20 @@
   $("side-zoom-btn")?.addEventListener("click", openZoomModal);
   $("top-profile-tap")?.addEventListener("click", () => switchTab("profile"));
 
+  async function openRequestedSection() {
+    if (!S.boot?.user || S.boot.maintenance || S.boot.lock_status?.enabled) return;
+    const section = new URLSearchParams(location.search).get("section");
+    if (!section) return;
+    if (document.readyState === "loading" || !window.__ELISHA_REFRESH_QOTD_V62__) {
+      if (document.readyState !== "complete") await new Promise(resolve => window.addEventListener("load", resolve, { once: true }));
+    }
+    if (section === "prepvault") await window.__ELISHA_OPEN_PREP_VAULT__?.();
+    if (section === "qotd") {
+      await window.__ELISHA_REFRESH_QOTD_V62__?.();
+      $("q67-open-modal-btn")?.click();
+    }
+  }
+
   (function instantTurboInit() {
     const cached = typeof window.__ELISHA_GET_CACHED_BOOT__ === "function" ? window.__ELISHA_GET_CACHED_BOOT__() : null;
     const lockOn = !!(cached && cached.lock_status && cached.lock_status.enabled);
@@ -6020,10 +6034,10 @@
       if (typeof window.__ELISHA_HIDE_SPLASH__ === "function") window.__ELISHA_HIDE_SPLASH__();
       // Silently revalidate fresh live data in background
       refreshBoot(false).then((ok) => {
-        if (ok && S.tab === "home") renderHome();
+        if (ok && S.tab === "home") { renderHome(); return openRequestedSection(); }
       }).catch(() => {});
       return;
     }
-    switchTab("home");
+    switchTab("home").then(openRequestedSection).catch(e => toast(e.message));
   })();
 })();

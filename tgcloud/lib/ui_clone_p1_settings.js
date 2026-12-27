@@ -1,4 +1,4 @@
-import { db } from 'sdk';
+import { db, kv } from 'sdk';
 import { api } from './tg_api.js';
 import { eq } from 'sdk/db';
 import { groups, bannedWords, quietModeSettings, totalSilenceSettings, chupLocks } from '../schema.js';
@@ -76,7 +76,7 @@ export async function renderExactAntiSpamHome(chatId) {
   ]);
   const adv = hydrateAdvSettings(advRaw);
   const wordsOn = Boolean(adv.banned_words_enabled);
-  const floodOn = Number(adv.flood_limit || 0) >= 3;
+  const floodOn = Number(adv.flood_limit || 0) >= 2;
   const linksOn = Boolean(adv.block_links);
   const qrOn = Boolean(adv.block_qr);
   const jcOn = parseBoolSetting(advRaw.join_captcha_enabled, false);
@@ -127,7 +127,7 @@ async function renderBwSettingsPanel(chatId) {
     reply_markup: {
       inline_keyboard: [
         [{ text: `${bOn ? '🟢' : '⚪'} PROFANITY FILTER`, callback_data: `bw_settings:${chatId}:toggle` }],
-        [{ text: `🤖 AI DETECT: ${bAi ? '🟢 ON' : '🔴 OFF'}`, callback_data: `bw_settings:${chatId}:ai` }],
+        [{ text: `🤖 DISGUISED WORDS: ${bAi ? '🟢 ON' : '🔴 OFF'}`, callback_data: `bw_settings:${chatId}:ai` }],
         [{ text: `⚖️ FOUL PUNISHMENT: ${bPun}`, callback_data: `bw_settings:${chatId}:punish` }],
         [{ text: `⏱️ MUTE DURATION: ${bDur}`, callback_data: `bw_settings:${chatId}:dur` }],
         [
@@ -144,7 +144,7 @@ async function renderFloodSettingsPanel(chatId) {
   const advRaw = await getGroupSettingsMap(chatId);
   const adv = hydrateAdvSettings(advRaw);
   const fLim = Number(adv.flood_limit || 0);
-  const fOn = fLim >= 3;
+  const fOn = fLim >= 2;
   const fPun = PUNISH_LABELS[advRaw.flood_punishment || 'mute'] || '🔇 MUTE';
 
   return {
@@ -584,33 +584,6 @@ function renderExactUtilityPanel(chatId) {
   };
 }
 
-function renderExactBroadcastPanel(chatId) {
-  return {
-    text:
-      '📢 <b>Tagging &amp; Broadcast</b>\n\n' +
-      '<i>Broadcasting messages and tagging members from DM.</i>\n\n' +
-      '━━━━━━━━━━━━━━━━━━\n\n' +
-      '▸ <b>/announce</b> — Formats and posts announcements to the group.\n\n' +
-      '▸ <b>/announcepoll</b> — Turns a request into a live poll.\n\n' +
-      '▸ <b>/schedulepoll</b> — Schedules a poll to be posted later.',
-    reply_markup: {
-      inline_keyboard: [
-        [
-          { text: '🔔 Daily Auto-Tag · off', callback_data: `broadcast_action:${chatId}:autotag` },
-          { text: '🗓️ Scheduled Tags · ×1', callback_data: `broadcast_action:${chatId}:scheduled` },
-        ],
-        [{ text: '📌 Daily Recurring Message · 1/1 on', callback_data: `broadcast_action:${chatId}:recurring` }],
-        [
-          { text: '📣 /announce', callback_data: `broadcast_action:${chatId}:announce` },
-          { text: '📦 /announcepoll', callback_data: `broadcast_action:${chatId}:announcepoll` },
-        ],
-        [{ text: '⏰ /schedulepoll', callback_data: `broadcast_action:${chatId}:schedulepoll` }],
-        [{ text: '🏠 Dashboard', callback_data: `settings_group:${chatId}` }],
-      ],
-    },
-  };
-}
-
 function renderExactQuizPollsPanel(chatId) {
   return {
     text:
@@ -629,35 +602,12 @@ function renderExactQuizPollsPanel(chatId) {
           { text: '📥 Post subject poll now', callback_data: `quizpoll_action:${chatId}:subject` },
         ],
         [
-          { text: '🏁 /endsubjectpoll (Idle)', callback_data: `quizpoll_action:${chatId}:end` },
+          { text: '🏁 Close subject poll', callback_data: `quizpoll_action:${chatId}:end` },
           { text: "🌟 View tonight's quiz", callback_data: `quizpoll_action:${chatId}:tonight` },
         ],
         [{ text: '📊 How to create a custom poll', callback_data: `quizpoll_action:${chatId}:custom` }],
         [{ text: '🔔 Send poll reminder now', callback_data: `quizpoll_action:${chatId}:reminder` }],
-        [{ text: '🔒 🎯 Adaptive Difficulty Quizzes', callback_data: `quizpoll_action:${chatId}:adaptive` }],
-        [{ text: '🏠 Dashboard', callback_data: `settings_group:${chatId}` }],
-      ],
-    },
-  };
-}
-
-function renderExactEngagementPanel(chatId) {
-  return {
-    text:
-      '🏆 <b>Engagement</b>\n\n' +
-      '<i>Points, leaderboards, and playful mini-games that keep the group active.</i>\n\n' +
-      '━━━━━━━━━━━━━━━━━━',
-    reply_markup: {
-      inline_keyboard: [
-        [
-          { text: '👍 Kudos · ×2', callback_data: `engagement_action:${chatId}:kudos` },
-          { text: '📊 Performance · ×4', callback_data: `engagement_action:${chatId}:performance` },
-        ],
-        [
-          { text: '🔪 Kill Game · ×5', callback_data: `engagement_action:${chatId}:kill` },
-          { text: '💬 Daily Pep Talk · ×1', callback_data: `engagement_action:${chatId}:pep` },
-        ],
-        [{ text: '🔒 🤝 AI Study-Buddy Matching', callback_data: `engagement_action:${chatId}:matching` }],
+        [{ text: '🎯 Post winning subject quiz', callback_data: `quizpoll_action:${chatId}:adaptive` }],
         [{ text: '🏠 Dashboard', callback_data: `settings_group:${chatId}` }],
       ],
     },
@@ -704,8 +654,8 @@ const P1_PREFIXES = [
   'settings_moderation:', 'settings_ban:', 'settings_mute:', 'settings_warnings:',
   'moderation_action:', 'ban_action:', 'mute_action:', 'warnings_action:',
   'settings_welcome:', 'welcome_action:', 'settings_leave:', 'leave_action:',
-  'settings_utility:', 'utility_action:', 'settings_broadcast:', 'broadcast_action:',
-  'settings_quiz_polls:', 'quizpoll_action:', 'settings_engagement:', 'engagement_action:',
+  'settings_utility:', 'utility_action:',
+  'settings_quiz_polls:', 'quizpoll_action:',
   'settings_section:', 'settings_examset:', 'antispam_action:', 'sticker_delete:',
 ];
 
@@ -750,7 +700,7 @@ export async function handleUiCloneP1SettingsCallback(cq) {
     } else if (act === 'ai') {
       const nxt = !parseBoolSetting(raw.bw_ai_detect, true);
       await setGroupSetting(cid, 'bw_ai_detect', nxt ? '1' : '0');
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: `🤖 AI Profanity Detect ${nxt ? 'ON 🟢' : 'OFF 🔴'}` }).catch(() => {});
+      await api.answerCallbackQuery({ callback_query_id: cq.id, text: `🤖 Disguised Words ${nxt ? 'ON 🟢' : 'OFF 🔴'}` }).catch(() => {});
     } else if (act === 'punish') {
       const cur = raw.bw_punishment || 'mute';
       const nxt = PUNISH_CYCLE[(PUNISH_CYCLE.indexOf(cur) + 1) % PUNISH_CYCLE.length];
@@ -772,7 +722,8 @@ export async function handleUiCloneP1SettingsCallback(cq) {
     const raw = await getGroupSettingsMap(cid);
     const curLim = Number(hydrateAdvSettings(raw).flood_limit || 0);
     if (act === 'toggle') {
-      const nxt = curLim >= 3 ? 0 : 5;
+      const nxt = curLim >= 2 ? 0 : Number(raw.flood_previous_limit || 5);
+      if (curLim >= 2) await setGroupSetting(cid, 'flood_previous_limit', String(curLim));
       await setGroupSetting(cid, 'flood_limit', String(nxt));
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Flood Protection ${nxt ? 'ON 🟢' : 'OFF 🔴'}` }).catch(() => {});
     } else if (act === 'limit') {
@@ -909,7 +860,7 @@ export async function handleUiCloneP1SettingsCallback(cq) {
   // 4. Sticker Delete & Anti-Spam misc actions
   if (prefix === 'sticker_delete') {
     await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
-    await edit(await renderTopicStickerDeletePanel(cid, 0, cq.message?.chat?.title || 'Group'));
+    await edit(await renderTopicStickerDeletePanel(cid, cq.message?.message_thread_id || 0, cq.message?.chat?.title || 'Group'));
     return true;
   }
   if (prefix === 'antispam_action') {
@@ -1023,11 +974,6 @@ export async function handleUiCloneP1SettingsCallback(cq) {
     await edit(renderExactUtilityPanel(cid));
     return true;
   }
-  if (prefix === 'settings_broadcast') {
-    await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
-    await edit(renderExactBroadcastPanel(cid));
-    return true;
-  }
   if (prefix === 'settings_quiz_polls') {
     await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
     await edit(renderExactQuizPollsPanel(cid));
@@ -1039,22 +985,42 @@ export async function handleUiCloneP1SettingsCallback(cq) {
       const q = await pickRandomQuestion({});
       if (q) await sendQuestionPoll(cid, q, { prefixTag: '📊 QUIZ' });
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: q ? '📥 Posted Quiz Poll to group!' : 'No question found', show_alert: true }).catch(() => {});
-    } else if (act === 'subject') {
-      await api.sendPoll({
-        chat_id: cid,
-        question: "📚 Vote for tonight's NEET/JEE Quiz Subject:",
-        options: [{ text: '⚛️ Physics' }, { text: '🧪 Chemistry' }, { text: '🌿 Botany' }, { text: '🧬 Zoology' }, { text: '🔥 Mixed Full NEET' }],
-        is_anonymous: false,
-      }).catch(() => {});
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: '📥 Posted Subject Poll to group!', show_alert: true }).catch(() => {});
     } else {
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Use /quiz, /alldayquiz, or /voting in group!`, show_alert: false }).catch(() => {});
+      const key = 'subject_poll:' + cid;
+      const state = await kv.get(key);
+      const alert = text => api.answerCallbackQuery({ callback_query_id: cq.id, text, show_alert: true });
+      if (act === 'subject') {
+        if (state?.open) await alert('Close the current subject poll first.');
+        else {
+          const sent = await api.sendPoll({
+            chat_id: cid, question: '📚 Vote for tonight’s quiz subject',
+            options: ['Physics','Chemistry','Botany','Zoology','Mixed'].map(text => ({ text })), is_anonymous: false,
+          }).catch(() => null);
+          if (sent?.message_id) await kv.set(key, { open: true, message: sent.message_id }, { ttl: 86400 });
+          await alert(sent?.message_id ? 'Posted subject poll.' : 'Telegram could not post this poll.');
+        }
+      } else if (act === 'custom') {
+        await alert('Use /voting Question | Option 1 | Option 2 in the group.');
+      } else if (!state) await alert('Post a subject poll first.');
+      else if (act === 'end' && state.open) {
+        const poll = await api.stopPoll({ chat_id: cid, message_id: state.message }).catch(() => null);
+        if (!poll?.options?.length) await alert('Telegram could not close this poll.');
+        else {
+          const ranked = [...poll.options].sort((a,b) => b.voter_count - a.voter_count);
+          const winner = ranked[0].voter_count > ranked[1]?.voter_count ? ranked[0].text : 'Mixed';
+          await kv.set(key, { open: false, winner }, { ttl: 86400 });
+          await api.sendMessage({ chat_id: cid, text: 'Tonight’s quiz: ' + winner });
+          await alert('Poll closed. Subject: ' + winner);
+        }
+      } else if (act === 'reminder' && state.open) {
+        const sent = await api.sendMessage({ chat_id: cid, text: 'Please vote for tonight’s quiz subject.', reply_to_message_id: state.message }).catch(() => null);
+        await alert(sent ? 'Reminder posted.' : 'Could not send reminder.');
+      } else if (act === 'adaptive' && state.winner) {
+        const q = await pickRandomQuestion(state.winner === 'Mixed' ? {} : { subject: state.winner });
+        if (q) await sendQuestionPoll(cid, q, { prefixTag: '📊 QUIZ' });
+        await alert(q ? 'Quiz posted.' : 'No matching questions.');
+      } else await alert(state.open ? 'Voting is still open.' : 'Tonight’s subject: ' + state.winner);
     }
-    return true;
-  }
-  if (prefix === 'settings_engagement') {
-    await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
-    await edit(renderExactEngagementPanel(cid));
     return true;
   }
   if (prefix === 'settings_section') {

@@ -432,7 +432,7 @@
                 <div style="display:flex;flex-direction:column;gap:4px">
                   ${o.users.map((u) => `
                     <div class="q62-who-user">
-                      <div class="q62-who-av">${u.avatar_url ? `<img src="${esc(u.avatar_url)}" alt="" />` : esc((u.name || "S")[0])}</div>
+                      <div class="q62-who-av">${u.avatar_url ? `<img data-el-avatar="${esc(u.avatar_url)}" alt="" />` : esc((u.name || "S")[0])}</div>
                       <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(u.name || "Scholar")}</span>
                       <span class="q67-tick-circ ${o.is_correct ? "ok" : "no"}">${o.is_correct ? "✓" : "✕"}</span>
                     </div>

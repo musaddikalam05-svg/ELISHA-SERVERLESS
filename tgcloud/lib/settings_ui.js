@@ -866,7 +866,8 @@ export async function renderMoreSettingsPage(chatId, page = 'home') {
 
 // ── APPLY LIVE GROUP CHAT PERMISSIONS VIA BOT API ──
 export async function applyLiveGroupPermissions(chatId, advMap) {
-  await api.setChatPermissions({
+  return api.setChatPermissions({
+    use_independent_chat_permissions: true,
     chat_id: chatId,
     permissions: {
       can_send_messages: Boolean(advMap.permission_messages),
@@ -874,6 +875,7 @@ export async function applyLiveGroupPermissions(chatId, advMap) {
       can_send_videos: Boolean(advMap.permission_videos),
       can_send_audios: Boolean(advMap.permission_audio),
       can_send_voice_notes: Boolean(advMap.permission_voice),
+      can_send_video_notes: Boolean(advMap.permission_videos),
       can_send_documents: Boolean(advMap.permission_files),
       can_send_polls: Boolean(advMap.permission_polls),
       can_send_other_messages: Boolean(advMap.permission_stickers),
@@ -882,7 +884,7 @@ export async function applyLiveGroupPermissions(chatId, advMap) {
       can_pin_messages: Boolean(advMap.permission_pin),
       can_change_info: Boolean(advMap.permission_change_info),
     },
-  }).catch(() => {});
+  }).catch(() => false);
 }
 
 // ── CONSUME INTERACTIVE INPUT WIZARDS FOR MORE SETTINGS (Add Words, Add Command, Add Magic, Log Channel, Leave Text) ──

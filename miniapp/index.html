@@ -7,26 +7,73 @@
   var origFetch = window.fetch ? window.fetch.bind(window) : null;
   if (!origFetch) return;
 
-  // Global fallback so no /api/avatar/* <img> ever renders broken!
-  document.addEventListener('error', function(ev) {
-    var el = ev && ev.target;
-    if (el && el.tagName === 'IMG' && el.src && el.src.indexOf('/api/avatar/') >= 0 && !el.dataset.elFb) {
-      el.dataset.elFb = '1';
-      var path = new URL(el.src);
-      window.fetch(path.pathname + path.search).then(function(response) {
-        if (!response.ok || !/^image\//.test(response.headers.get('Content-Type'))) throw new Error('Missing avatar');
-        return response.blob();
-      }).then(function(blob) {
-        var src = URL.createObjectURL(blob);
-        el.addEventListener('load', function(){ URL.revokeObjectURL(src); }, { once: true });
-        el.src = src;
-      }).catch(function(){ el.alt = 'ELISHA'; });
+  // Image tags cannot send signed endpoint requests. Resolve avatar URLs
+  // through the same JSON bridge before assigning an image source.
+  var avatars = new Map();
+  function resolveAvatar(el) {
+    var url = el.dataset.elAvatar;
+    if (!url || el.dataset.elLoaded === url) return;
+    el.dataset.elLoaded = url;
+    if (url.indexOf('/api/avatar/') !== 0) { el.src = url; return; }
+    if (!avatars.has(url)) {
+      if (avatars.size >= 100) avatars.delete(avatars.keys().next().value);
+      avatars.set(url, window.fetch(url).then(function(resp) {
+        if (!resp.ok || !/^image\//.test(resp.headers.get('Content-Type'))) throw new Error('Missing avatar');
+        return resp.blob();
+      }));
     }
-  }, true);
+    avatars.get(url).then(function(blob) {
+      if (el.dataset.elAvatar !== url || !el.isConnected) return;
+      var src = URL.createObjectURL(blob);
+      el.addEventListener('load', function(){ URL.revokeObjectURL(src); }, { once: true });
+      el.src = src;
+    }).catch(function(){ avatars.delete(url); el.alt = 'ELISHA'; });
+  }
+  document.addEventListener('DOMContentLoaded', function() {
+    function update() { document.querySelectorAll('img[data-el-avatar]').forEach(resolveAvatar); }
+    new MutationObserver(update).observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:['data-el-avatar'] });
+    update();
+  });
+
+  window.__ELISHA_SYLLABUS_TEXT__ = async function(file) {
+    if (file.size > 20*1024*1024) throw new Error('PDF exceeds 20 MiB.');
+    if (!window.pdfjsLib) await window.__ELISHA_ENSURE_PDFJS__?.();
+    if (!window.pdfjsLib) throw new Error('PDF reader unavailable.');
+    var pdf = await window.pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+    try {
+      var text = '';
+      for (var i=1; i<=pdf.numPages && text.length < 50000; i++) {
+        var page = await pdf.getPage(i);
+        text += (await page.getTextContent()).items.map(function(t){return t.str;}).join(' ') + '\n';
+      }
+      if (!text.trim()) throw new Error('No selectable PDF text. Paste the syllabus instead.');
+      return text.trim().slice(0,50000);
+    } finally { await pdf.destroy(); }
+  };
+
+  async function formPayload(form, route) {
+    var body = Object.fromEntries(form.entries());
+    if (!(body.file instanceof File)) return body;
+    var file = body.file;
+    if (file.size > 20*1024*1024) throw new Error('PDF exceeds 20 MiB.');
+    body.filename = file.name;
+    if (route === '/api/owner/v22/syllabus_pdf/auto_create' || route === '/api/owner/v22/syllabus_pdf/preview') {
+      body.syllabus_text = await window.__ELISHA_SYLLABUS_TEXT__(file);
+      delete body.file;
+    } else {
+      body.file = await new Promise(function(resolve,reject) {
+        var reader = new FileReader();
+        reader.onload = function(){ resolve(reader.result.split(',')[1]); };
+        reader.onerror = function(){ reject(reader.error); };
+        reader.readAsDataURL(file);
+      });
+    }
+    return body;
+  }
 
   // Telegram endpoints return JSON. Recreate the image and PDF responses used by fetch callers.
   function apiResponse(route, data, status) {
-    var file = data && (data.data_url || (route.indexOf('/api/v29/pdf/download/') === 0 && data.download_url));
+    var file = data && (data.data_url || ((/^\/api\/(v29\/pdf\/download|practice\/pdf_download)\//.test(route)) && data.download_url));
     if (file && /^data:(image\/(jpeg|svg\+xml)|application\/pdf)[,;]/.test(file)) return origFetch(file);
     return new Response(JSON.stringify(data), {
       status: data && data.ok === false && status === 200 ? 400 : status,
@@ -34,7 +81,7 @@
     });
   }
 
-  window.fetch = function(input, init) {
+  window.fetch = async function(input, init) {
     var url = typeof input === 'string' ? input : (input && input.url) || '';
     var origin = (window.location && window.location.origin) || '';
     if (origin && url.indexOf(origin + '/api/') === 0) {
@@ -50,7 +97,7 @@
       if (qIdx >= 0) {
         try { new URLSearchParams(url.slice(qIdx + 1)).forEach(function(v, k){ query[k] = v; }); } catch(_) {}
       }
-      var body = {};
+      var body = init && init.body instanceof FormData ? await formPayload(init.body,route) : {};
       if (init && init.body && typeof init.body === 'string') {
         try { body = JSON.parse(init.body); } catch(_) {}
       }
@@ -66,7 +113,7 @@
               }));
               return;
             }
-            var data = res || { ok: true };
+            var data = res || { ok: false, error: 'Empty server response.' };
             if (data && data.ok === true && data.result && typeof data.result === 'object' && Object.keys(data).length === 2) {
               data = data.result;
             }
@@ -119,7 +166,7 @@
       <div class="elisha-orbit-stage">
         <div class="elisha-ring-outer"></div>
         <div class="elisha-ring-inner"></div>
-        <div class="elisha-splash-logo"><img src="/api/avatar/bot" alt="ELISHA" /></div>
+        <div class="elisha-splash-logo"><img data-el-avatar="/api/avatar/bot" alt="ELISHA" /></div>
       </div>
       <div class="elisha-splash-title">✨ELISHA ACADEMY</div>
       <div class="elisha-splash-sub">✦ by 𓆩𝓜𝓾𝓼𝓪𝓭𝓭𝓲𝓴𓆪</div>
@@ -183,7 +230,7 @@
     <!-- Redesigned Zoomed Tablet / Desktop Sidebar -->
     <aside id="sidebar" class="sidebar">
       <div class="brand-row">
-        <div class="brand-logo"><img id="brand-logo-img" src="/api/avatar/bot" alt="ELISHA" /></div>
+        <div class="brand-logo"><img id="brand-logo-img" data-el-avatar="/api/avatar/bot" alt="ELISHA" /></div>
         <div style="min-width:0">
           <div class="brand-title" id="brand-title">✨ELISHA ACADEMY</div>
           <div class="brand-sub">✦ by 𓆩𝓜𝓾𝓼𝓪𝓭𝓭𝓲𝓴𓆪</div>

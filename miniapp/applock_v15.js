@@ -125,7 +125,7 @@
           </div>
 
           <div class="laptop-lock-box" id="ll-box">
-            <div class="laptop-user-av"><img src="${esc(avUrl)}" alt="" /></div>
+            <div class="laptop-user-av"><img data-el-avatar="${esc(avUrl)}" alt="" /></div>
             <div class="laptop-user-name">${esc(u.first_name || "Scholar")}</div>
             <div class="laptop-user-sub">${u.username ? "@" + esc(u.username) : "✨ELISHA ACADEMY"}</div>
 
@@ -684,7 +684,7 @@
               <div class="stack" style="gap:8px">
                 ${evs.length ? evs.map((ev) => `
                   <div class="audit-tl-row" style="cursor:pointer" data-ga-uid="${ev.user_id}">
-                    <div class="avatar-sm" style="width:36px;height:36px"><img src="${esc(ev.avatar_url)}" /></div>
+                    <div class="avatar-sm" style="width:36px;height:36px"><img data-el-avatar="${esc(ev.avatar_url)}" /></div>
                     <div style="flex:1;min-width:0">
                       <div class="row-between" style="flex-wrap:wrap;gap:4px">
                         <div class="bold small">${ev.icon} ${esc(ev.user_name)} <span class="muted xs">(ID ${ev.user_id})</span></div>

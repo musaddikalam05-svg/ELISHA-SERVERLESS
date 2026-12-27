@@ -1,4 +1,4 @@
-import { db, kv } from 'sdk';
+import { db, kv, tasks, cache } from 'sdk';
 import { api } from './tg_api.js';
 import { eq, and } from 'sdk/db';
 import { groups, groupWarnings, approvedMembers, users } from '../schema.js';
@@ -15,6 +15,7 @@ import {
   safeSlice,
   setGroupSetting,
 } from './config.js';
+import { getSlotOverride, buildMarkupFromButtons } from './easy_buttons.js';
 import { getApprovedMenuUsers } from './menu_pro.js';
 
 const LIVE_CFG_KEY = (gid) => `elisha:setlive_v1:${gid}`;
@@ -26,6 +27,29 @@ const DP1_WIZ_KEY = (uid) => `elisha:dp1_wiz:${uid}`;
 
 export async function clearDeepP1Wizards(uid) {
   await safeKvDel(DP1_WIZ_KEY(uid));
+}
+
+// Same priority, minimum gaps and probabilities as group_ai.py.
+export async function shouldJumpIn(msg) {
+  const text = (msg.text || '').trim();
+  if (!text || msg.from?.is_bot || msg.sender_chat || text.startsWith('/') || msg.forward_origin || msg.forward_date) return false;
+  const raw = await getGroupSettingsMap(msg.chat.id);
+  const mode = parseBoolSetting(raw.ai_jumpin_nudge, false) ? [14, 660, 0.25]
+    : parseBoolSetting(raw.ai_jumpinnudge, false) ? [10, 480, 0.35]
+    : parseBoolSetting(raw.ai_jumpin, false) ? [6, 300, 0.45] : null;
+  if (!mode) return false;
+  const [gap, ttl, probability] = mode;
+  const key = ['jumpin', msg.chat.id, msg.message_thread_id || 0].join(':');
+  const count = await cache.incr(key, 1, { ttl: 3600 });
+  if (count < gap || /https?:|www\.|t\.me\//i.test(text) || msg.entities?.some(e => ['url','text_link'].includes(e.type))) return false;
+  const words = text.split(/\s+/).length;
+  const question = (words >= 4 && /[?؟]/.test(text)) || (words >= 5 && /^(what|why|when|where|who|how|kya|kyun|kyu|kab|kaise|kaun|kahan|koi)\b/i.test(text));
+  if ((!question && (words < 6 || text.length < 26)) || Math.random() > probability) return false;
+  const userKey = ['jumpin_user', msg.chat.id, msg.from.id].join(':');
+  if (await cache.get(userKey) || !await cache.add(key + ':cooldown', 1, { ttl })) return false;
+  await cache.set(userKey, 1, { ttl: 300 });
+  await cache.set(key, 0, { ttl: 3600 });
+  return true;
 }
 
 export async function getLiveCfg(gid) {
@@ -50,13 +74,25 @@ export async function getLiveCfg(gid) {
     premium_enabled: false,
     exam_target: 'NEET',
   };
-  return s && typeof s === 'object' ? { ...def, ...s } : def;
+  const cfg = s && typeof s === 'object' ? { ...def, ...s } : def;
+  const raw = await getGroupSettingsMap(gid);
+  cfg.warn_limit = Number(raw.warn_limit || cfg.warn_limit);
+  cfg.warn_punishment = raw.warn_punishment || cfg.warn_punishment;
+  cfg.warn_duration_seconds = Number(raw.warn_duration_seconds ?? cfg.warn_duration_seconds);
+  cfg.raid_protection = parseBoolSetting(raw.raid_protection, cfg.raid_protection);
+  cfg.raid_epoch = Number(raw.raid_epoch ?? cfg.raid_epoch ?? 0);
+  return cfg;
 }
 
 async function saveLiveCfg(gid, patch) {
   const cur = await getLiveCfg(gid);
   const next = { ...cur, ...patch };
-  await kv.set(LIVE_CFG_KEY(gid), next).catch(() => {});
+  await kv.set(LIVE_CFG_KEY(gid), next);
+  for (const [key, value] of Object.entries(patch)) {
+    if (key.startsWith('warn_') || key.startsWith('raid_') || key.startsWith('eng_') || key.startsWith('bc_')) {
+      await setGroupSetting(gid, key, typeof value === 'boolean' ? (value ? '1' : '0') : String(value));
+    }
+  }
   return next;
 }
 
@@ -73,6 +109,55 @@ async function saveCustomMsgCfg(gid, kind, patch) {
   const next = { ...cur, ...patch };
   await kv.set(key, next).catch(() => {});
   return next;
+}
+
+// Return false for ordinary messages so the existing default card still runs.
+export async function sendCustomGreeting(msg, kind, members) {
+  const gid = msg.chat.id;
+  const welcome = kind === 'welcome';
+  const slot = welcome ? 'welcome_msg' : 'leave_msg';
+  const [cfg, saved, override] = await Promise.all([
+    getCustomMsgCfg(gid, kind), getGroupSetting(gid, kind + '_text'), getSlotOverride(gid, slot),
+  ]);
+  const recipients = [];
+  for (const member of members) {
+    if (welcome) {
+      const key = ['welcome_seen', gid, member.id].join(':');
+      const first = await kv.compareAndSwap(key, null, true).catch(() => null);
+      if (cfg.mode === 'first' && first?.ok === false) continue;
+    }
+    recipients.push(escapeHtml(member.first_name || 'Member'));
+  }
+  if (!recipients.length) return true;
+  const template = override?.customText || saved || cfg.text;
+  if (!template && !cfg.mediaFileId && !cfg.buttons?.length && !cfg.delLast && cfg.mode !== 'first' && !override) return false;
+  const names = recipients.join(', ');
+  const text = (template || (welcome ? '✨ Welcome <b>{name}</b> to <b>{group}</b>!' : '👋 {name} left {group}.'))
+    .replaceAll('{name}', () => names).replaceAll('{first_name}', () => names)
+    .replaceAll('{group}', () => escapeHtml(msg.chat.title || 'the group'));
+  let buttons = [];
+  try { buttons = JSON.parse(override?.buttonsJson || '[]'); } catch { buttons = []; }
+  const markup = buildMarkupFromButtons(buttons, slot, gid) || (cfg.buttons?.length ? { inline_keyboard: cfg.buttons } : undefined);
+  const params = { chat_id: gid, parse_mode: 'HTML', ...(markup ? { reply_markup: markup } : {}),
+    ...(msg.message_thread_id ? { message_thread_id: msg.message_thread_id } : {}) };
+  let sent;
+  if (cfg.mediaFileId && text.length <= 1024) {
+    sent = cfg.mediaType === 'video'
+      ? await api.sendVideo({ ...params, video: cfg.mediaFileId, caption: text }).catch(() => null)
+      : await api.sendPhoto({ ...params, photo: cfg.mediaFileId, caption: text }).catch(() => null);
+  }
+  if (!sent) sent = await api.sendMessage({ ...params, text }).catch(() => null);
+  if (!sent) return false;
+  if (sent.message_id) {
+    const key = ['last_greeting', kind, gid, msg.message_thread_id || 0].join(':');
+    if (cfg.delLast) {
+      const prev = await kv.get(key);
+      if (prev) await api.deleteMessage({ chat_id: gid, message_id: prev }).catch(() => {});
+      await kv.set(key, sent.message_id, { ttl: 86400 });
+    }
+    await tasks.enqueue('delete_msg', { chatId: gid, messageId: sent.message_id }, { delay: welcome ? 45 : 30 }).catch(() => {});
+  }
+  return true;
 }
 
 function fmtDurSec(sec) {
@@ -121,10 +206,10 @@ export async function renderLiveWelcomeHome(gid) {
 
 export async function renderLiveLeaveHome(gid) {
   const [rawOn, lcfg] = await Promise.all([
-    getGroupSetting(gid, 'leave_enabled', '0'),
+    getGroupSettingsMap(gid),
     getCustomMsgCfg(gid, 'leave'),
   ]);
-  const on = parseBoolSetting(rawOn, false);
+  const on = parseBoolSetting(rawOn.leave_messages ?? rawOn.leave_enabled, false);
   const delLbl = `🧹 Delete last leave: ${lcfg.delLast ? '🟢 ON' : '⚪ OFF'}`;
 
   return {
@@ -199,9 +284,9 @@ export async function renderLiveEngagementPanel(gid) {
       `• 📊 Performance: <b>${c.eng_performance ? 'ON' : 'OFF'}</b>\n` +
       `• 🔪 Kill Game: <b>${c.eng_kill ? 'ON' : 'OFF'}</b>\n` +
       `• 💬 Daily Pep Talk: <b>${c.eng_pep ? 'ON' : 'OFF'}</b>\n` +
-      `• 🤝 AI Study-Buddy: <b>${c.eng_matching ? 'ON' : 'OFF'}</b>\n` +
+      `• 🤝 Study-Buddy: <b>${c.eng_matching ? 'ON' : 'OFF'}</b>\n` +
       '━━━━━━━━━━━━━━━━━━\n' +
-      '<i>Tap any button below to toggle live:</i>',
+      '<i>Commands: /kudos, /performance, /kill, /studybuddy. Daily pep talk at 08:00 IST.</i>',
     reply_markup: {
       inline_keyboard: [
         [
@@ -212,7 +297,7 @@ export async function renderLiveEngagementPanel(gid) {
           { text: `${b(c.eng_kill)} 🔪 Kill Game`, callback_data: `engagement_action:${gid}:kill` },
           { text: `${b(c.eng_pep)} 💬 Daily Pep Talk`, callback_data: `engagement_action:${gid}:pep` },
         ],
-        [{ text: `${b(c.eng_matching)} 🤝 AI Study-Buddy`, callback_data: `engagement_action:${gid}:matching` }],
+        [{ text: `${b(c.eng_matching)} 🤝 Study-Buddy`, callback_data: `engagement_action:${gid}:matching` }],
         [{ text: '🏠 Dashboard', callback_data: `settings_group:${gid}` }],
       ],
     },
@@ -224,7 +309,7 @@ export async function renderLiveBroadcastPanel(gid) {
   return {
     text:
       '📢 <b>Tagging &amp; Broadcast</b>\n\n' +
-      '<i>Broadcasting messages and tagging members directly from DM.</i>\n\n' +
+      '<i>Use /autotag, /scheduletag or /recurring HH:MM message (IST) in the group. Reply to a member for tags. Use off to cancel.</i>\n\n' +
       '━━━━━━━━━━━━━━━━━━\n' +
       `• 🔔 Daily Auto-Tag: <b>${c.bc_autotag ? '🟢 ON' : '⚪ OFF'}</b>\n` +
       `• 🗓️ Scheduled Tags: <b>${c.bc_scheduled ? '🟢 ON' : '⚪ OFF'}</b>\n` +
@@ -351,7 +436,7 @@ export async function renderAntiSpamWarningsLive(gid) {
   const c = await getLiveCfg(gid);
   const limit = Number(c.warn_limit || 5);
   const pun = String(c.warn_punishment || 'mute');
-  const dur = Number(c.warn_duration_seconds || 1800);
+  const dur = Number(c.warn_duration_seconds ?? 1800);
   const punDisp = pun === 'off' ? 'Off' : pun === 'kick' ? 'Kick' : pun === 'ban' ? 'Ban' : `Mute (${fmtDurSec(dur)})`;
 
   return {
@@ -786,6 +871,7 @@ export async function handleDeepP1Callback(cq) {
   if (prefix === 'settings_leave' || prefix === 'leave_action') {
     const act = parts[2] || '';
     if (act === 'on' || act === 'off') {
+      await setGroupSetting(effGid, 'leave_messages', act === 'on' ? '1' : '0');
       await setGroupSetting(effGid, 'leave_enabled', act === 'on' ? '1' : '0');
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Leave Messages ${act === 'on' ? 'ON 🟢' : 'OFF 🔴'}` }).catch(() => {});
     } else {
@@ -857,6 +943,7 @@ export async function handleDeepP1Callback(cq) {
       return true;
     }
     if (act === 'reset') {
+      await setGroupSetting(effGid, kind + '_text', '');
       await safeKvDel(kind === 'leave' ? LCUSTOM_KEY(effGid) : WCUSTOM_KEY(effGid));
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Reset to default ✅' }).catch(() => {});
     } else {
@@ -991,7 +1078,6 @@ export async function handleDeepP1Callback(cq) {
       const lims = [2, 3, 4, 5, 7, 10];
       const nxt = lims[(lims.indexOf(Number(c.warn_limit)) + 1) % lims.length];
       await saveLiveCfg(effGid, { warn_limit: nxt });
-      await setGroupSetting(effGid, 'warn_limit', String(nxt));
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Max Warns → ${nxt}` }).catch(() => {});
       await edit(await renderAntiSpamWarningsLive(effGid));
       return true;
@@ -1004,8 +1090,15 @@ export async function handleDeepP1Callback(cq) {
       await edit(await renderAntiSpamWarningsLive(effGid));
       return true;
     }
+    if (act === 'exempt_list') {
+      const entries = Object.entries(await getGroupSettingsMap(effGid))
+        .filter(([k,v]) => k.startsWith('exempt_topic_') && String(v) === '1')
+        .map(([k]) => '#' + k.slice('exempt_topic_'.length));
+      await api.answerCallbackQuery({ callback_query_id: cq.id, text: safeSlice('Exempt topics: ' + (entries.join(', ') || 'None'), 190), show_alert: true });
+      return true;
+    }
     if (act === 'raid') {
-      await saveLiveCfg(effGid, { raid_protection: !c.raid_protection, raid_epoch: Date.now() });
+      await saveLiveCfg(effGid, { raid_protection: !c.raid_protection, raid_epoch: Math.max(Date.now(), c.raid_epoch + 1) });
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Raid Protection → ${!c.raid_protection ? 'ON 🟢' : 'OFF 🔴'}` }).catch(() => {});
       await edit(await renderAntiSpamGeneralLive(effGid));
       return true;

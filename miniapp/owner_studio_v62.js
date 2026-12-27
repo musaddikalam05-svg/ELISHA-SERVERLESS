@@ -458,7 +458,7 @@
         const subMap = meta.subjects || {};
         const subNames = Object.keys(subMap);
         if (!subMap[_genSubj] && subNames.length) _genSubj = subNames[0];
-        const chList = subMap[_genSubj] || [];
+        const chList = Array.isArray(subMap[_genSubj]) ? subMap[_genSubj] : [];
         const types = meta.types || [];
         inner = `
           <div class="os62-card">
@@ -713,7 +713,7 @@
             ${list.slice(0, 60).map((u) => `
               <div class="os62-row">
                 <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 200px">
-                  <div class="os62-u-av">${u.avatar_url ? `<img src="${esc(u.avatar_url)}" alt="" />` : esc((u.first_name || "S")[0])}</div>
+                  <div class="os62-u-av">${u.avatar_url ? `<img data-el-avatar="${esc(u.avatar_url)}" alt="" />` : esc((u.first_name || "S")[0])}</div>
                   <div class="os62-row-info">
                     <div class="os62-row-name">${esc(u.first_name || "Scholar")}</div>
                     <div class="os62-row-meta">ID ${u.user_id}${u.username ? ` · @${esc(u.username)}` : ""} · ${u.answered_count || 0} Q (${u.accuracy_pct || 0}%)</div>
@@ -1238,7 +1238,7 @@
         <div class="os62-modal wide">
           <div class="os64-m-head">
             <div style="display:flex;align-items:center;gap:11px;min-width:0">
-              <div class="os62-u-av" style="width:44px;height:44px">${u.avatar_url ? `<img src="${esc(u.avatar_url)}" alt="" />` : esc((u.first_name || "S")[0])}</div>
+              <div class="os62-u-av" style="width:44px;height:44px">${u.avatar_url ? `<img data-el-avatar="${esc(u.avatar_url)}" alt="" />` : esc((u.first_name || "S")[0])}</div>
               <div style="min-width:0">
                 <div style="font-size:17px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(u.first_name || "Scholar")}</div>
                 <div style="font-size:12px;color:var(--muted)">ID <code>${u.user_id || uid}</code>${u.username ? ` · @${esc(u.username)}` : ""}${u.linked_gmail ? ` · ${esc(u.linked_gmail)}` : ""}</div>
@@ -1549,7 +1549,7 @@
     root.querySelectorAll("[data-os-pact]").forEach((b) => {
       b.onclick = async () => {
         const [rid, act] = b.getAttribute("data-os-pact").split(":");
-        await api("/api/owner/payments/action", { method: "POST", body: { request_id: Number(rid), action: act } });
+        await api("/api/owner/payments/action", { method: "POST", body: { request_id: rid, action: act } });
         toast(`Payment #${rid} ${act}d!`);
         await loadWorkspaceData("users", true);
         paint();

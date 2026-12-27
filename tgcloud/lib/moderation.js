@@ -21,6 +21,7 @@ import {
   getIstParts,
   isChatAdmin,
   isOwner,
+  parseBoolSetting,
   notifyOwnerDm,
   nowSec,
   safeRun,
@@ -75,7 +76,54 @@ export async function trackRaidJoins(chatId, members) {
   }
 }
 
-export async function checkGroupMessageGuards(msg) {
+// Check all URLs, including hidden targets, independently.
+function blockedLink(msg, settings) {
+  const text = msg.text || msg.caption || '';
+  const links = text.match(/(?:https?:\/\/|www\.|(?:t|telegram)\.(?:me|dog)\/)[^\s<>,]+|\b(?:[\w-]+\.)+(?:com|net|org|in|io|me|co|gg|xyz|site|online|live|app|dev|link|ly|to|be)\b(?:\/[^\s<>,]*)?/gi) || [];
+  for (const ent of msg.entities || msg.caption_entities || []) {
+    if (ent.type === 'text_link' && ent.url) links.push(ent.url);
+    if (ent.type === 'url') links.push(text.slice(ent.offset, ent.offset + ent.length));
+  }
+  let blocked = false;
+  for (const link of links) {
+    const url = link.toLowerCase().replace(/^https?:\/\//, '');
+    const host = url.split(/[/?#\\]/)[0].split('@').pop().replace(/:\d+$/, '');
+    const domain = (...names) => names.some(n => host === n || host.endsWith('.' + n));
+    if (domain('bit.ly','tinyurl.com','cutt.ly','t.co','rb.gy','clck.ru') ||
+        /free[-_]?(?:robux|nitro|spin|gift|money|crypto|airdrop|bonus|claim|reward)|grabify|iplogger|airdrop|claim[-_]?now|wallet[-_]?connect|seed[-_]?phrase|kyc[-_]?update/.test(url)) return 'scam';
+    let type = 'other';
+    if (domain('t.me','telegram.me','telegram.dog')) {
+      const path = url.split('/')[1]?.split(/[?#]/)[0];
+      if (path && (path === msg.chat.username?.toLowerCase() || path === 'elisha_m_bot')) continue;
+      type = /^\w+bot$/.test(path) ? 'tg_bot' : 'tg_group';
+    } else if (domain('youtube.com','youtu.be')) type = 'youtube';
+    else if (domain('instagram.com')) type = 'instagram';
+    else if (domain('whatsapp.com','wa.me')) type = 'whatsapp';
+    else if (domain('facebook.com','fb.com')) type = 'facebook';
+    else if (domain('twitter.com','x.com')) type = 'twitter';
+    else if (domain('discord.gg','discord.com')) type = 'discord';
+    else if (domain('tiktok.com','snapchat.com')) type = 'tiktok';
+    if (!settings['link_allow_' + type]) blocked = true;
+  }
+  return blocked ? 'link' : '';
+}
+
+async function penalize(chatId, userId, action, reason, seconds = 1800) {
+  const target = { chat_id: chatId, user_id: userId };
+  if (action === 'warn') return addWarning(chatId, userId, reason);
+  if (action === 'mute') {
+    const until_date = seconds === 0 ? 0 : nowSec() + (seconds >= 60 ? seconds : 1800);
+    return api.restrictChatMember({ ...target, permissions: { can_send_messages: false }, until_date }).catch(() => false);
+  }
+  if (action === 'kick' || action === 'ban') {
+    const banned = await api.banChatMember({ ...target, ...(action === 'kick' ? { until_date: nowSec() + 60 } : {}) }).catch(() => false);
+    if (banned && action === 'kick') return api.unbanChatMember({ ...target, only_if_banned: true }).catch(() => false);
+    return banned;
+  }
+  return false;
+}
+
+export async function checkGroupMessageGuards(msg, edited = false) {
   const chatId = msg.chat.id;
   const userId = msg.from?.id;
   const threadId = msg.message_thread_id || 0;
@@ -90,9 +138,11 @@ export async function checkGroupMessageGuards(msg) {
   if (adv.delete_left && msg.left_chat_member) {
     await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
   }
-  if (adv.delete_pinned && msg.pinned_message) {
+  if ((adv.delete_pinned && msg.pinned_message) || (adv.delete_chat_photo && (msg.new_chat_photo || msg.delete_chat_photo))) {
     await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
   }
+
+  if (msg.pinned_message || msg.new_chat_members || msg.left_chat_member || msg.new_chat_photo || msg.delete_chat_photo) return false;
 
   // Channel auto-posts / sender_chat guard
   if (msg.sender_chat && msg.sender_chat.id !== chatId) {
@@ -104,7 +154,6 @@ export async function checkGroupMessageGuards(msg) {
 
   if (!userId) return false;
   const rawText = (msg.text || msg.caption || '').trim();
-  if (!msg.photo && !msg.document && !msg.sticker && /^\/kickme(?:@\w+)?$/i.test(rawText)) return false;
 
   if (await isOwner(userId)) return false;
   const admin = await isChatAdmin(chatId, userId);
@@ -130,20 +179,24 @@ export async function checkGroupMessageGuards(msg) {
   }
 
   // 1c. STICKER SILENCE v91 + Topic-Scoped Sticker Delete Mode (runs even for admins if admins_only / all!)
-  if (await shouldDeleteByStickerModes(msg, { admin, approved })) {
+  if (await shouldDeleteByStickerModes(msg, { admin, approved: approved && !admin })) {
     await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
     return true;
   }
 
   // Enforce Total Silence & Emergency Mute even for approved members UNLESS their specific toggle is ON!
-  if (!admin) {
-    const isExemptTopic = threadId > 0 && String((await getGroupSettingsMap(chatId))[`exempt_topic_${threadId}`] || '') === '1';
-    const appPerms = approved ? await getMemberApprovePerms(chatId, userId) : null;
-    if (!isExemptTopic && adv.emergency_mute && !appPerms?.emergency_mute) {
+  {
+    const isExemptTopic = threadId > 0 && String(raw[`exempt_topic_${threadId}`] || '') === '1';
+    const appPerms = approved && !admin ? await getMemberApprovePerms(chatId, userId) : null;
+    if (!admin && adv.lock_general_topic && threadId === 0 && !appPerms?.general_mute) {
       await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
       return true;
     }
-    if (!isExemptTopic && !appPerms?.total_silence) {
+    if (!isExemptTopic && adv.emergency_mute && !appPerms?.emergency_mute && !(admin && parseBoolSetting(raw.emergency_admins_exempt, true))) {
+      await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+      return true;
+    }
+    if (!admin && !isExemptTopic && !appPerms?.total_silence) {
       const tsRow = await db.select().from(totalSilenceSettings).where(eq(totalSilenceSettings.chatId, chatId)).get().catch(() => null);
       if (tsRow && tsRow.enabled) {
         await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
@@ -157,7 +210,8 @@ export async function checkGroupMessageGuards(msg) {
         const curMin = getIstParts().minuteOfDay;
         const inNight = Boolean(qm.nightEnabled && isMinuteInWindow(curMin, qm.nightStartMinute, qm.nightEndMinute));
         const inDay = Boolean(qm.dayEnabled && isMinuteInWindow(curMin, qm.dayStartMinute, qm.dayEndMinute));
-        if ((inNight && !appPerms?.night_mode) || (inDay && !appPerms?.class_mode)) {
+        if ((inNight && !appPerms?.night_mode && !(admin && parseBoolSetting(raw.night_admins_exempt, qm.nightAdminsExempt ?? true))) ||
+            (inDay && !appPerms?.class_mode && !(admin && parseBoolSetting(raw.day_admins_exempt, qm.dayAdminsExempt ?? true)))) {
           await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
           return true;
         }
@@ -175,22 +229,8 @@ export async function checkGroupMessageGuards(msg) {
       }
     }
     if (adv.block_qr && await containsQr(msg)) {
-      const action = raw.qr_punishment || 'mute';
-      const target = { chat_id: chatId, user_id: userId };
       await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
-      if (action === 'warn') await addWarning(chatId, userId, 'QR code');
-      if (action === 'mute') {
-        await api.restrictChatMember({ ...target, permissions: { can_send_messages: false }, until_date: nowSec() + 21600 }).catch(() => {});
-      }
-      if (action === 'ban' || action === 'kick') {
-        const banned = await api.banChatMember(target).catch(() => false);
-        if (banned && action === 'kick') await api.unbanChatMember({ ...target, only_if_banned: true }).catch(() => {});
-      }
-      return true;
-    }
-
-    if (adv.lock_general_topic && threadId === 0) {
-      await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+      await penalize(chatId, userId, raw.qr_punishment || 'mute', 'QR code', 21600);
       return true;
     }
 
@@ -206,8 +246,30 @@ export async function checkGroupMessageGuards(msg) {
       return true;
     }
     const fullName = `${msg.from?.first_name || ''} ${msg.from?.last_name || ''}`;
-    if (adv.no_name_links && LINK_RE.test(fullName)) {
+    if (adv.need_photo) {
+      const photos = await api.getUserProfilePhotos({ user_id: userId, limit: 1 }).catch(() => null);
+      if (photos?.total_count === 0) {
+        await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+        return true;
+      }
+    }
+    if (adv.must_join_channel) {
+      const membership = await api.getChatMember({ chat_id: adv.must_join_channel, user_id: userId }).catch(() => null);
+      if (membership && (['left', 'kicked'].includes(membership.status) || membership.is_member === false)) {
+        await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+        return true;
+      }
+    }
+    if ((adv.no_name_links && LINK_RE.test(fullName)) || (adv.adult_names && ADULT_RE.test(fullName))) {
       await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+      return true;
+    }
+
+    // Only inspect Telegram metadata, never infer content from an unlabelled image.
+    const media = msg.video || msg.animation || msg.document || msg.audio || msg.sticker || msg.photo;
+    if (adv.adult_media && media && ADULT_RE.test([media.file_name, media.set_name, msg.caption].join(' '))) {
+      await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+      await penalize(chatId, userId, adv.adult_media_action, 'Adult media', adv.adult_media_mute_mins * 60);
       return true;
     }
 
@@ -217,8 +279,8 @@ export async function checkGroupMessageGuards(msg) {
       (!adv.media_video && msg.video) ||
       (!adv.media_voice && msg.voice) ||
       (!adv.media_audio && msg.audio) ||
-      (!adv.media_document && msg.document) ||
-      ((!adv.media_sticker || (await isMemberStickerBlocked(chatId, userId))) && msg.sticker) ||
+      (!adv.media_document && msg.document && !msg.animation) ||
+      (msg.sticker && (!adv.media_sticker || (await isMemberStickerBlocked(chatId, userId)))) ||
       (!adv.media_gif && msg.animation) ||
       (!adv.media_round_video && msg.video_note) ||
       (!adv.media_contact && msg.contact) ||
@@ -250,6 +312,7 @@ export async function checkGroupMessageGuards(msg) {
         return true;
       }
       if (
+        (!adv.alpha_latin && /[a-z]/i.test(rawText)) ||
         (!adv.alpha_arabic && /[\u0600-\u06FF]/.test(rawText)) ||
         (!adv.alpha_cyrillic && /[\u0400-\u04FF]/.test(rawText)) ||
         (!adv.alpha_cjk && /[\u4E00-\u9FFF\u3040-\u30FF]/.test(rawText)) ||
@@ -263,42 +326,23 @@ export async function checkGroupMessageGuards(msg) {
         await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
         return true;
       }
-      if (adv.block_links && LINK_RE.test(rawText)) {
-        const lowLink = rawText.toLowerCase();
-        const allowedByType =
-          (adv.link_allow_youtube && /(?:youtube\.com|youtu\.be)/i.test(lowLink)) ||
-          (adv.link_allow_tg_group && /t\.me\/(?!.*bot)/i.test(lowLink)) ||
-          (adv.link_allow_tg_bot && /t\.me\/[a-z0-9_]*bot/i.test(lowLink)) ||
-          (adv.link_allow_instagram && /instagram\.com/i.test(lowLink)) ||
-          (adv.link_allow_whatsapp && /(?:whatsapp\.com|wa\.me)/i.test(lowLink)) ||
-          (adv.link_allow_facebook && /(?:facebook\.com|fb\.com)/i.test(lowLink)) ||
-          (adv.link_allow_twitter && /(?:twitter\.com|x\.com)/i.test(lowLink)) ||
-          (adv.link_allow_discord && /(?:discord\.gg|discord\.com)/i.test(lowLink)) ||
-          (adv.link_allow_tiktok && /(?:tiktok\.com|snapchat\.com)/i.test(lowLink)) ||
-          adv.link_allow_other;
-        if (!allowedByType) {
-          await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
-          return true;
-        }
+      const blocked = adv.block_links && blockedLink(msg, adv);
+      if (blocked) {
+        await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+        const action = blocked === 'scam' ? raw.scam_link_punishment || 'ban' : raw.link_punishment || 'delete';
+        await penalize(chatId, userId, action, 'Blocked ' + blocked);
+        return true;
       }
     }
 
-    // 8. Anti-Flood
+    // 8. Count new messages only. Editing must not increment flood strikes.
     const fl = Number(adv.flood_limit || 0);
-    if (fl >= 3) {
-      const fk = `flood:${chatId}:${userId}`;
-      const cnt = Number((await cache.incr(fk, 1, { ttl: 8 }).catch(() => 1)) || 1);
+    if (!edited && fl >= 2) {
+      const fk = ['flood', chatId, userId, fl].join(':');
+      const cnt = await cache.incr(fk, 1, { ttl: 10 }).catch(() => 1);
       if (cnt > fl) {
         await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
-        if (cnt === fl + 1) {
-          await api.restrictChatMember({
-            chat_id: chatId,
-            user_id: userId,
-            until_date: nowSec() + 180,
-            permissions: { can_send_messages: false },
-          }).catch(() => {});
-          await sendTempReply(chatId, `🌊 <b>Anti-Flood:</b> ${escapeHtml(msg.from.first_name || 'Member')} muted for 3m.`, { threadId, deleteAfterSec: 12 });
-        }
+        if (cnt === fl + 1) await penalize(chatId, userId, raw.flood_punishment || 'mute', 'Flood');
         return true;
       }
     }
@@ -332,12 +376,14 @@ export async function checkGroupMessageGuards(msg) {
     }
 
     // 10. Banned Words
-    if (rawText) {
+    if (adv.banned_words_enabled && rawText) {
       const bwords = await db.select().from(bannedWords).where(eq(bannedWords.chatId, chatId)).all().catch(() => []);
       const low = rawText.toLowerCase();
+      const normalized = parseBoolSetting(raw.bw_ai_detect, true) ? low.normalize('NFKC').replace(/[\u200b-\u200f\ufeff]/g, '') : low;
       for (const bw of bwords) {
-        if (bw.word && low.includes(bw.word.toLowerCase())) {
+        if (bw.word && (low.includes(bw.word.toLowerCase()) || normalized.includes(bw.word.toLowerCase()))) {
           await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id }).catch(() => {});
+          await penalize(chatId, userId, raw.bw_punishment || 'mute', 'Banned word', Number(raw.bw_mute_duration ?? 30) * 60);
           if (await cache.add(`bw_alert:${chatId}:${userId}`, 1, { ttl: 30 }).catch(() => false)) {
             await sendBannedWordModAlert({ chatId, threadId: msg.message_thread_id || 0, user: msg.from, matchedWord: bw.word, rawText }).catch(() => {});
           }
@@ -368,9 +414,11 @@ export async function checkGroupMessageGuards(msg) {
     }
   }
 
+  if (edited) return false;
+
   // 12. @admin call
   if (adv.admin_call && /(?:^|\s)@admin\b/i.test(rawText)) {
-    if (await cache.add(`admin_call:${chatId}`, 1, { ttl: 60 }).catch(() => false)) {
+    if (await cache.add(`admin_call:${chatId}`, 1, { ttl: adv.admin_call_cooldown }).catch(() => false)) {
       await notifyOwnerDm(`🚨 <b>@admin Alert</b> in <b>${escapeHtml(msg.chat.title || String(chatId))}</b>\nBy: ${escapeHtml(msg.from.first_name || 'User')} (<code>${userId}</code>)\nMsg: ${escapeHtml(rawText.slice(0, 200))}`);
       await sendTempReply(chatId, '🚨 Admins have been alerted!', { replyTo: msg.message_id, threadId, deleteAfterSec: 12 });
     }
@@ -414,6 +462,13 @@ export async function addWarning(chatId, userId, reason = 'Rule violation') {
         set: { count: next, lastReason: reason, updatedAt: nowSec() },
       })
   );
+  const cfg = await getLiveCfg(chatId);
+  if (next >= cfg.warn_limit && ['mute', 'kick', 'ban'].includes(cfg.warn_punishment) &&
+      !(await isOwner(userId)) && !(await isChatAdmin(chatId, userId))) {
+    if (await penalize(chatId, userId, cfg.warn_punishment, 'Warning limit', Number(cfg.warn_duration_seconds))) {
+      await safeRun(db.delete(groupWarnings).where(and(eq(groupWarnings.chatId, chatId), eq(groupWarnings.userId, userId))));
+    }
+  }
   return next;
 }
 
@@ -428,7 +483,7 @@ export async function tickScheduledModes() {
 
   const nmRows = await db.select().from(nightModeTopics).all().catch(() => []);
   for (const r of nmRows) {
-    if (!r.enabled && !r.dayEnabled) continue;
+    if (!r.enabled && !r.dayEnabled && r.lastState === 'open') continue;
     const inNight = r.enabled && isMinuteInWindow(minuteOfDay, r.nightStartMinute, r.nightEndMinute);
     const inDay = r.dayEnabled && isMinuteInWindow(minuteOfDay, r.dayStartMinute, r.dayEndMinute);
     const desired = inNight ? 'night_closed' : inDay ? 'day_closed' : 'open';
@@ -451,19 +506,26 @@ export async function tickScheduledModes() {
 
   const qmRows = await db.select().from(quietModeSettings).all().catch(() => []);
   for (const q of qmRows) {
-    if (!q.dayEnabled && !q.nightEnabled) continue;
+    if (!q.dayEnabled && !q.nightEnabled && q.lastState === 'open') continue;
     const inNight = q.nightEnabled && isMinuteInWindow(minuteOfDay, q.nightStartMinute, q.nightEndMinute);
     const inDay = q.dayEnabled && isMinuteInWindow(minuteOfDay, q.dayStartMinute, q.dayEndMinute);
-    const desired = inNight || inDay ? 'quiet' : 'open';
+    const desired = inNight || inDay ? 'quiet_guard' : 'open';
     if (desired === q.lastState) continue;
     try {
-      await api.setChatPermissions({
-        chat_id: q.chatId,
-        permissions: { can_send_messages: desired === 'open', can_send_photos: desired === 'open', can_send_videos: desired === 'open', can_send_other_messages: desired === 'open' },
-      });
-      if (desired === 'quiet') {
-        const cap = await getQuietNotifCaption(q.chatId, inNight ? 'night' : 'day');
-        await api.sendMessage({ chat_id: q.chatId, text: cap, parse_mode: 'HTML' }).catch(() => {});
+      // Quiet mode is enforced per message. Global permission changes would
+      // block exempt topics, approved members and the /kickme escape command.
+      if (q.lastState === 'quiet') {
+        // Complete the last global lock created by the older scheduler.
+        await api.setChatPermissions({ chat_id: q.chatId, permissions: {
+          can_send_messages: true, can_send_photos: true, can_send_videos: true, can_send_other_messages: true,
+        } });
+      }
+      if (desired === 'quiet_guard') {
+        const mode = inNight ? 'night' : 'day';
+        const cap = await getQuietNotifCaption(q.chatId, mode);
+        const button = await kv.get(['elisha:qbtn_v1', q.chatId, mode].join(':'));
+        const markup = button?.enabled && button.name && button.url ? { inline_keyboard: [[{ text: button.name, url: button.url }]] } : undefined;
+        await api.sendMessage({ chat_id: q.chatId, text: cap, parse_mode: 'HTML', ...(markup ? { reply_markup: markup } : {}) }).catch(() => {});
       }
       await safeRun(db.update(quietModeSettings).set({ lastState: desired, updatedAt: nowSec() }).where(eq(quietModeSettings.chatId, q.chatId)));
     } catch {

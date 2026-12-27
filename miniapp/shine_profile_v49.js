@@ -387,6 +387,10 @@
 
   function renderWebsiteLoginCard(cardEl) {
     const st = _gmailStatus || { linked: false, gmail: "", public_url: window.location.origin };
+    if (st.available === false) {
+      cardEl.textContent = "Signed in with Telegram · Website linking unavailable";
+      return;
+    }
     const codeData = _activeLinkCode;
 
     let bodyHtml = "";

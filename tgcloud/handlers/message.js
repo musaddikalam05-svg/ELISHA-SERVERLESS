@@ -22,6 +22,8 @@ import {
   whispers,
 } from '../schema.js';
 import {
+  CONFIG,
+  PRIMARY_OWNER_ID,
   canManageGroupSettings,
   escapeHtml,
   getEnv,
@@ -45,6 +47,7 @@ import {
   renderRichestBoard,
   sendQuestionPoll,
 } from '../lib/quiz_engine.js';
+import { handleGroupEngagement } from '../lib/settings_engagement.js';
 import { addWarning, checkGroupMessageGuards } from '../lib/moderation.js';
 import {
   clearEasyBtnWizard,
@@ -66,14 +69,14 @@ import {
 } from '../lib/phase12_studios.js';
 import { renderPremiumUiStudio } from '../lib/premium_ui_v102.js';
 import { clearUiCloneP3Wizards, tryConsumeUiCloneP3Wizard } from '../lib/ui_clone_p3_menu.js';
-import { clearUiCloneP4Wizards, renderExactHelpHub, renderGroupUiCustomizer, tryConsumeUiCloneP4Wizard } from '../lib/ui_clone_p4_help_ui.js';
+import { clearUiCloneP4Wizards, renderGroupUiCustomizer, tryConsumeUiCloneP4Wizard } from '../lib/ui_clone_p4_help_ui.js';
 import { clearUiCloneP5Wizards, renderExactAllDayControlCenter, renderExactDripPracticeMenu, renderExactV37EngineHome, tryConsumeUiCloneP5Wizard } from '../lib/ui_clone_p5_quiz_studios.js';
-import { getReactionLockCfg, renderExactAutoDeletionPanel, renderExactInfoCard, renderExactJoinCaptchaPanel, renderExactReactionLockPanel, renderExactStickerBanPro } from '../lib/ui_clone_p6_mod_panels.js';
+import { handleJoinSettingsCommand, startMemberCaptchas, getReactionLockCfg, renderExactAutoDeletionPanel, renderExactInfoCard, renderExactJoinCaptchaPanel, renderExactReactionLockPanel, renderExactStickerBanPro } from '../lib/ui_clone_p6_mod_panels.js';
 import { clearUiCloneP7Wizards, renderExactCountdownStudio, renderExactDmEngineV41, renderExactDmReportStudio, renderExactPromoHubHome, renderExactScholarsStudioPro, renderExactVideoStoryStudioV99, tryConsumeUiCloneP7Wizard } from '../lib/ui_clone_p7_broadcast.js';
 import { addDoubtSolverTargetSlot, clearUiCloneP8Wizards, renderExactBatchPlanner, renderExactDoubtSolverPanel, renderExactNativeModesHub10, renderExactStudyTrackerPro, renderExactYakeenAnnouncerHome, tryConsumeUiCloneP8Wizard } from '../lib/ui_clone_p8_planners.js';
 import { clearUiCloneP9Wizards, renderExactAnimReactionsPanel, renderExactChatAutomationPro, renderExactOcmPicker, renderExactSangmataDashboard, renderExactSrxGlobalHub, renderExactVoiceStudioV59, renderExactWordStickerPro, tryConsumeUiCloneP9Wizard } from '../lib/ui_clone_p9_advanced.js';
 import { renderSyncAuditCard } from '../lib/ui_clone_p10_audit.js';
-import { clearDeepP1Wizards, renderApprovedMembersListCard, renderBotAccessGroupPicker, renderMenuAccessList, tryConsumeDeepP1Wizard } from '../lib/deep_p1_settings_live.js';
+import { shouldJumpIn, sendCustomGreeting, clearDeepP1Wizards, renderApprovedMembersListCard, renderBotAccessGroupPicker, renderMenuAccessList, tryConsumeDeepP1Wizard } from '../lib/deep_p1_settings_live.js';
 import { clearDeepP2Wizards, renderAutoGuardHome, renderBrowseLibraryHome, renderLiveQuestionsDashboard, tryConsumeDeepP2Wizard } from '../lib/deep_p2_library_pro.js';
 import { renderAutoQuizWeekPlanner, renderReportsInbox } from '../lib/deep_p3_quiz_deep.js';
 import { clearDeepP4Wizards, renderDeleteBotGroupPicker, renderManualMessageHome, tryConsumeDeepP4Wizard } from '../lib/deep_p4_manual_del.js';
@@ -131,7 +134,8 @@ import {
   startDeletedUsersScan,
 } from '../lib/phase10_studios.js';
 import {
-  addPremiumPack,
+  managePremiumPack,
+  sendPackAwareAnswer,
   clearPhase9Wizards,
   openPromoteAdminCommand,
   renderPremiumPacksPanel,
@@ -182,7 +186,7 @@ import {
   renderQbAuditStudio,
   runAajaoTagBlast,
 } from '../lib/phase1_studios.js';
-import { renderStudyBoardView, renderStudyTrackerView } from '../lib/study_tracker.js';
+import { rememberTrackerMember, sendLatestTrackerMembers } from '../lib/study_tracker.js';
 import { getCustomGroupCommandsText, resetCustomGroupCommands, setCustomGroupCommands, syncAll4TierMenus } from '../lib/command_menus.js';
 import { clearVideoStoryWizard, renderVideoStoryStudio, tryConsumeVideoStoryUpload } from '../lib/video_story.js';
 import { maybeReactToGroupMessage, renderSmartReactionsPanel } from '../lib/smart_reactions.js';
@@ -283,6 +287,22 @@ export default async function (msg) {
   const userId = msg.from?.id || 0;
   const text = (msg.text || msg.caption || '').trim();
 
+  // A silenced member must still be able to leave. Never act for anonymous senders.
+  if (/^\/kickme(?:@(\w+))?(?:\s|$)/i.test(text)) {
+    const target = text.match(/^\/kickme@(\w+)/i)?.[1];
+    if ((target && target.toLowerCase() !== CONFIG.botUsername.toLowerCase()) ||
+        !msg.text || !['group', 'supergroup'].includes(msg.chat.type) ||
+        !userId || msg.sender_chat || msg.from.is_bot || await isOwner(userId)) return;
+    const who = { chat_id: chatId, user_id: userId };
+    const member = await api.getChatMember(who).catch(() => null);
+    if (member?.status !== 'member' && !(member?.status === 'restricted' && member.is_member)) return;
+    // Bound the ban even if Telegram rejects the follow-up unban.
+    if (await api.banChatMember({ ...who, until_date: nowSec() + 60 })) {
+      await api.unbanChatMember({ ...who, only_if_banned: true });
+    }
+    return;
+  }
+
   await upsertUserAndGroup(msg);
 
   // Record group/topic message if Topic Auto-Delete is ON (File #124)
@@ -293,8 +313,8 @@ export default async function (msg) {
 
   // Leave message if enabled in /settings -> Leave Messages
   if (!isPrivate && msg.left_chat_member && !msg.left_chat_member.is_bot) {
-    const lmOn = parseBoolSetting(await getGroupSetting(chatId, 'leave_messages', '0'), false);
-    if (lmOn) {
+    const lmOn = parseBoolSetting(await getGroupSetting(chatId, 'leave_messages', await getGroupSetting(chatId, 'leave_enabled', '0')), false);
+    if (lmOn && !await sendCustomGreeting(msg, 'leave', [msg.left_chat_member])) {
       const rawL = (await getGroupSetting(chatId, 'leave_text', '👋 {name} left {group}.')) || '👋 {name} left {group}.';
       const lTxt = rawL.replaceAll('{name}', escapeHtml(msg.left_chat_member.first_name || 'Member')).replaceAll('{group}', escapeHtml(msg.chat.title || 'the group'));
       await sendTempReply(chatId, lTxt, { threadId, deleteAfterSec: 30 });
@@ -308,7 +328,7 @@ export default async function (msg) {
       const freshMembers = [];
       for (const m of msg.new_chat_members) { if (!m.is_bot && (await shouldSendDedupedWelcome(chatId, m.id))) freshMembers.push(m); }
       const names = freshMembers.map((m) => escapeHtml(m.first_name || 'Friend')).join(', ');
-      if (names) {
+      if (names && !await sendCustomGreeting(msg, 'welcome', freshMembers)) {
         const ov = await getSlotOverride(chatId, 'welcome_card');
         const wText = (ov?.customText || g.welcomeText || '✨ Welcome <b>{name}</b> to <b>{group}</b>!')
           .replaceAll('{name}', names)
@@ -319,18 +339,7 @@ export default async function (msg) {
       }
     }
     // Group Join Captcha if enabled
-    const capOn = parseBoolSetting(await getGroupSetting(chatId, 'join_captcha_enabled', '0'), false);
-    if (capOn) {
-      for (const nm of msg.new_chat_members) {
-        if (nm.is_bot || (await isOwner(nm.id))) continue;
-        await api.restrictChatMember({ chat_id: chatId, user_id: nm.id, permissions: { can_send_messages: false } }).catch(() => {});
-        await sendTempReply(
-          chatId,
-          `🛡️ <b>Welcome ${escapeHtml(nm.first_name || 'Member')}!</b>\nPlease tap the button below to verify you are human:`,
-          { threadId, deleteAfterSec: 180, replyMarkup: { inline_keyboard: [[{ text: '✅ I am Human (Unmute)', callback_data: `cap:${nm.id}` }]] } }
-        );
-      }
-    }
+    await startMemberCaptchas(msg);
   }
 
   // Track topic auto-delete messages
@@ -356,7 +365,7 @@ export default async function (msg) {
   // Group Guards
   if (!isPrivate) {
     const blocked = await checkGroupMessageGuards(msg);
-    if (blocked) return;
+    if (blocked || await handleGroupEngagement(msg)) return;
   }
 
   // Consume Owner Send-Message / DM-Reply wizard (supports text, photo, video, sticker!)
@@ -417,6 +426,7 @@ export default async function (msg) {
   // Slash command check
   const cmdMatch = text.match(/^\/([a-zA-Z0-9_]+)(?:@(\w+))?(?:\s+([\s\S]*))?$/);
   if (cmdMatch) {
+    if (cmdMatch[2] && cmdMatch[2].toLowerCase() !== CONFIG.botUsername.toLowerCase()) return;
     const cmd = cmdMatch[1].toLowerCase();
     const arg = (cmdMatch[3] || '').trim();
     const owner = await isOwner(userId);
@@ -427,6 +437,14 @@ export default async function (msg) {
       await clearEasyBtnWizard(userId);
     }
 
+    if (!isPrivate && admin && ['setdmwelcome', 'setjoinattempts', 'setjoindelay', 'setjoinwelcome', 'unmuteunverified', 'dmwelcomereport'].includes(cmd)) {
+      await handleJoinSettingsCommand(msg, cmd, arg);
+      return;
+    }
+    if (!isPrivate && admin && ['setjoinconfirm', 'setjoinconfirmdelay', 'setjoincooldown'].includes(cmd)) {
+      await sendTempReply(chatId, 'Join requests require manual approval. Automatic confirmation and retry scheduling are disabled.', { threadId });
+      return;
+    }
     if (cmd === 'cancel' || cmd === 'uicancel') {
       await clearEasyBtnWizard(userId);
       await clearVideoStoryWizard(userId);
@@ -456,6 +474,29 @@ export default async function (msg) {
     }
 
     // ── EXACT /start (Private DM only — 100% same as app/handlers/start.py + data/elisha_start_ui.json!) ──
+    const launch = cmd === 'start' && isPrivate ? arg.toLowerCase() : cmd;
+    if (['miniapp', 'academy', 'app', 'qotd', 'prepvault'].includes(launch)) {
+      const miniUrl = (await getEnv('MINIAPP_URL', '')).trim();
+      if (!/^https:\/\//i.test(miniUrl)) {
+        await sendTempReply(chatId, owner ? '⚠️ Set <code>/setminiappurl https://...</code> first.' : '⚠️ Academy is unavailable. Please contact the owner.', { threadId });
+        return;
+      }
+      const section = ['qotd', 'prepvault'].includes(launch) ? launch : '';
+      const title = section === 'qotd' ? 'Question of the Day' : section ? 'Prep Vault' : 'Academy Pro';
+      const [base, ...hash] = miniUrl.split('#');
+      const url = section ? base + (base.includes('?') ? '&' : '?') + 'section=' + section + (hash.length ? '#' + hash.join('#') : '') : miniUrl;
+      // Telegram accepts inline web_app buttons in private chats only.
+      const action = isPrivate ? { web_app: { url } } : { url: `https://t.me/${CONFIG.botUsername}?start=${launch}` };
+      await api.sendMessage({
+        chat_id: chatId,
+        text: `🎓 <b>ELISHA Academy Pro · ${title}</b>`,
+        parse_mode: 'HTML',
+        ...(threadId ? { message_thread_id: threadId } : {}),
+        reply_markup: { inline_keyboard: [[{ text: `🚀 Open ${title}`, ...action }]] },
+      });
+      return;
+    }
+
     if (cmd === 'start') {
       if (!isPrivate) return;
       const payload = arg.split(/\s+/)[0]?.toLowerCase() || '';
@@ -470,6 +511,7 @@ export default async function (msg) {
       }
       if (payload === 'ypt_register') {
         await registerYptUser(msg.from);
+        await recordYptUser(msg.from);
         const nm = escapeHtml([msg.from?.first_name, msg.from?.last_name].filter(Boolean).join(' ') || 'Student');
         await notifyOwnerDm(`🔔 <b>NEW YPT REGISTRATION</b>\n\n👤 Name: <a href="tg://user?id=${userId}">${nm}</a>\n🆔 User ID: <code>${userId}</code>`);
         await api.sendMessage({
@@ -480,29 +522,9 @@ export default async function (msg) {
         return;
       }
       if (payload === 'study_tracker' || payload === 'tracker' || payload.startsWith('study_tracker_')) {
+        await rememberTrackerMember(msg.from);
         const sv = await renderExactStudyTrackerPro(userId, msg.from?.first_name || 'Student', owner);
         await api.sendMessage({ chat_id: chatId, text: sv.text, parse_mode: 'HTML', reply_markup: sv.reply_markup });
-        return;
-      }
-
-      if (payload === 'ypt_register') {
-        if (msg.from) await recordYptUser(msg.from);
-        const name = escapeHtml([msg.from?.first_name, msg.from?.last_name].filter(Boolean).join(' ') || 'Student');
-        await notifyOwnerDm(
-          '🔔 <b>NEW YPT REGISTRATION</b>\n\n' +
-            `👤 Name: <a href="tg://user?id=${userId}">${name}</a>\n` +
-            `🆔 User ID: <code>${userId}</code>\n` +
-            `🔗 Username: ${msg.from?.username ? '@' + escapeHtml(msg.from.username) : 'Not set'}`
-        );
-        await api.sendMessage({
-          chat_id: chatId,
-          text:
-            '🎉 <b>YPT Registration Successful!</b>\n\n' +
-            `Welcome, <b>${name}</b>!\nYour registration has been saved successfully.\n\n` +
-            '📚 Study together, grow together, achieve together!\n\n' +
-            `🔗 <a href="${YPT_STUDY_LINK}">JOIN OUR YPT STUDY GROUP</a>`,
-          parse_mode: 'HTML',
-        });
         return;
       }
 
@@ -623,22 +645,11 @@ export default async function (msg) {
       return;
     }
 
-    if (cmd === 'miniapp' || cmd === 'academy' || cmd === 'app') {
-      const miniUrl = await getEnv('MINIAPP_URL', '');
-      if (!miniUrl) {
-        await api.sendMessage({ chat_id: chatId, text: '⚠️ MINIAPP_URL set nahi hai. Owner <code>/setminiappurl https://...</code> chalaye.', parse_mode: 'HTML' });
+    if (cmd === 'setminiappurl' && owner) {
+      if (!/^https:\/\/[^\s/?#]+\S*$/i.test(arg)) {
+        await sendTempReply(chatId, 'Use <code>/setminiappurl https://...</code>', { threadId });
         return;
       }
-      await api.sendMessage({
-        chat_id: chatId,
-        text: '🎓 <b>ELISHA Academy Pro Mini App</b>\nPractice 19,382+ NEET/JEE questions, CBT mock tests & NCERT vault:',
-        parse_mode: 'HTML',
-        reply_markup: { inline_keyboard: [[{ text: '🚀 Launch Academy Pro', web_app: { url: miniUrl } }]] },
-      });
-      return;
-    }
-
-    if (cmd === 'setminiappurl' && owner && arg) {
       await setEnvMap({ MINIAPP_URL: arg.trim() });
       await api.sendMessage({ chat_id: chatId, text: `✅ MINIAPP_URL updated: <code>${escapeHtml(arg.trim())}</code>`, parse_mode: 'HTML' });
       return;
@@ -735,25 +746,6 @@ export default async function (msg) {
       return;
     }
 
-    if (cmd === 'profile') {
-      const target = msg.reply_to_message?.from || msg.from;
-      const u = await db.select().from(users).where(eq(users.id, target.id)).get().catch(() => null);
-      const acc = u && u.attemptCount > 0 ? Math.round((u.correctCount / u.attemptCount) * 100) : 0;
-      await api.sendMessage({
-        chat_id: chatId,
-        text:
-          `👤 <b>${escapeHtml(target.first_name || 'Student')}</b> (<code>${target.id}</code>)\n` +
-          `━━━━━━━━━━━━━━━━━━\n` +
-          `• <b>Username:</b> ${target.username ? '@' + escapeHtml(target.username) : 'None'}\n` +
-          `• <b>Points:</b> <code>${u?.points || 0}</code> · <b>Bonus:</b> <code>${u?.bonusPoints || 0}</code>\n` +
-          `• <b>Accuracy:</b> <code>${acc}%</code> (${u?.correctCount || 0}/${u?.attemptCount || 0})\n` +
-          `• <b>Shield:</b> ${u && u.protectedUntil > nowSec() ? '🛡️ Protected' : 'Open'}`,
-        parse_mode: 'HTML',
-        ...(threadId ? { message_thread_id: threadId } : {}),
-      });
-      return;
-    }
-
     if (cmd === 'protect') {
       const until = nowSec() + 6 * 3600;
       await safeRun(db.update(users).set({ protectedUntil: until }).where(eq(users.id, userId)));
@@ -829,6 +821,7 @@ export default async function (msg) {
 
     // ── EXACT /studytracker, /tracker, /neettracker, /statsmembers ──
     if (cmd === 'studytracker' || cmd === 'tracker' || cmd === 'neettracker') {
+      await rememberTrackerMember(msg.from);
       const mLog = arg.match(/^([0-9]+(?:\.[0-9]+)?)\s+([a-zA-Z]+)/);
       if (mLog) {
         await logStudyHours(userId, msg.from?.first_name || 'Student', mLog[2], Number(mLog[1]));
@@ -844,14 +837,11 @@ export default async function (msg) {
       return;
     }
     if (cmd === 'statsmembers') {
-      const bv = await renderStudyBoardView();
-      await api.sendMessage({
-        chat_id: chatId,
-        text: bv.text,
-        parse_mode: 'HTML',
-        reply_markup: bv.reply_markup,
-        ...(threadId ? { message_thread_id: threadId } : {}),
-      });
+      if (userId !== PRIMARY_OWNER_ID) {
+        await sendTempReply(chatId, 'Owner only.', { threadId });
+        return;
+      }
+      await sendLatestTrackerMembers(userId);
       return;
     }
 
@@ -1082,18 +1072,6 @@ export default async function (msg) {
       return;
     }
 
-    // /kickme — Regular members ONLY, admins/owner silent!
-    if (cmd === 'kickme' && !isPrivate) {
-      if (admin || owner) return;
-      try {
-        await api.banChatMember({ chat_id: chatId, user_id: userId });
-        await api.unbanChatMember({ chat_id: chatId, user_id: userId, only_if_banned: true });
-      } catch {
-        // silent
-      }
-      return;
-    }
-
     if (!isPrivate && admin && ['ban', 'unban', 'mute', 'unmute', 'kick', 'warn', 'unwarn', 'warns', 'chup', 'unchup', 'approve', 'unapprove'].includes(cmd)) {
       const targetUser = getRealReplyUser(msg);
       const targetId = targetUser?.id || (arg.split(/\s+/)[0]?.match(/^\d+$/) ? Number(arg.split(/\s+/)[0]) : 0);
@@ -1129,18 +1107,14 @@ export default async function (msg) {
         await sendTempReply(chatId, `🔊 Unmuted <b>${tName}</b>.`, { threadId });
       } else if (cmd === 'warn') {
         const cnt = await addWarning(chatId, targetId, arg || 'Rule violation');
-        if (cnt >= 5) {
-          await api.restrictChatMember({ chat_id: chatId, user_id: targetId, permissions: { can_send_messages: false } }).catch(() => {});
-          await sendTempReply(chatId, `⚠️ <b>${tName}</b> reached 5/5 warnings → Auto-Muted!`, { threadId });
-        } else {
-          await sendTempReply(chatId, `⚠️ Warned <b>${tName}</b> (<code>${cnt}/5</code>).`, { threadId });
-        }
+        const limit = Number(await getGroupSetting(chatId, 'warn_limit', '5')) || 5;
+        await sendTempReply(chatId, `⚠️ Warned <b>${tName}</b> (<code>${cnt}/${limit}</code>).`, { threadId });
       } else if (cmd === 'unwarn') {
         await safeRun(db.delete(groupWarnings).where(and(eq(groupWarnings.chatId, chatId), eq(groupWarnings.userId, targetId))));
         await sendTempReply(chatId, `✅ Cleared warnings for <b>${tName}</b>.`, { threadId });
       } else if (cmd === 'warns') {
         const w = await db.select().from(groupWarnings).where(and(eq(groupWarnings.chatId, chatId), eq(groupWarnings.userId, targetId))).get().catch(() => null);
-        await sendTempReply(chatId, `⚠️ <b>${tName}</b> has <code>${w?.count || 0}/5</code> warnings.`, { threadId });
+        await sendTempReply(chatId, `⚠️ <b>${tName}</b> has <code>${w?.count || 0}/${Number(await getGroupSetting(chatId, 'warn_limit', '5')) || 5}</code> warnings.`, { threadId });
       } else if (cmd === 'chup') {
         await safeRun(db.insert(chupLocks).values({ chatId, userId: targetId, untilTs: 0, lockedBy: userId }).onConflictDoUpdate({ target: [chupLocks.chatId, chupLocks.userId], set: { untilTs: 0, lockedBy: userId } }));
         await sendTempReply(chatId, `✨ <b>${tName}</b> ab silent mode (<code>/chup</code>) mein hai.`, { threadId });
@@ -1449,8 +1423,13 @@ export default async function (msg) {
 
     // ── DEEP PHASE 9: 10-Theme /profile, /dmpromo & DM /personalmute Picker ──
     if (cmd === 'profile') {
+      if (!isPrivate && !admin) {
+        const group = await db.select().from(groups).where(eq(groups.id, chatId)).get();
+        if (group?.profileEnabled === false) return;
+      }
       const repU = getRealReplyUser(msg);
       const tUser = repU || msg.from;
+      if (!tUser?.id) return;
       const pv = await renderThemedProfileCard(tUser.id, tUser.first_name || 'Scholar', 'overview');
       await api.sendMessage({ chat_id: chatId, text: pv.text, parse_mode: 'HTML', reply_markup: pv.reply_markup, ...(threadId ? { message_thread_id: threadId } : {}) });
       return;
@@ -1626,11 +1605,17 @@ export default async function (msg) {
       await openPromoteAdminCommand(msg, arg, cmd === 'demote_admin' || cmd === 'demote');
       return;
     }
-    if ((cmd === 'packs' || cmd === 'packstudio') && owner) {
+    if (owner && ['addpack', 'addemojipack', 'delpack', 'premiumreact', 'premiumsticker', 'replaceemoji'].includes(cmd)) {
+      const result = await managePremiumPack(msg, cmd, arg);
+      await api.sendMessage({ chat_id: chatId, text: result });
+      return;
+    }
+    if (['packs', 'packstudio', 'mypacks'].includes(cmd) && owner) {
       const subArg = arg.trim();
       if (subArg.toLowerCase().startsWith('add')) {
         const pName = subArg.slice(3).trim() || msg.reply_to_message?.sticker?.set_name || '';
-        if (pName) await addPremiumPack(pName);
+        const result = await managePremiumPack(msg, 'addpack', pName);
+        await api.sendMessage({ chat_id: chatId, text: result });
       }
       const pv = await renderPremiumPacksPanel();
       await api.sendMessage({ chat_id: chatId, text: pv.text, parse_mode: 'HTML', reply_markup: pv.reply_markup });
@@ -1746,7 +1731,11 @@ export default async function (msg) {
       return;
     }
 
-    if (cmd === 'broadcast' && owner && isPrivate && msg.reply_to_message) {
+    if (cmd === 'broadcast' && owner && isPrivate) {
+      if (!msg.reply_to_message) {
+        await api.sendMessage({ chat_id: chatId, text: 'Reply to the message or media with /broadcast to send it to active DM contacts.' });
+        return;
+      }
       await tasks.enqueue('broadcast_chunk', {
         fromChatId: chatId,
         messageId: msg.reply_to_message.message_id,
@@ -2005,11 +1994,6 @@ export default async function (msg) {
       return;
     }
 
-    if (cmd === 'help') {
-      const hv = renderExactHelpHub('home');
-      await api.sendMessage({ chat_id: chatId, text: hv.text, parse_mode: 'HTML', reply_markup: hv.reply_markup, ...(threadId ? { message_thread_id: threadId } : {}) });
-      return;
-    }
     if (cmd === 'uistudio' && (owner || admin)) {
       const uv = await renderGroupUiCustomizer(isPrivate ? 0 : chatId, msg.chat.title || 'Group');
       await api.sendMessage({ chat_id: chatId, text: uv.text, parse_mode: 'HTML', reply_markup: uv.reply_markup, ...(threadId ? { message_thread_id: threadId } : {}) });
@@ -2131,14 +2115,14 @@ export default async function (msg) {
     groupPers = (await getGroupSetting(chatId, 'ai_personality', 'neutral')) || 'neutral';
   }
   const normText = text.normalize('NFKD');
-  const triggered = isPrivate || /\belisha\b/i.test(normText) || Boolean(msg.reply_to_message?.from?.is_bot);
+  const triggered = isPrivate || /\belisha\b/i.test(normText) || Boolean(msg.reply_to_message?.from?.is_bot) || await shouldJumpIn(msg);
   if (triggered && text.length >= 2) {
     await api.sendChatAction({ chat_id: chatId, action: 'typing', ...(threadId ? { message_thread_id: threadId } : {}) }).catch(() => {});
     const thTag = isPrivate ? (await getUserThreads(userId)).active : '';
     const aiMode = isPrivate && (await isOwner(userId)) ? 'dm_owner' : 'group';
     const res = await askElishaAi({ chatId, userName: msg.from?.first_name || 'Friend', prompt: text, mode: aiMode, threadTag: thTag, personality: groupPers });
     if (res && res.text) {
-      await api.sendMessage({
+      await sendPackAwareAnswer(msg, {
         chat_id: chatId,
         text: res.text,
         reply_to_message_id: msg.message_id,

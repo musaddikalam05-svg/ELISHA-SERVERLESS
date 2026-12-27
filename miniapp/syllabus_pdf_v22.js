@@ -1,4 +1,4 @@
-/* ✨ELISHA ACADEMY v22.1 — Owner-Only Smart AI Syllabus PDF / Image / Text -> NTA Mock Test Builder */
+/* ✨ELISHA ACADEMY v22.1 — Owner-Only Syllabus PDF / Text -> NTA Mock Test Builder */
 (() => {
   "use strict";
 
@@ -20,10 +20,10 @@
 
   let _ownerActiveSubTab = "dashboard";
   let _inOwnerPrev = false;
-  let _inputMode = "file";        // file (PDF + Image) | paste
-  let _useSmartAI = true;
+  let _inputMode = "file";        // file (PDF) | paste
+  const _useSmartAI = false;
   let _autoCreateMode = true;
-  let _strictSyllabus = false;
+  const _strictSyllabus = true;
   let _overwriteMode = true;
   let _defaultLocked = false;
   let _defaultPriceInr = 0;
@@ -67,18 +67,7 @@
     return data;
   }
 
-  function fileToBase64(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const res = String(reader.result || "");
-        const idx = res.indexOf(",");
-        resolve(idx >= 0 ? res.slice(idx + 1) : res);
-      };
-      reader.onerror = () => reject(new Error("Could not read file"));
-      reader.readAsDataURL(file);
-    });
-  }
+
 
   document.addEventListener("click", (e) => {
     const btn = e.target && e.target.closest ? e.target.closest("button, .pill, .tab-pill") : null;
@@ -148,14 +137,14 @@
         ? (_aiStatus.vision_ready
             ? "✨ VISION + SMART AI ACTIVE"
             : (_aiStatus.llm_ready ? "⚡ SMART LLM AI ACTIVE" : "⚡ LOCAL SMART PARSER"))
-        : "🤖 SMART AI READY";
+        : "Checking parser...";
 
       panel.innerHTML = `
         <div class="v22-head">
           <div>
-            <div class="v22-title">🤖 Smart AI Syllabus → Auto Mock Test</div>
+            <div class="v22-title">Syllabus → Auto Mock Test</div>
             <div style="font-size:12px;color:#94a3b8;margin-top:2px">
-              Reads text PDFs, scanned/image PDFs, screenshots &amp; pasted syllabus via Gemini Vision + Smart LLM, maps exact <b>quiz_bot.db</b> chapters &amp; never fakes Full Syllabus.
+              Match PDF or pasted chapter names to questions in your live bank.
             </div>
           </div>
           <div class="v22-pill-group">
@@ -165,19 +154,19 @@
         </div>
 
         <div class="v22-mode-tabs">
-          <button type="button" class="v22-mtab ${_inputMode === "file" ? "active" : ""}" data-v22-m="file">📄 Upload Syllabus PDF / Screenshot</button>
+          <button type="button" class="v22-mtab ${_inputMode === "file" ? "active" : ""}" data-v22-m="file">📄 Upload Syllabus PDF</button>
           <button type="button" class="v22-mtab ${_inputMode === "paste" ? "active" : ""}" data-v22-m="paste">📋 Paste Syllabus Text</button>
         </div>
 
         ${_inputMode === "file" ? `
-          <input type="file" id="v22-pdf-input" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp" multiple style="display:none" />
+          <input type="file" id="v22-pdf-input" accept=".pdf,application/pdf" multiple style="display:none" />
           <div class="v22-dropzone" id="v22-dropzone">
             <div style="font-size:30px">📄🧠🖼️</div>
             <div style="font-size:14.5px;font-weight:900;color:#ffffff">
-              ${_busy ? "🧠 Smart AI Reading Syllabus &amp; Matching Question Bank..." : "Tap to Upload Syllabus PDF(s) or Screenshot(s)"}
+              ${_busy ? "Reading Syllabus &amp; Matching Question Bank..." : "Tap to Upload Syllabus PDF(s)"}
             </div>
             <div style="font-size:12px;color:#94a3b8">
-              Handles Scanned PDFs, Tables, Multi-PDF Batch &amp; Images · Auto-splits Biology into Botany/Zoology
+              Choose text-based PDFs. For scanned documents, paste the syllabus instead.
             </div>
           </div>
         ` : `
@@ -186,25 +175,19 @@
             <div style="display:flex;justify-content:flex-end;gap:8px">
               <button type="button" class="v22-btn-ghost" id="v22-paste-clr">Clear</button>
               <button type="button" class="v22-btn-primary" id="v22-paste-go" ${_busy ? "disabled" : ""}>
-                ${_busy ? "⏳ AI Parsing..." : (_autoCreateMode ? "⚡ AI Parse & Create Mock Test" : "🧠 AI Parse & Preview")}
+                ${_busy ? "⏳ Parsing..." : (_autoCreateMode ? "⚡ Parse & Create Mock Test" : "🧠 Parse & Preview")}
               </button>
             </div>
           </div>
         `}
 
         <div class="v22-opts-bar">
-          <label class="v22-chk-lbl" title="Use Gemini Vision / Groq / OpenAI Smart AI for deep chapter & DB mapping">
-            <input type="checkbox" id="v22-opt-ai" ${_useSmartAI ? "checked" : ""} />
-            <span>🧠 Smart AI Mode</span>
-          </label>
+
           <label class="v22-chk-lbl" title="Immediately create Live Mock Test on upload">
             <input type="checkbox" id="v22-opt-auto" ${_autoCreateMode ? "checked" : ""} />
             <span>⚡ Auto-Create</span>
           </label>
-          <label class="v22-chk-lbl" title="Pick ONLY chapters from syllabus (never backfill outside chapters)">
-            <input type="checkbox" id="v22-opt-strict" ${_strictSyllabus ? "checked" : ""} />
-            <span>🎯 Strict Syllabus Only</span>
-          </label>
+          <span class="v22-chk-lbl">🎯 Matched chapters only</span>
           <label class="v22-chk-lbl">
             <input type="checkbox" id="v22-opt-ovw" ${_overwriteMode ? "checked" : ""} />
             <span>🔄 Update Existing</span>
@@ -233,6 +216,7 @@
           <div class="v22-results-list">
             ${_pendingPreviews.map((item, idx) => {
               const p = item.parsed;
+              const displaySubjects = [...new Set([...SUBJECTS, ...Object.keys(p.sections || {})])];
               const cr = item.created_result;
               const mp = cr ? cr.match_stats : item.match_preview;
               return `
@@ -258,11 +242,11 @@
                       <span>· ${cr.is_locked ? `🔒 Locked (₹${cr.price_inr})` : "🔓 Free & Live"}</span>
                     </div>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:6px;font-size:11.5px;color:#cbd5e1">
-                      ${SUBJECTS.map((s) => {
+                      ${displaySubjects.map((s) => {
                         const ps = (mp && mp.per_subject && mp.per_subject[s]) || {};
                         const chs = (cr.sections && cr.sections[s]) || [];
                         return `<div style="background:rgba(2,6,23,0.45);padding:7px 9px;border-radius:9px;border:1px solid rgba(148,163,184,0.16)">
-                          <div style="font-weight:800;color:${SUBJ_META[s].col}">${SUBJ_META[s].ico} ${s} (${ps.selected || 0} Qs · ${ps.matched || 0} matched)</div>
+                          <div style="font-weight:800;color:${SUBJ_META[s]?.col || "#94a3b8"}">${SUBJ_META[s]?.ico || "📚"} ${esc(s)} (${ps.selected || 0} Qs · ${ps.matched || 0} matched)</div>
                           <div style="margin-top:3px;color:#94a3b8">${esc(chs.join(", ") || "—")}</div>
                         </div>`;
                       }).join("")}
@@ -279,7 +263,7 @@
                       </label>
                       <label style="display:flex;flex-direction:column;gap:3px">
                         <span style="font-size:10.5px;font-weight:800;color:#94a3b8">QUESTIONS</span>
-                        <input type="number" min="4" max="300" class="v22-field-inp" data-ed-f="total_questions" data-ed-i="${idx}" value="${p.total_questions}" />
+                        <input type="number" min="1" max="180" class="v22-field-inp" data-ed-f="total_questions" data-ed-i="${idx}" value="${p.total_questions}" />
                       </label>
                       <label style="display:flex;flex-direction:column;gap:3px">
                         <span style="font-size:10.5px;font-weight:800;color:#94a3b8">DURATION (MINS)</span>
@@ -287,14 +271,14 @@
                       </label>
                     </div>
                     <div class="v22-subj-grid">
-                      ${SUBJECTS.map((s) => {
+                      ${displaySubjects.map((s) => {
                         const ps = (mp && mp.per_subject && mp.per_subject[s]) || {};
                         return `<div class="v22-subj-box">
-                          <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;color:${SUBJ_META[s].col}">
-                            <span>${SUBJ_META[s].ico} ${s}</span>
+                          <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;color:${SUBJ_META[s]?.col || "#94a3b8"}">
+                            <span>${SUBJ_META[s]?.ico || "📚"} ${esc(s)}</span>
                             <span style="color:#94a3b8">${ps.available_matched || 0} Qs in bank</span>
                           </div>
-                          <textarea class="v22-subj-ta" data-ed-s="${s}" data-ed-i="${idx}">${esc((p.sections[s] || []).join("\n"))}</textarea>
+                          <textarea class="v22-subj-ta" data-ed-s="${esc(s)}" data-ed-i="${idx}">${esc((p.sections[s] || []).join("\n"))}</textarea>
                         </div>`;
                       }).join("")}
                     </div>
@@ -335,9 +319,8 @@
       $("v22-paste-clr")?.addEventListener("click", () => { _pasteDraft = ""; drawPanel(); });
       $("v22-paste-go")?.addEventListener("click", () => handlePastedText());
 
-      $("v22-opt-ai").onchange = (e) => { _useSmartAI = !!e.target.checked; };
+
       $("v22-opt-auto").onchange = (e) => { _autoCreateMode = !!e.target.checked; drawPanel(); };
-      $("v22-opt-strict").onchange = (e) => { _strictSyllabus = !!e.target.checked; };
       $("v22-opt-ovw").onchange = (e) => { _overwriteMode = !!e.target.checked; };
       $("v22-opt-lock").onchange = (e) => { _defaultLocked = !!e.target.checked; };
       $("v22-opt-price").oninput = (e) => {
@@ -390,7 +373,7 @@
 
     async function handlePastedText() {
       const txt = (_pasteDraft || "").trim();
-      if (txt.length < 10) { toast("Please paste the syllabus text first."); return; }
+      if (!txt) { toast("Please paste the syllabus text first."); return; }
       _busy = true;
       drawPanel();
       try {
@@ -425,8 +408,8 @@
     }
 
     async function handleSelectedFiles(files) {
-      const valid = files.filter((f) => /\.(pdf|png|jpe?g|webp)$/i.test(f.name) || f.type === "application/pdf" || f.type.startsWith("image/"));
-      if (!valid.length) { toast("Please select PDF or Image syllabus file(s)."); return; }
+      const valid = files.filter((f) => /\.pdf$/i.test(f.name) || f.type === "application/pdf");
+      if (!valid.length) { toast("Please select text-based syllabus PDFs."); return; }
 
       _busy = true;
       drawPanel();
@@ -434,15 +417,13 @@
 
       for (const file of valid) {
         try {
-          const b64 = await fileToBase64(file);
-          const mime = file.type || (file.name.toLowerCase().endsWith(".png") ? "image/png" : (file.name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "image/jpeg"));
+          const syllabus_text = await window.__ELISHA_SYLLABUS_TEXT__(file);
           if (_autoCreateMode) {
             const res = await api("/api/owner/v22/syllabus_pdf/auto_create", {
               method: "POST",
               body: {
                 filename: file.name,
-                mime_type: mime,
-                pdf_base64: b64,
+                syllabus_text,
                 use_ai: _useSmartAI,
                 strict_syllabus: _strictSyllabus,
                 is_locked: _defaultLocked || _defaultPriceInr > 0,
@@ -462,7 +443,7 @@
           } else {
             const prev = await api("/api/owner/v22/syllabus_pdf/preview", {
               method: "POST",
-              body: { filename: file.name, mime_type: mime, pdf_base64: b64, use_ai: _useSmartAI, strict_syllabus: _strictSyllabus },
+              body: { filename: file.name, syllabus_text, use_ai: _useSmartAI, strict_syllabus: _strictSyllabus },
             });
             _pendingPreviews.unshift({
               filename: file.name,

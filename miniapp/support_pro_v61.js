@@ -510,7 +510,7 @@
           <div class="v61-head-row">
             <div class="v61-brand">
               <div class="v61-av">
-                <img src="/api/avatar/bot" alt="ELISHA" onerror="this.style.display='none'" />
+                <img data-el-avatar="/api/avatar/bot" alt="ELISHA" onerror="this.style.display='none'" />
                 <span class="v61-av-online"></span>
               </div>
               <div style="min-width:0">

@@ -1,3 +1,4 @@
+import { reviewPayment } from '../lib/miniapp_payments.js';
 import { db, kv } from 'sdk';
 import { api } from '../lib/tg_api.js';
 import { eq } from 'sdk/db';
@@ -13,9 +14,9 @@ import {
   bannedStickers,
   wordTriggers,
   users,
-  miniappUsers,
 } from '../schema.js';
 import {
+  PRIMARY_OWNER_ID,
   canManageGroupSettings,
   escapeHtml,
   getGroupSetting,
@@ -36,7 +37,7 @@ import { handleYakeenCallback } from '../lib/yakeen_planner.js';
 import { handleStudyTrackerCallback } from '../lib/study_tracker.js';
 import { handleVideoStoryCallback } from '../lib/video_story.js';
 import { renderSmartReactionsPanel } from '../lib/smart_reactions.js';
-import { handleCaptchaCallback, handleFirst3Callback, handlePromoCallback, renderInteractivePromoHub } from '../lib/group_extras.js';
+import { handleFirst3Callback, handlePromoCallback, renderInteractivePromoHub } from '../lib/group_extras.js';
 import { handlePhase5Callback, isSilentlyBlocked, renderSilentBlocklistView } from '../lib/owner_tools.js';
 import { handleApprovePermsCallback } from '../lib/approve_perms.js';
 import { handlePhase1Callback } from '../lib/phase1_studios.js';
@@ -66,7 +67,7 @@ import { handleLinkTypeRulesCallback } from '../lib/ui_clone_p2_linktypes.js';
 import { handleUiCloneP3MenuCallback } from '../lib/ui_clone_p3_menu.js';
 import { handleUiCloneP4Callback } from '../lib/ui_clone_p4_help_ui.js';
 import { handleUiCloneP5QuizCallback } from '../lib/ui_clone_p5_quiz_studios.js';
-import { handleUiCloneP6ModCallback } from '../lib/ui_clone_p6_mod_panels.js';
+import { handleMemberCaptcha, handleUiCloneP6ModCallback } from '../lib/ui_clone_p6_mod_panels.js';
 import { handleUiCloneP7BroadcastCallback } from '../lib/ui_clone_p7_broadcast.js';
 import { handleUiCloneP8PlannersCallback } from '../lib/ui_clone_p8_planners.js';
 import { handleUiCloneP9AdvancedCallback } from '../lib/ui_clone_p9_advanced.js';
@@ -198,13 +199,14 @@ export default async function (cq) {
     return;
   }
   if (data.startsWith('cap:')) {
-    await handleCaptchaCallback(cq);
+    await handleMemberCaptcha(cq);
     return;
   }
   if (await handlePhase9Callback(cq)) return;
   if (await handlePhase10Callback(cq)) return;
   if (await handlePhase11Callback(cq)) return;
   if (await handlePhase12Callback(cq)) return;
+  if (data.startsWith('topic_autodelete:') && await handleUiCloneP6ModCallback(cq)) return;
   if (await handlePhase13Callback(cq)) return;
   if (await handlePremiumUiCallback(cq)) return;
   if (await handlePhase14Callback(cq)) return;
@@ -226,18 +228,20 @@ export default async function (cq) {
     await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Use /paysupport <details> to contact Owner.' }).catch(() => {});
     return;
   }
-  if (data.startsWith('upay:') && owner) {
+  if (data.startsWith('upay:')) {
     const [, decision, oid, tidStr] = data.split(':');
     const tid = Number(tidStr || 0);
-    const approve = decision === 'ok';
-    const orders = (await kv.get('elisha:v24_pay_orders').catch(() => null)) || [];
-    for (const o of orders) { if (String(o.order_id) === String(oid)) o.status = approve ? 'approved' : 'rejected'; }
-    await kv.set('elisha:v24_pay_orders', orders).catch(() => {});
-    if (tid > 0) {
-      await safeRun(db.update(miniappUsers).set({ hasPass: approve, updatedAt: nowSec() }).where(eq(miniappUsers.userId, tid)));
-      await api.sendMessage({ chat_id: tid, text: approve ? '🎉 <b>Payment Approved!</b> Your ELISHA Scholar Pass is now ACTIVE ✨' : '⚠️ Your UPI payment could not be verified. Please contact Owner.', parse_mode: 'HTML' }).catch(() => {});
+    if (uid !== PRIMARY_OWNER_ID || !['ok', 'no'].includes(decision) || !oid || !tid) {
+      await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Invalid payment action or owner.', show_alert: true });
+      return;
     }
-    await api.answerCallbackQuery({ callback_query_id: cq.id, text: approve ? 'Pass Activated ✅' : 'Rejected ❌' }).catch(() => {});
+    const approve = decision === 'ok';
+    const result = await reviewPayment(oid, tid, approve);
+    if (!result.ok) {
+      await api.answerCallbackQuery({ callback_query_id: cq.id, text: result.error, show_alert: true });
+      return;
+    }
+    await api.answerCallbackQuery({ callback_query_id: cq.id, text: approve ? 'Payment approved ✅' : 'Rejected ❌' }).catch(() => {});
     await safeEdit(cq, `${approve ? '✅ APPROVED' : '❌ REJECTED'} Order <code>${escapeHtml(oid)}</code> (User <code>${tid}</code>).`, undefined);
     return;
   }
@@ -612,8 +616,11 @@ export default async function (cq) {
       const key = parts[3];
       const curMap = hydrateAdvSettings(await getGroupSettingsMap(cid));
       curMap[key] = !Boolean(curMap[key]);
+      if (!await applyLiveGroupPermissions(cid, curMap)) {
+        await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Telegram could not update permissions. Check my admin rights.', show_alert: true });
+        return;
+      }
       await setGroupSetting(cid, key, curMap[key] ? '1' : '0');
-      await applyLiveGroupPermissions(cid, curMap);
       await api.answerCallbackQuery({ callback_query_id: cq.id, text: `${key.replace('permission_', '').toUpperCase()}: ${curMap[key] ? 'ALLOWED' : 'BLOCKED'}` }).catch(() => {});
       const v = await renderMoreSettingsPage(cid, 'permissions');
       await safeEdit(cq, v.text, v.reply_markup);
@@ -678,7 +685,10 @@ export default async function (cq) {
   }
 
   // 9. `el:*` Direct toggles & Railway worker triggers
-  if (!data.startsWith('el:')) return;
+  if (!data.startsWith('el:')) {
+    await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'This button has expired. Reopen the menu.' }).catch(() => {});
+    return;
+  }
   const parts = data.split(':');
   const act = parts[1];
 

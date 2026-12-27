@@ -6,6 +6,36 @@ const USER_KEY = (uid) => `elisha:st_user:${uid}`;
 const BOARD_KEY = (dayKey) => `elisha:st_board:${dayKey}`;
 const BATCHES = ['NEET 2027', 'JEE 2027', 'Dropper Yakeen 2.0', 'Class 12 Boards', 'Class 11 Foundation'];
 
+const MEMBER_INDEX = 'elisha:st_members';
+export async function rememberTrackerMember(user) {
+  if (!user?.id) return;
+  const entry = { uid: user.id, name: [user.first_name, user.last_name].filter(Boolean).join(' ').slice(0, 64) || 'Student',
+    username: user.username || 'none', created: Date.now() };
+  if (!await kv.add(`elisha:st_joined:${user.id}`, entry.created)) return;
+  try {
+    let current = await kv.get(MEMBER_INDEX);
+    for (let i = 0; i < 5; i++) {
+      const next = [entry, ...(current || [])].sort((a, b) => b.created - a.created).slice(0, 50);
+      const result = await kv.compareAndSwap(MEMBER_INDEX, current, next);
+      if (result.ok) return;
+      current = result.value;
+    }
+    throw new Error('Tracker member index busy');
+  } catch (error) {
+    await kv.delete(`elisha:st_joined:${user.id}`);
+    throw error;
+  }
+}
+
+export async function sendLatestTrackerMembers(chatId) {
+  const rows = await kv.get(MEMBER_INDEX) || [];
+  if (!rows.length) return api.sendMessage({ chat_id: chatId, text: 'No tracker members yet.' });
+  for (let i = 0; i < rows.length; i += 20) {
+    const text = rows.slice(i, i + 20).map(r => `${r.name} (@${r.username}) · ${r.uid} · registered`).join('\n');
+    await api.sendMessage({ chat_id: chatId, text });
+  }
+}
+
 async function getTrackerUser(uid, name = 'Student') {
   const rec = (await kv.get(USER_KEY(uid)).catch(() => null)) || {
     uid,
@@ -15,7 +45,6 @@ async function getTrackerUser(uid, name = 'Student') {
     totalHours: 0,
     streak: 0,
     lastDay: '',
-    lastLog: null,
     days: {},
   };
   if (name) rec.name = name;
@@ -69,7 +98,7 @@ export async function undoLastStudyLog(uid, name) {
   d[last.sub] = Math.max(0, Math.round(((d[last.sub] || 0) - last.hrs) * 10) / 10);
   d.total = Math.max(0, Math.round(((d.total || 0) - last.hrs) * 10) / 10);
   rec.totalHours = Math.max(0, Math.round(((rec.totalHours || 0) - last.hrs) * 10) / 10);
-  rec.lastLog = null;
+  delete rec.lastLog;
   await kv.set(USER_KEY(uid), rec).catch(() => {});
   const board = (await kv.get(BOARD_KEY(last.dayKey)).catch(() => null)) || {};
   board[String(uid)] = { name: rec.name, hours: d.total, streak: rec.streak };
