@@ -979,7 +979,7 @@ export default async function (msg) {
     }
     if (cmd === 'groupai' && owner) {
       const gv = await renderGroupAiStudio(isPrivate ? 0 : chatId);
-      await api.sendMessage({ chat_id: chatId, text: gv.text, parse_mode: 'HTML', reply_markup: gv.reply_markup, ...(threadId ? { message_thread_id: threadId } : {}) });
+      await sendCatalogMessage(api, 'group_bae318d4ff69c255', msg.chat, 'sendMessage', { chat_id: chatId, text: gv.text, parse_mode: 'HTML', reply_markup: gv.reply_markup, ...(threadId ? { message_thread_id: threadId } : {}) });
       return;
     }
     if (cmd === 'chatautomation' && owner) {
@@ -1015,7 +1015,8 @@ export default async function (msg) {
       } else {
         await safeRun(db.insert(allDayQuizConfigs).values({ chapterPairsJson: '[]', id: Math.abs(chatId) % 100000000, ownerId: userId, chatId, threadId, title: 'Daily All-Day Quiz', active: enable, intervalMinutes: mins, lastSentTs: 0 }));
       }
-      await api.sendMessage({ chat_id: chatId, text: enable ? `🧠 <b>All-Day Quiz ON!</b> Every <code>${mins} min</code> new poll posted.` : '🛑 <b>All-Day Quiz OFF.</b>', parse_mode: 'HTML', ...(threadId ? { message_thread_id: threadId } : {}) });
+      const send = enable ? (payload) => sendCatalogMessage(api, 'group_all_day_quiz_alert_v1', msg.chat, 'sendMessage', payload) : api.sendMessage;
+      await send({ chat_id: chatId, text: enable ? `🧠 <b>All-Day Quiz ON!</b> Every <code>${mins} min</code> new poll posted.` : '🛑 <b>All-Day Quiz OFF.</b>', parse_mode: 'HTML', ...(threadId ? { message_thread_id: threadId } : {}) });
       return;
     }
 
@@ -1023,10 +1024,10 @@ export default async function (msg) {
       if (!owner || isPrivate) return;
       if(cmd==='aistatus') {
         const modes=await getGroupAiModes(chatId);
-        await api.sendMessage({chat_id:chatId,text:`Group AI status: ${modes.text?'ON ✅':'OFF 🔕'}\nActive Personality: ${groupAiPersonality(modes).toUpperCase()}`});
+        await sendCatalogMessage(api, 'group_0722ad24e48910eb', msg.chat, 'sendMessage', {chat_id:chatId,text:`Group AI status: ${modes.text?'ON ✅':'OFF 🔕'}\nActive Personality: ${groupAiPersonality(modes).toUpperCase()}`});
       } else {
         await setGroupAiMode(chatId,'text',cmd==='aion');
-        await api.sendMessage({chat_id:chatId,text:cmd==='aion'?'Group AI is ON ✅':'🔕 Group AI has been disabled.'});
+        await sendCatalogMessage(api, cmd === 'aion' ? 'group_2c5b75b7589d1d7f' : 'group_d0f7112f798a78fb', msg.chat, 'sendMessage', {chat_id:chatId,text:cmd==='aion'?'Group AI is ON ✅':'🔕 Group AI has been disabled.'});
       }
       return;
     }

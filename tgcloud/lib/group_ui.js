@@ -107,7 +107,7 @@ export async function sendCatalogMessage(client, key, chat, method, params, plac
     : entities?.length ? extractSettingsHtml({ text: original, entities }) : html(original);
   if (custom.enabled !== false) {
     const replacement = custom.caption || custom.text;
-    if (replacement && originalField in params) {
+    if (replacement && (originalField in params || mediaTypes.some((type) => method === mediaMethod(type) && type !== 'sticker'))) {
       const rendered = renderGroupUiOverride(replacement, item.default_template, originalHtml, placeholders);
       if (rendered !== null) {
         next[originalField] = rendered;

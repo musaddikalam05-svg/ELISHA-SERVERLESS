@@ -159,7 +159,13 @@ export async function sendCustomGreeting(msg, kind, members) {
     ...((cfg.threadId || msg.message_thread_id) ? { message_thread_id: cfg.threadId || msg.message_thread_id } : {}) };
   let sent;
   if (cfg.mediaFileId && text.length <= 1024) {
-    sent = await sendSettingsMedia(api,params,cfg.mediaType,cfg.mediaFileId,text);
+    const client = welcome ? new Proxy(api, {
+      get(target, method) {
+        if (typeof method !== 'string') return target[method];
+        return (payload) => sendCatalogMessage(target, 'group_5b65de22a85976bd', msg.chat, method, payload);
+      },
+    }) : api;
+    sent = await sendSettingsMedia(client,params,cfg.mediaType,cfg.mediaFileId,text);
   }
   if (!sent) {
     const payload = { ...params, text };

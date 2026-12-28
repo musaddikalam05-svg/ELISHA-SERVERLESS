@@ -8,6 +8,7 @@ import { tickAllDayQuizzes } from '../lib/quiz_engine.js';
 import { tickGroupEngagement } from '../lib/settings_engagement.js';
 import { tickScheduledModes } from '../lib/moderation.js';
 import { tickVideoStoryAutoBroadcast } from '../lib/video_story.js';
+import { tickScheduledQuizAlerts } from '../lib/scheduled_quiz_alerts.js';
 import { tickDailyAutoQuiz } from '../lib/autoquiz_daily.js';
 import { tickDailyCountdown, tickDripPractice } from '../lib/phase4_studios.js';
 import { tickShayariTopics } from '../lib/phase11_studios.js';
@@ -44,7 +45,7 @@ async function sweepTopicAutoDelete() {
 export default async function () {
   if (!await isPowerEnabled()) return;
   const jobs = { tickScheduledModes, tickGroupEngagement, tickAllDayQuizzes, sweepTopicAutoDelete,
-    tickVideoStoryAutoBroadcast, tickDailyAutoQuiz, tickDailyCountdown,
+    tickVideoStoryAutoBroadcast, tickDailyAutoQuiz, tickScheduledQuizAlerts, tickDailyCountdown,
     tickDripPractice, tickShayariTopics, tickYakeenAnnouncement };
   const failed = [];
   for (const [name, run] of Object.entries(jobs)) {

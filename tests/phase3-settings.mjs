@@ -71,7 +71,12 @@ registerHooks({resolve(s,c,n){
 }});
 const entry=s=>pathToFileURL(process.cwd()+'/tgcloud/'+s+'.js');
 globalThis.phase1.sdk.cache=kv;
-kv.compareAndSwap=async(key,old,value)=>{if(JSON.stringify(await kv.get(key))!==JSON.stringify(old))return {ok:false};await kv.set(key,value);return {ok:true};};
+kv.compareAndSwap = async (key, expected, value) => {
+  const current = values.get(key) ?? null;
+  if (JSON.stringify(current) !== JSON.stringify(expected)) return { ok: false, value: structuredClone(current) };
+  values.set(key, structuredClone(value));
+  return { ok: true, value: structuredClone(value) };
+};
 const schema=await import(entry('schema'));
 
 
@@ -357,6 +362,81 @@ await verify('AutoQuiz alert timing validates custom input and keeps preferences
   assert.equal(root.groups[root.active_group_id].alert_start_time_ist, '07:30');
   assert.equal(root.groups[root.active_group_id].alert_interval_minutes, 60);
   assert.equal(root.groups[root.active_group_id].alert_cadence_mode, 'custom');
+});
+
+await verify('Quiz alert delivery honors configured IST start, cadence, replacement and launch cleanup', async () => {
+  const { alertCadence, alertDue, istTimestamp, tickAutoQuizAlert } = await import(entry('lib/quiz_alert_delivery'));
+  const group = {
+    chat_id: -990401, thread_id: 19, group_title: 'Alert Test',
+    alert_start_time_ist: '10:00', alert_cadence_mode: 'custom', alert_interval_minutes: 90,
+    alert_delete_on_start: false,
+  };
+  const now = (time) => istTimestamp('2027-01-04', time);
+  const due = now('20:00');
+  const items = [{ subject: 'Physics', chapter: 'Flux' }];
+  assert.equal(alertCadence(4200, 'smart').seconds, 2700);
+  assert.equal(alertCadence(4200, 'hourly').seconds, 3600);
+  assert.equal(alertCadence(4200, 'fast').seconds, 1800);
+  assert.equal(alertCadence(4200, 'minimal').seconds, 7200);
+  assert.equal(alertCadence(7200, 'custom', 90).seconds, 5400);
+  assert.equal(alertDue(now('09:59'), due, group), null);
+  const events = [];
+  const fake = {
+    async getChat() { return { type: 'supergroup', title: 'Alert Test' }; },
+    async sendMessage(payload) { events.push(payload); return { message_id: events.length }; },
+    async deleteMessage(payload) { events.push(payload); return true; },
+  };
+  native.prepare('INSERT INTO group_ui_customizations(item_key, overrides) VALUES (?,?)')
+    .run('group_autoquiz_alert_v1', JSON.stringify({ text: 'Custom {{title}} · {{total_questions}}' }));
+  assert(await tickAutoQuizAlert(group, items, now('10:00'), due, fake));
+  assert.equal(events[0].message_thread_id, 19);
+  assert.match(events[0].text, /^Custom MONDAY QUIZ • 04 Jan · 10/i);
+  assert.equal(await tickAutoQuizAlert(group, items, now('11:29'), due, fake), false);
+  assert(await tickAutoQuizAlert(group, items, now('11:30'), due, fake));
+  assert.equal(events[1].message_id, 1);
+  assert.equal(events.length, 3);
+  await tickAutoQuizAlert(group, items, due, due, fake);
+  assert.equal(events.length, 3);
+  await tickAutoQuizAlert({ ...group, alert_delete_on_start: true }, items, due, due, fake);
+  assert.equal(events[3].message_id, 3);
+  assert.equal(await tickAutoQuizAlert({ ...group, alerts_enabled: false }, items, now('12:00'), due, fake), false);
+});
+
+await verify('Inline whisper aliases are personal and one-time claims are atomic', async () => {
+  const { parseInlineWhisper, inlinePrivacyArticles, handleInlinePrivacyCallback } = await import(entry('lib/native_inline_privacy'));
+  assert.deepEqual(parseInlineWhisper('a private note @receiver,10002'), {
+    preference: '', refs: ['@receiver', '10002'], secret: 'a private note',
+  });
+  assert.equal(parseInlineWhisper('ask a question @receiver'), null);
+  const results = await inlinePrivacyArticles('aburn @receiver a private note', { id: 10001, first_name: 'Sender' }, 'Elisha_m_bot', {
+    async getChat() { throw new Error('not found'); },
+  });
+  assert(results.whisper);
+  assert.equal(results.articles.length, 4);
+  assert.match(results.articles[0].id, /^wh_anon_burn_/);
+  for (const article of results.articles) assert(!JSON.stringify(article).includes('a private note'));
+  const data = results.articles[0].reply_markup.inline_keyboard[0][0].callback_data;
+  await handleInlinePrivacyCallback({ id: 'denied', from: { id: 10003 }, data });
+  assert.match(apiCalls.at(-1).p.text, /Only @receiver/);
+  const from = { id: 10002, username: 'receiver' };
+  await Promise.all([
+    handleInlinePrivacyCallback({ id: 'open-1', inline_message_id: 'whisper', from, data }),
+    handleInlinePrivacyCallback({ id: 'open-2', inline_message_id: 'whisper', from, data }),
+  ]);
+  assert.equal(apiCalls.filter((call) => call.m === 'answerCallbackQuery' && call.p.text?.includes('a private note')).length, 1);
+  assert(apiCalls.some((call) => call.m === 'editMessageText' && call.p.inline_message_id === 'whisper' && call.p.text.includes('Burned anonymous whisper')));
+  await handleInlinePrivacyCallback({ id: 'history', from, data: 'nminl:ch:10001:all:1' });
+  assert.equal(apiCalls.at(-1).p.text, '🔐 Chat History is Owner-only.');
+});
+
+await verify('Native inline series uses source dates and rolls into the next season', async () => {
+  const { inlineSeriesArticle } = await import(entry('lib/native_inline_series'));
+  const finale = inlineSeriesArticle(new Date('2027-03-30T05:00:00Z'));
+  assert.equal(finale.id, 'series_113');
+  assert.match(finale.input_message_content.message_text, /Day 113 \/ 113 · Tue, 30 Mar · GRAND FINALE/);
+  const next = inlineSeriesArticle(new Date('2027-03-31T05:00:00Z'));
+  assert.equal(next.id, 'series_1');
+  assert.match(next.input_message_content.message_text, /S2 · Day 1 \/ 100 · Wed, 31 Mar · Ep 01/);
 });
 
 console.log(`PASS ${groups} Phase 3 group-state integration groups`);

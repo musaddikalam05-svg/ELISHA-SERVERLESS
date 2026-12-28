@@ -969,3 +969,11 @@ The Settings editor now routes engagement and broadcast switches through the exi
 Native thread commands and the sidebar registry use managed SQLite. Guest mentions, inline MCQs, and inline AI generation use their dedicated handlers. Telegram Serverless isolates lack timers for the source's subsecond draft pacing. The current implementation sends draft updates in sequence. Full catalog send-site coverage, remaining Settings and AutoQuiz behavior, and full native inline parity still need implementation and verification.
 
 Local verification passed for 14 JavaScript syntax checks, 23 Phase 3 groups, 8 Phase 1 groups, 15 Phase 2 groups, 8 Studio groups, 13 Settings runtime groups, 6 poll-parser fixtures, 6 menu-display fixtures, 6 uptime fixtures, 3 startup tests, and the Python migration-conversion check. The working diff passed the whitespace check before this checkpoint entry was added.
+
+### Phase 3 checkpoint follow-up
+
+The catalog now covers the Group AI command and panel paths, welcome media, the group All-Day Quiz announcement, and both AutoQuiz and scheduled quiz alerts. The alert scheduler reads the saved IST start time, cadence and custom interval, and delete-on-start setting. It records alert sends for deduplication and replaces previous alerts. Native inline now offers the reference morning series, handles whisper aliases and multi-target cards, and enforces recipient checks before atomically consuming a burn whisper.
+
+Full parity is still open. The catalog still has unmapped sends. The scheduled alert implementation does not reproduce the reference AI motivation, live-edit behavior following settings changes, or full cross-topic alert cleanup. Native inline channel ownership verification does not use the reference verified channel-link store. Inline chat history still depends on the existing Serverless DM inbox renderer and remains owner-only even when the legacy control permits public access. Those are implementation gaps, not Telegram Serverless platform boundaries.
+
+All 13 touched JavaScript files passed syntax checking. The full regression pass passed Phase 1, Phase 2, Studio, Settings, fixture, startup, and migration checks and the whitespace check. The first Phase 3 run exposed a non-atomic comparison-and-swap mock. After correcting the mock, the targeted Phase 3 rerun passed all 26 groups.

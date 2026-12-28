@@ -1,3 +1,4 @@
+import { sendCatalogMessage } from './group_ui.js';
 import { db, kv } from 'sdk';
 import { api } from './tg_api.js';
 import { eq } from 'sdk/db';
@@ -307,15 +308,16 @@ export async function handleOwnerStudiosCallback(cq) {
 
   const parts = data.split(':');
   const act = parts[1];
-  const edit = async (v) => {
-    await api.editMessageText({
-      chat_id: cq.message.chat.id,
-      message_id: cq.message.message_id,
-      text: v.text,
-      parse_mode: 'HTML',
-      reply_markup: v.reply_markup,
-      disable_web_page_preview: true,
-    }).catch(() => {});
+  const edit = async (view) => {
+    const chat = cq.message.chat;
+    const params = {
+      chat_id: chat.id, message_id: cq.message.message_id, text: view.text, parse_mode: 'HTML',
+      reply_markup: view.reply_markup, disable_web_page_preview: true,
+    };
+    if (prefix === 'gai' && (act === 'list' || act === 'grp')) {
+      const key = act === 'list' ? 'group_0a2f031ea74181a1' : 'group_8434d0940a30156d';
+      await sendCatalogMessage(api, key, chat, 'editMessageText', params).catch(() => {});
+    } else await api.editMessageText(params).catch(() => {});
   };
 
   if (prefix === 'gai') {

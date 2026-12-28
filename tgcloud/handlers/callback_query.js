@@ -1,3 +1,4 @@
+import { handleInlinePrivacyCallback } from '../lib/native_inline_privacy.js';
 import { handleAlertTimingCallback } from '../lib/autoquiz_alert_settings.js';
 import { handleGroupUiCallback } from '../lib/group_ui.js';
 import { handleNativeInlineCallback } from '../lib/native_inline.js';
@@ -308,6 +309,7 @@ export default async function (cq) {
   if (await handleThreadCallback(cq)) return;
   if (await handleDeepP8Callback(cq)) return;
   if (await handleNativeInlineCallback(cq)) return;
+  if (await handleInlinePrivacyCallback(cq)) return;
   if (await handleDeepP7Callback(cq)) return;
   if (await handleDeepP6GuardVaultCallback(cq)) return;
   if (await handleDeepP5JoinReqCallback(cq)) return;
