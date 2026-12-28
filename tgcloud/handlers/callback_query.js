@@ -76,7 +76,13 @@ import { handleDeepP7Callback } from '../lib/deep_p7_books_fwd_inline.js';
 import { handleDeepP8Callback } from '../lib/deep_p8_native_typewriter.js';
 import { handleDeepP9Callback } from '../lib/deep_p9_profile_sched_pmd.js';
 import { handleDeepP10FinalCallback } from '../lib/deep_p10_rebrand_final.js';
-import { handleLinkTypeRulesCallback } from '../lib/ui_clone_p2_linktypes.js';
+import { handleLinkTypeRulesCallback } from '../lib/phase4/link_type_rules.js';
+import { handleGuardAction, handleGuardSettings } from '../lib/phase4/antispam_controls.js';
+import { handleBanWordsCallback } from '../lib/phase4/ban_words.js';
+import { handleBioCallback } from '../lib/phase4/bio_link_detector.js';
+import { handleSmartModerationCallback } from '../lib/phase4/smart_moderation.js';
+import { handleWarningSettings } from '../lib/phase4/warnings.js';
+import { renderExactAntiSpamHome } from '../lib/ui_clone_p1_settings.js';
 import { handleStudioCallback } from '../lib/menu_pro_studio.js';
 import { handleUiCloneP4Callback } from '../lib/ui_clone_p4_help_ui.js';
 import { handleUiCloneP5QuizCallback } from '../lib/ui_clone_p5_quiz_studios.js';
@@ -161,6 +167,22 @@ export default async function (cq) {
   if (await handleCustomizerPopup(cq)) return;
   if (!await allowAdvancedBlockCallback(cq)) return;
   if (await botAccessCallback(cq)) return;
+  if (/^adv:-?\d+:(?:toggle|perm):bio_link_detector$/.test(data)) {
+    const cid = Number(data.split(':')[1]);
+    if (!await canManageGroupSettings(cid, uid)) {
+      await api.answerCallbackQuery({ callback_query_id: cq.id, text: NO_ACCESS_ALERT, show_alert: true }).catch(() => {});
+      return;
+    }
+    const cur = await db.select().from(bioLinkSettings).where(eq(bioLinkSettings.chatId, cid)).get();
+    const enabled = !cur?.enabled;
+    if (!await enforceToggleLock(cq, cid, 'adv:bio_link_detector', 'Bio Link Detector', enabled)) return;
+    const patch = { enabled, updatedAt: nowSec() };
+    await db.insert(bioLinkSettings).values({ chatId: cid, ...patch }).onConflictDoUpdate({ target: bioLinkSettings.chatId, set: patch }).run();
+    await api.answerCallbackQuery({ callback_query_id: cq.id, text: `🧬 Bio Link Detector ${enabled ? 'ON 🟢' : 'OFF 🔴'} for this group.` }).catch(() => {});
+    const panel = await renderMoreSettingsPage(cid, 'checks');
+    await safeEdit(cq, panel.text, panel.reply_markup);
+    return;
+  }
   if (isSettingsCallback(data) && !owner) {
     const gid = extractSettingsGroupId(data);
     const allowed = gid !== null
@@ -257,6 +279,8 @@ export default async function (cq) {
     await handleMemberCaptcha(cq);
     return;
   }
+  if (await handleGuardAction(cq) || await handleBanWordsCallback(cq) ||
+      await handleBioCallback(cq) || await handleSmartModerationCallback(cq)) return;
   if (await handlePhase9Callback(cq)) return;
   if (await handlePhase10Callback(cq)) return;
   if (await handlePhase11Callback(cq)) return;
@@ -592,7 +616,8 @@ export default async function (cq) {
   }
 
   if (await handleUiCloneP4Callback(cq)) return;
-  if (await handleLinkTypeRulesCallback(cq)) return;
+  if (await handleLinkTypeRulesCallback(cq) || await handleWarningSettings(cq) ||
+      await handleGuardSettings(cq, renderExactAntiSpamHome)) return;
   if (await handleDeepP1Callback(cq)) return;
   if (await handleUiCloneP1SettingsCallback(cq)) return;
   if (data.startsWith('settings_')) {

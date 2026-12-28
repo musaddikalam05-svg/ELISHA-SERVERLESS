@@ -6,6 +6,7 @@ import { topicAutoDeleteSettings, topicAutoDeleteMessages } from '../schema.js';
 import { nowSec } from '../lib/config.js';
 import { tickAllDayQuizzes } from '../lib/quiz_engine.js';
 import { tickGroupEngagement } from '../lib/settings_engagement.js';
+import { runBanListAutoclean } from '../lib/phase4/ban_words.js';
 import { tickScheduledModes } from '../lib/moderation.js';
 import { tickVideoStoryAutoBroadcast } from '../lib/video_story.js';
 import { tickScheduledQuizAlerts } from '../lib/scheduled_quiz_alerts.js';
@@ -46,7 +47,7 @@ export default async function () {
   if (!await isPowerEnabled()) return;
   const jobs = { tickScheduledModes, tickGroupEngagement, tickAllDayQuizzes, sweepTopicAutoDelete,
     tickVideoStoryAutoBroadcast, tickDailyAutoQuiz, tickScheduledQuizAlerts, tickDailyCountdown,
-    tickDripPractice, tickShayariTopics, tickYakeenAnnouncement };
+    tickDripPractice, tickShayariTopics, tickYakeenAnnouncement, runBanListAutoclean };
   const failed = [];
   for (const [name, run] of Object.entries(jobs)) {
     try {

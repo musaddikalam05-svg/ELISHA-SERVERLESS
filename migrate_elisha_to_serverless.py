@@ -140,6 +140,95 @@ def fetch_rows(db_path: Path, query: str) -> list[dict[str, Any]]:
         con.close()
 
 
+def phase4_sidecars(src: Path) -> dict[str, list[dict]]:
+    def read(relative: str) -> dict:
+        try:
+            value = json.loads((src / relative).read_text(encoding="utf-8"))
+            return value if isinstance(value, dict) else {}
+        except (OSError, ValueError):
+            return {}
+
+    def id_number(value, negative=False):
+        try:
+            result = int(value)
+        except (ValueError, TypeError):
+            return None
+        return result if (result < 0 if negative else result > 0) else None
+
+    config = read("app/handlers/bio_link_detector_config.json")
+    settings, enabled, registry, rules = [], [], [], []
+    for source, destination in (config.get("routes") or {}).items():
+        chat = id_number(source, True)
+        target = id_number(destination, True)
+        if chat and target:
+            settings.append({"chatId": chat, "settingKey": "bio_link_alert_chat_id", "settingValue": str(target), "updatedAt": time.time()})
+    for source, value in (config.get("groups") or {}).items():
+        chat = id_number(source, True)
+        if chat:
+            enabled.append({"chatId": chat, "enabled": bool(value), "updatedAt": time.time()})
+    for source, value in read("elisha_rejoin_links.json").items():
+        chat = id_number(source, True)
+        if chat and isinstance(value, str):
+            settings.append({"chatId": chat, "settingKey": "phase4_saved_invite", "settingValue": value, "updatedAt": time.time()})
+    for source, values in read("app/data/group_live_settings.json").items():
+        chat = id_number(source, True)
+        if chat and isinstance(values, dict):
+            for key in ("warn_limit", "warn_punishment", "warn_duration_seconds"):
+                if key in values:
+                    settings.append({"chatId": chat, "settingKey": key, "settingValue": str(values[key]), "updatedAt": time.time()})
+    for key, records in read("app/handlers/bio_link_detector_alert_registry.json").items():
+        source, separator, user = key.partition(":")
+        chat, uid = id_number(source, True), id_number(user)
+        if not separator or not chat or not uid or not isinstance(records, list):
+            continue
+        for record in records[-16:]:
+            if not isinstance(record, dict):
+                continue
+            dest, message = id_number(record.get("chat_id"), True), id_number(record.get("message_id"))
+            if dest and message:
+                registry.append({"chatId": chat, "userId": uid, "alertChatId": dest, "messageId": message,
+                                 "threadId": id_number(record.get("source_thread_id")),
+                                 "hasThreadInfo": int(bool(record.get("has_thread_info")))})
+    for source, scopes in read("app/data/link_type_rules.json").items():
+        chat = id_number(source, True)
+        if chat and isinstance(scopes, dict):
+            for scope in ("chat", "bio"):
+                values = scopes.get(scope)
+                if isinstance(values, dict):
+                    rules.extend({"chatId": chat, "scope": scope, "category": category, "allowed": int(bool(value))}
+                                 for category, value in values.items())
+    return {"phase4_group_settings": settings, "phase4_bio_enabled": enabled,
+            "phase4_bio_alerts": registry, "phase4_link_rules": rules}
+
+
+def phase4_sql_rows(database: Path) -> dict[str, list[dict]]:
+    fields = {
+        "group_antispam_settings": ("chat_id", "banned_words_enabled", "flood_enabled", "links_enabled", "qr_enabled",
+                                   "flood_limit", "flood_window_seconds", "flood_mute_minutes", "qr_punishment",
+                                   "flood_punishment", "link_punishment", "scam_link_punishment", "bw_punishment",
+                                   "bw_mute_minutes", "bw_ai_detect", "updated_at"),
+        "group_warnings": ("chat_id", "user_id", "warning_count", "last_reason", "updated_at"),
+        "ban_word_mutes": ("chat_id", "user_id", "expires_at"),
+        "ban_word_reviews": ("id", "chat_id", "user_id", "source_text", "created_at"),
+        "ban_word_settings": ("id", "mute_seconds", "notification_theme", "autoclean_v82_2"),
+        "group_personal_mutes": ("chat_id", "user_id", "mute_until", "muted_by", "created_at", "admin_permissions",
+                                 "mute_reason", "member_permissions", "native_lock", "chup_lock"),
+    }
+    converted = {}
+    for table, columns in fields.items():
+        renamed = {key: key.split("_")[0] + "".join(part.title() for part in key.split("_")[1:]) for key in columns}
+        renamed.update(warning_count="count", autoclean_v82_2="autocleanV822", bw_ai_detect="bwAiDetect")
+        output = []
+        for row in fetch_rows(database, f"SELECT * FROM {table}"):
+            result = {renamed[key]: row[key] for key in columns if key in row and row[key] is not None}
+            if table == "group_warnings":
+                result.pop("updatedAt", None)
+                result.update(orm_time_fields({"updated_at": row.get("updated_at")}))
+            output.append(result)
+        converted[table] = output
+    return converted
+
+
 def push_table(kind: str, rows: list[dict[str, Any]], batch_size: int, prog: dict[str, int], dry_run: bool) -> None:
     total = len(rows)
     start = int(prog.get(kind, 0))
@@ -290,12 +379,16 @@ def main() -> int:
         ("approved_group_members", "SELECT chat_id, user_id FROM approved_group_members",
          lambda r: {"chatId": int(r["chat_id"]), "userId": int(r["user_id"]), "addedAt": time.time()}),
         ("banned_words", "SELECT * FROM banned_words",
-         lambda r: {"chatId": int(r.get("chat_id") or 0), "word": str(r.get("word") or "").lower()}),
+         lambda r: {"chatId": int(r.get("chat_id") or 0), "id": r.get("id"), "word": str(r.get("word") or ""),
+                    "createdAt": str(r.get("created_at") or datetime.now(timezone.utc).isoformat())}),
         ("all_day_quiz_configs", "SELECT * FROM all_day_quiz_configs",
          lambda r: {"id": int(r["id"]), "ownerId": int(r.get("owner_id") or 0), "chatId": int(r["chat_id"]), "threadId": int(r.get("thread_id") or 0), "title": str(r.get("title") or "Daily All-Day Quiz"), "subjectsJson": str(r.get("subjects_json") or "[]"), "questionIdsJson": str(r.get("question_ids_json") or "[]"), "nextIndex": int(r.get("next_index") or 0), "active": bool(r.get("active")), "currentPollId": str(r.get("current_poll_id") or ""), "status": str(r.get("status") or "idle"), "intervalMinutes": 15, "lastSentTs": 0}),
     ]:
         rows = [mapper(r) for r in fetch_rows(qdb, sql_q)]
         push_table(tbl, rows, args.batch, prog, args.dry_run)
+
+    for table, rows in (phase4_sidecars(src) | phase4_sql_rows(qdb)).items():
+        push_table(table, rows, args.batch, prog, args.dry_run)
 
     pc_rows = [{"id": int(r["id"]), "dataJson": str(r.get("data") or "{}"), "enabled": True, "nextRunTs": 0}
                for r in fetch_rows(src / "data" / "promo_hub.db", "SELECT id, data FROM campaigns")]

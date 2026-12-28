@@ -21,25 +21,7 @@ import { renderJoinCaptchaPanel } from './phase6_studios.js';
 import { renderTopicStickerDeletePanel } from './phase12_studios.js';
 import { renderTopicAutoDeletePanel } from './phase13_studios.js';
 import { pickRandomQuestion, sendQuestionPoll } from './quiz_engine.js';
-import { countAllowedLinks } from './ui_clone_p2_linktypes.js';
-
-const PUNISH_CYCLE = ['delete', 'warn', 'mute', 'kick', 'ban'];
-const PUNISH_LABELS = {
-  delete: '🗑️ DELETE ONLY',
-  warn: '⚠️ WARN',
-  mute: '🔇 MUTE',
-  kick: '👢 KICK',
-  ban: '🔨 BAN',
-};
-const BW_DUR_CYCLE = [10, 30, 60, 360, 1440, 0];
-
-function fmtDurMin(m) {
-  const n = Number(m || 0);
-  if (!n) return 'FOREVER';
-  if (n < 60) return `${n}m`;
-  if (n < 1440) return `${Math.round(n / 60)}h`;
-  return `${Math.round(n / 1440)}d`;
-}
+import { antispamSettings } from './phase4/antispam_controls.js';
 
 async function getQuietRow(chatId) {
   const row = await db.select().from(quietModeSettings).where(eq(quietModeSettings.chatId, chatId)).get().catch(() => null);
@@ -70,17 +52,18 @@ async function saveQuietPatch(chatId, patch) {
 
 // ── 1. 🛡️ ANTI-SPAM HOME (Exact menu_callbacks.py `settings_antispam:`) ──
 export async function renderExactAntiSpamHome(chatId) {
-  const [advRaw, qm, bwRows, tsRow] = await Promise.all([
+  const [advRaw, qm, bwRows, tsRow, guards] = await Promise.all([
     getGroupSettingsMap(chatId),
     getQuietRow(chatId),
-    db.select().from(bannedWords).where(eq(bannedWords.chatId, chatId)).all().catch(() => []),
+    db.select().from(bannedWords).where(eq(bannedWords.chatId, 0)).all().catch(() => []),
     db.select().from(totalSilenceSettings).where(eq(totalSilenceSettings.chatId, chatId)).get().catch(() => null),
+    antispamSettings(chatId),
   ]);
   const adv = hydrateAdvSettings(advRaw);
-  const wordsOn = Boolean(adv.banned_words_enabled);
-  const floodOn = Number(adv.flood_limit || 0) >= 2;
-  const linksOn = Boolean(adv.block_links);
-  const qrOn = Boolean(adv.block_qr);
+  const wordsOn = Boolean(guards.banned_words_enabled);
+  const floodOn = Boolean(guards.flood_enabled);
+  const linksOn = Boolean(guards.links_enabled);
+  const qrOn = Boolean(guards.qr_enabled);
   const jcOn = parseBoolSetting(advRaw.join_captcha_enabled, false);
   const emOn = Boolean(adv.emergency_mute || tsRow?.enabled);
 
@@ -101,7 +84,7 @@ export async function renderExactAntiSpamHome(chatId) {
       { text: '⚙️ General · ×4', callback_data: `antispam_action:${chatId}:general` },
     ],
     [{ text: '🧩 Sticker Delete Mode', callback_data: `sticker_delete:${chatId}:open` }],
-    [{ text: '🧹 Auto Deletion', callback_data: `topic_autodelete:${chatId}:open:0` }],
+    [{ text: '🧹 Auto Deletion', callback_data: `topic_autodelete:${chatId}:open` }],
     [{ text: `🛡️ Join Captcha · ${jcOn ? 'ON' : 'OFF'}`, callback_data: `jc:${chatId}:open` }],
     [{ text: '🏠 Dashboard', callback_data: `settings_group:${chatId}` }],
   ];
@@ -112,117 +95,6 @@ export async function renderExactAntiSpamHome(chatId) {
       '<i>Automatic protection — flood limits, link/word filtering, and quiet hours.</i>\n\n' +
       '━━━━━━━━━━━━━━━━━━',
     reply_markup: { inline_keyboard: kb },
-  };
-}
-
-// ── 2. 🚫 BANNED WORDS SUB-PANEL (`bw_settings:`) ──
-async function renderBwSettingsPanel(chatId) {
-  const advRaw = await getGroupSettingsMap(chatId);
-  const adv = hydrateAdvSettings(advRaw);
-  const bOn = Boolean(adv.banned_words_enabled);
-  const bAi = parseBoolSetting(advRaw.bw_ai_detect, true);
-  const bPun = PUNISH_LABELS[advRaw.bw_punishment || 'mute'] || '🔇 MUTE';
-  const bDur = fmtDurMin(advRaw.bw_mute_duration ?? 30);
-
-  return {
-    text: '🚫 <b>Banned Words</b>\n<i>Anti-Spam › Banned Words</i>\n━━━━━━━━━━━━━━━━━━━━',
-    reply_markup: {
-      inline_keyboard: [
-        [{ text: `${bOn ? '🟢' : '⚪'} PROFANITY FILTER`, callback_data: `bw_settings:${chatId}:toggle` }],
-        [{ text: `🤖 DISGUISED WORDS: ${bAi ? '🟢 ON' : '🔴 OFF'}`, callback_data: `bw_settings:${chatId}:ai` }],
-        [{ text: `⚖️ FOUL PUNISHMENT: ${bPun}`, callback_data: `bw_settings:${chatId}:punish` }],
-        [{ text: `⏱️ MUTE DURATION: ${bDur}`, callback_data: `bw_settings:${chatId}:dur` }],
-        [
-          { text: '◀️ BACK', callback_data: `settings_antispam:${chatId}` },
-          { text: '🏠 DASHBOARD', callback_data: `settings_group:${chatId}` },
-        ],
-      ],
-    },
-  };
-}
-
-// ── 3. 🌊 FLOOD PROTECTION SUB-PANEL (`flood_settings:`) ──
-async function renderFloodSettingsPanel(chatId) {
-  const advRaw = await getGroupSettingsMap(chatId);
-  const adv = hydrateAdvSettings(advRaw);
-  const fLim = Number(adv.flood_limit || 0);
-  const fOn = fLim >= 2;
-  const fPun = PUNISH_LABELS[advRaw.flood_punishment || 'mute'] || '🔇 MUTE';
-
-  return {
-    text:
-      '🌊 <b>Flood Protection</b>\n' +
-      '<i>Anti-Spam › Flood Protection</i>\n' +
-      '━━━━━━━━━━━━━━━━━━━━\n\n' +
-      '▸ <b>/setfloodlimit</b> — Sets how many rapid messages trigger flood action.',
-    reply_markup: {
-      inline_keyboard: [
-        [
-          { text: `${fOn ? '🟢' : '⚪'} FLOOD PROTECTION`, callback_data: `flood_settings:${chatId}:toggle` },
-          { text: `🔢 FLOOD MESSAGE LIMIT (${fLim || 5})`, callback_data: `flood_settings:${chatId}:limit` },
-        ],
-        [{ text: `⚖️ FLOOD PUNISHMENT: ${fPun}`, callback_data: `flood_settings:${chatId}:punish` }],
-        [
-          { text: '◀️ BACK', callback_data: `settings_antispam:${chatId}` },
-          { text: '🏠 DASHBOARD', callback_data: `settings_group:${chatId}` },
-        ],
-      ],
-    },
-  };
-}
-
-// ── 4. 🔗 LINK RESTRICTIONS SUB-PANEL (`link_settings:`) ──
-async function renderLinkSettingsPanel(chatId) {
-  const advRaw = await getGroupSettingsMap(chatId);
-  const adv = hydrateAdvSettings(advRaw);
-  const lOn = Boolean(adv.block_links);
-  const lPun = PUNISH_LABELS[advRaw.link_punishment || 'delete'] || '🗑️ DELETE ONLY';
-  const sPun = PUNISH_LABELS[advRaw.scam_link_punishment || 'ban'] || '🔨 BAN';
-  const { allowed, banned } = await countAllowedLinks(chatId, 'chat');
-
-  return {
-    text:
-      '🔗 <b>Link Restrictions</b>\n' +
-      '<i>Anti-Spam › Link Restrictions</i>\n' +
-      '━━━━━━━━━━━━━━━━━━━━\n' +
-      `Allowed types: <b>${allowed}</b> · Banned types: <b>${banned}</b>\n` +
-      '<i>Tap Link Types to allow or ban specific platforms.</i>',
-    reply_markup: {
-      inline_keyboard: [
-        [{ text: `${lOn ? '🟢' : '⚪'} LINK RESTRICTIONS`, callback_data: `link_settings:${chatId}:toggle` }],
-        [{ text: `🎛 LINK TYPES (Allow/Ban) · ${allowed} Allowed`, callback_data: `ltr:open:chat:${chatId}` }],
-        [{ text: `⚖️ LINK PUNISHMENT: ${lPun}`, callback_data: `link_settings:${chatId}:punish` }],
-        [{ text: `⚖️ SCAM LINK PUNISHMENT: ${sPun}`, callback_data: `link_settings:${chatId}:scam` }],
-        [
-          { text: '◀️ BACK', callback_data: `settings_antispam:${chatId}` },
-          { text: '🏠 DASHBOARD', callback_data: `settings_group:${chatId}` },
-        ],
-      ],
-    },
-  };
-}
-
-// ── 5. ⬛ QR CODE BLOCKER SUB-PANEL (`qr_settings:`) ──
-async function renderQrSettingsPanel(chatId) {
-  const advRaw = await getGroupSettingsMap(chatId);
-  const adv = hydrateAdvSettings(advRaw);
-  const qOn = Boolean(adv.block_qr);
-  const qPun = PUNISH_LABELS[advRaw.qr_punishment || 'mute'] || '🔇 MUTE';
-
-  return {
-    text: '⬛ <b>QR Code Blocker</b>\n<i>Anti-Spam › QR Code Blocker</i>\n━━━━━━━━━━━━━━━━━━━━',
-    reply_markup: {
-      inline_keyboard: [
-        [
-          { text: `${qOn ? '🟢' : '⚪'} QR CODE BLOCKER`, callback_data: `qr_settings:${chatId}:toggle` },
-          { text: `⚖️ QR PUNISHMENT: ${qPun}`, callback_data: `qr_settings:${chatId}:punish` },
-        ],
-        [
-          { text: '◀️ BACK', callback_data: `settings_antispam:${chatId}` },
-          { text: '🏠 DASHBOARD', callback_data: `settings_group:${chatId}` },
-        ],
-      ],
-    },
   };
 }
 
@@ -680,108 +552,6 @@ export async function handleUiCloneP1SettingsCallback(cq) {
     await edit(await renderExactAntiSpamHome(cid));
     return true;
   }
-  if (prefix === 'bw_settings') {
-    const act = parts[2] || 'open';
-    if (['punish', 'dur'].includes(act) && !await enforceParentLock(cq, cid, 'antispam:words', 'Profanity Filter')) return true;
-    const raw = await getGroupSettingsMap(cid);
-    const adv = hydrateAdvSettings(raw);
-    if (act === 'toggle') {
-      const nxt = !Boolean(adv.banned_words_enabled);
-      if (!await enforceToggleLock(cq, cid, 'antispam:words', 'Profanity Filter', nxt)) return true;
-      await setGroupSetting(cid, 'banned_words_enabled', nxt ? '1' : '0');
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Profanity Filter ${nxt ? 'ON 🟢' : 'OFF 🔴'}` }).catch(() => {});
-    } else if (act === 'ai') {
-      const nxt = !parseBoolSetting(raw.bw_ai_detect, true);
-      if (!await enforceToggleLock(cq, cid, 'antispam:bw_ai', 'AI Profanity Detect', nxt)) return true;
-      await setGroupSetting(cid, 'bw_ai_detect', nxt ? '1' : '0');
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: `🤖 Disguised Words ${nxt ? 'ON 🟢' : 'OFF 🔴'}` }).catch(() => {});
-    } else if (act === 'punish') {
-      const cur = raw.bw_punishment || 'mute';
-      const nxt = PUNISH_CYCLE[(PUNISH_CYCLE.indexOf(cur) + 1) % PUNISH_CYCLE.length];
-      await setGroupSetting(cid, 'bw_punishment', nxt);
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Foul Punishment: ${PUNISH_LABELS[nxt]}` }).catch(() => {});
-    } else if (act === 'dur') {
-      const cur = Number(raw.bw_mute_duration ?? 30);
-      const nxt = BW_DUR_CYCLE[(BW_DUR_CYCLE.indexOf(cur) + 1) % BW_DUR_CYCLE.length];
-      await setGroupSetting(cid, 'bw_mute_duration', String(nxt));
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Mute Duration: ${fmtDurMin(nxt)}` }).catch(() => {});
-    } else {
-      await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
-    }
-    await edit(await renderBwSettingsPanel(cid));
-    return true;
-  }
-  if (prefix === 'flood_settings') {
-    const act = parts[2] || 'open';
-    if (['punish', 'limit'].includes(act) && !await enforceParentLock(cq, cid, 'antispam:flood', 'Flood Protection')) return true;
-    const raw = await getGroupSettingsMap(cid);
-    const curLim = Number(hydrateAdvSettings(raw).flood_limit || 0);
-    if (act === 'toggle') {
-      const nxt = curLim >= 2 ? 0 : Number(raw.flood_previous_limit || 5);
-      if (!await enforceToggleLock(cq, cid, 'antispam:flood', 'Flood Protection', Boolean(nxt))) return true;
-      if (curLim >= 2) await setGroupSetting(cid, 'flood_previous_limit', String(curLim));
-      await setGroupSetting(cid, 'flood_limit', String(nxt));
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Flood Protection ${nxt ? 'ON 🟢' : 'OFF 🔴'}` }).catch(() => {});
-    } else if (act === 'limit') {
-      const lims = [3, 5, 8, 12, 20];
-      const nxt = lims[(lims.indexOf(curLim) + 1) % lims.length];
-      await setGroupSetting(cid, 'flood_limit', String(nxt));
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Flood Limit → ${nxt} msgs/10s` }).catch(() => {});
-    } else if (act === 'punish') {
-      const cur = raw.flood_punishment || 'mute';
-      const nxt = PUNISH_CYCLE[(PUNISH_CYCLE.indexOf(cur) + 1) % PUNISH_CYCLE.length];
-      await setGroupSetting(cid, 'flood_punishment', nxt);
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Flood Punishment: ${PUNISH_LABELS[nxt]}` }).catch(() => {});
-    } else {
-      await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
-    }
-    await edit(await renderFloodSettingsPanel(cid));
-    return true;
-  }
-  if (prefix === 'link_settings') {
-    const act = parts[2] || 'open';
-    if (['punish', 'scam'].includes(act) && !await enforceParentLock(cq, cid, 'antispam:links', 'Link Restrictions')) return true;
-    const raw = await getGroupSettingsMap(cid);
-    const adv = hydrateAdvSettings(raw);
-    if (act === 'toggle') {
-      const nxt = !Boolean(adv.block_links);
-      if (!await enforceToggleLock(cq, cid, 'antispam:links', 'Link Restrictions', nxt)) return true;
-      await setGroupSetting(cid, 'block_links', nxt ? '1' : '0');
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Link Restrictions ${nxt ? 'ON 🟢' : 'OFF 🔴'}` }).catch(() => {});
-    } else if (act === 'punish' || act === 'scam') {
-      const k = act === 'scam' ? 'scam_link_punishment' : 'link_punishment';
-      const cur = raw[k] || (act === 'scam' ? 'ban' : 'delete');
-      const nxt = PUNISH_CYCLE[(PUNISH_CYCLE.indexOf(cur) + 1) % PUNISH_CYCLE.length];
-      await setGroupSetting(cid, k, nxt);
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Punishment: ${PUNISH_LABELS[nxt]}` }).catch(() => {});
-    } else {
-      await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
-    }
-    await edit(await renderLinkSettingsPanel(cid));
-    return true;
-  }
-  if (prefix === 'qr_settings') {
-    const act = parts[2] || 'open';
-    if (['punish'].includes(act) && !await enforceParentLock(cq, cid, 'antispam:qr', 'QR Code Blocker')) return true;
-    const raw = await getGroupSettingsMap(cid);
-    const adv = hydrateAdvSettings(raw);
-    if (act === 'toggle') {
-      const nxt = !Boolean(adv.block_qr);
-      if (!await enforceToggleLock(cq, cid, 'antispam:qr', 'QR Code Blocker', nxt)) return true;
-      await setGroupSetting(cid, 'block_qr', nxt ? '1' : '0');
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: `QR Code Blocker ${nxt ? 'ON 🟢' : 'OFF 🔴'}` }).catch(() => {});
-    } else if (act === 'punish') {
-      const cur = raw.qr_punishment || 'mute';
-      const nxt = PUNISH_CYCLE[(PUNISH_CYCLE.indexOf(cur) + 1) % PUNISH_CYCLE.length];
-      await setGroupSetting(cid, 'qr_punishment', nxt);
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: `QR Punishment: ${PUNISH_LABELS[nxt]}` }).catch(() => {});
-    } else {
-      await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
-    }
-    await edit(await renderQrSettingsPanel(cid));
-    return true;
-  }
-
   // 2. Night Mode & Class Mode
   if (prefix === 'settings_nightmode' || prefix === 'nightmode_detail' || prefix === 'nightmode_admins' || prefix === 'nightmode_action' || prefix === 'nightmode_custom') {
     if (prefix === 'nightmode_custom') {

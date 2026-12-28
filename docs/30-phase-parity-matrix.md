@@ -15,7 +15,7 @@ Total indexed 728; unmapped 0; Phase 1 files 39.
 | 1 | Core bootstrap, configuration, schema, models and repositories | 39 |
 | 2 | Start, menus, help and access | 10 |
 | 3 | Settings panels and interactive inputs | 21 |
-| 4 | Anti-spam, warnings, links and moderation | 11 |
+| 4 | Anti-spam, warnings, links and moderation — DONE | 11 |
 | 5 | Quiet hours, silence, personal and topic mutes | 14 |
 | 6 | Membership, approvals, join verification and welcome | 14 |
 | 7 | Reactions, stickers and emoji controls | 21 |
@@ -114,17 +114,17 @@ Total indexed 728; unmapped 0; Phase 1 files 39.
 | 30 | `app/handlers/aiquestions_v37_bot.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 1 / 1 | TODO | Not audited in this phase. |
 | 10 | `app/handlers/all_day_pro_controls.py` | `tgcloud/lib/deep_p2_library_pro.js`, `tgcloud/lib/deep_p3_quiz_deep.js` | 2 / 2 | TODO | Not audited in this phase. |
 | 10 | `app/handlers/all_day_quiz.py` | `tgcloud/lib/deep_p2_library_pro.js`, `tgcloud/lib/deep_p3_quiz_deep.js` | 0 / 0 | TODO | Not audited in this phase. Group UI catalog handoff for this source file: `group_5a3f99e0955019d3`, `group_all_day_quiz_alert_v1`. |
-| 4 | `app/handlers/antispam_controls.py` | `tgcloud/lib/moderation.js`, `tgcloud/lib/deep_p6_guard_vault.js` | 0 / 0 | TODO | Not audited in this phase. |
-| 4 | `app/handlers/antispam_flood_pro.py` | `tgcloud/lib/moderation.js`, `tgcloud/lib/deep_p6_guard_vault.js` | 0 / 0 | TODO | Not audited in this phase. |
+| 4 | `app/handlers/antispam_controls.py` | `tgcloud/lib/phase4/antispam_controls.js` | 0 / 0 | DONE | SQLite controls, flood-limit input, QR and link enforcement, and three-button moderation actions. |
+| 4 | `app/handlers/antispam_flood_pro.py` | `tgcloud/lib/phase4/antispam_flood_pro.js` | 0 / 0 | DONE | SQLite burst, album, lockout and alert tracking with batch deletion and topic routing. |
 | 9 | `app/handlers/api_keys.py` | `tgcloud/lib/ai_client.js`, `tgcloud/lib/deep_p6_guard_vault.js` | 0 / 0 | TODO | Not audited in this phase. |
 | 6 | `app/handlers/approve_permissions.py` | `tgcloud/handlers/chat_member.js`, `tgcloud/handlers/chat_join_request.js`, `tgcloud/lib/join_verify.js` | 0 / 0 | TODO | Not audited in this phase. |
 | 6 | `app/handlers/approved_members.py` | `tgcloud/handlers/chat_member.js`, `tgcloud/handlers/chat_join_request.js`, `tgcloud/lib/join_verify.js` | 0 / 0 | TODO | Not audited in this phase. |
-| 4 | `app/handlers/ban_words.py` | `tgcloud/lib/moderation.js`, `tgcloud/lib/deep_p6_guard_vault.js` | 0 / 0 | TODO | Not audited in this phase. |
+| 4 | `app/handlers/ban_words.py` | `tgcloud/lib/phase4/ban_words.js` | 0 / 0 | DONE | Owner commands, manual and AI profanity detection, reviews, moderation alerts and one-time cleanup. |
 | 30 | `app/handlers/batch_pdf_syllabus_upload.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 1 / 1 | TODO | Not audited in this phase. |
 | 30 | `app/handlers/batch_test_planners.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 0 / 0 | TODO | Not audited in this phase. |
-| 4 | `app/handlers/bio_link_detector.py` | `tgcloud/lib/moderation.js`, `tgcloud/lib/deep_p6_guard_vault.js` | 0 / 0 | TODO | Not audited in this phase. Group UI catalog handoff for this source file: `group_6d5ed0e0ea84ba27`, `group_73c8235cbf0ce187`, `group_2628b7cf157ae951`, `group_63d85b97cd5c087e`, `group_3d68f611ff75ea71`, `group_e41a6dc91ab78363`, `group_9e3d23e0c39b3bec`, `group_632b526f8d35af61`, `group_daf40424be63ef18`, `group_72f8e057abfe4e35`, `group_4e06230851d9c902`, `group_894f677567db16fd`. |
-| 4 | `app/handlers/bio_link_detector_alert_registry.json` | `tgcloud/lib/moderation.js`, `tgcloud/lib/deep_p6_guard_vault.js` | N/A | TODO | Not audited in this phase. |
-| 4 | `app/handlers/bio_link_detector_config.json` | `tgcloud/lib/moderation.js`, `tgcloud/lib/deep_p6_guard_vault.js` | N/A | TODO | Not audited in this phase. |
+| 4 | `app/handlers/bio_link_detector.py` | `tgcloud/lib/phase4/bio_link_detector.js` | 0 / 0 | DONE | Profile checks, route and alert state, automatic mute and restore, dismiss cooldown and catalog-backed alert actions. |
+| 4 | `app/handlers/bio_link_detector_alert_registry.json` | `tgcloud/lib/phase4/bio_link_detector.js`, `migrate_elisha_to_serverless.py` | N/A | DONE | Legacy JSON registry converts into SQLite with source-topic metadata. |
+| 4 | `app/handlers/bio_link_detector_config.json` | `tgcloud/lib/phase4/bio_link_detector.js`, `migrate_elisha_to_serverless.py` | N/A | DONE | Legacy JSON group settings and alert destinations convert into SQLite. |
 | 13 | `app/handlers/bonus_points.py` | `tgcloud/lib/phase6_studios.js` | 0 / 0 | TODO | Not audited in this phase. Group UI catalog handoff for this source file: `group_5b59a17f52a4fa53`, `group_fc91922170bb60c0`, `group_fa9ba07e3cd10db3`, `group_66c12b13a10eee83`, `group_0b6c8b68a8adf981`, `group_5c14e2313e9c0257`, `group_4a675a733493f309`, `group_8b7eeb983d1d2e14`. |
 | 16 | `app/handlers/book_hunter_handler.py` | `tgcloud/lib/deep_p10_rebrand_final.js` | 2 / 1 | TODO | Not audited in this phase. |
 | 2 | `app/handlers/bot_access.py` | `tgcloud/lib/bot_access.js` | 0 / 0 | DONE | Core contract verified across Phase 2 commits; downstream delegates and runtime boundaries are listed in the closure section. |
@@ -170,7 +170,7 @@ Total indexed 728; unmapped 0; Phase 1 files 39.
 | 2 | `app/handlers/menu_pro_studio.py` | `tgcloud/lib/menu_pro_studio.js`, `tgcloud/lib/menu_studio_views.js`, `tgcloud/lib/menu_studio_ai.js`, `tgcloud/lib/menu_studio_batch.js`, `tgcloud/tasks/menu_studio_tick.js` | 0 / 1 | DONE | Core contract verified across Phase 2 commits; downstream delegates and runtime boundaries are listed in the closure section. |
 | 25 | `app/handlers/miniapp_command.py` | `miniapp/index.html`, `miniapp/app.js`, `tgcloud/endpoints/api.js` | 2 / 0 | TODO | Not audited in this phase. |
 | 30 | `app/handlers/mod_dashboard.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 0 / 0 | TODO | Not audited in this phase. |
-| 4 | `app/handlers/moderation.py` | `tgcloud/lib/moderation.js`, `tgcloud/lib/deep_p6_guard_vault.js` | 0 / 0 | TODO | Not audited in this phase. Group UI catalog handoff for this source file: `group_buk_permission`, `group_buk_target_missing`, `group_buk_member_missing`, `group_unban_success`, `group_unban_failure`, `group_buk_admin_protected`, `group_buk_member_left`, `group_ban_already_banned`, `group_buk_invalid_target`, `group_ban_success`, `group_kick_success`, `group_buk_action_failure`. |
+| 4 | `app/handlers/moderation.py` | `tgcloud/lib/phase4/moderation.js` | 0 / 0 | DONE | Slash and natural-language commands, target resolution, Telegram permission checks and catalog-backed replies. |
 | 5 | `app/handlers/mute_media_guard.py` | `tgcloud/lib/moderation.js`, `tgcloud/lib/phase8_studios.js` | 0 / 0 | TODO | Not audited in this phase. |
 | 3 | `app/handlers/native_modes_pro.py` | `tgcloud/lib/native_controls.js`, `tgcloud/lib/native_bot_firewall.js`, `tgcloud/handlers/message.js`, `tgcloud/handlers/callback_query.js`, `tgcloud/handlers/business_connection.js`, `tgcloud/handlers/business_message.js`, `tgcloud/handlers/deleted_business_messages.js`, `tgcloud/handlers/managed_bot.js` | 7 / 6 | TODO | Secretary/Bot-to-Bot/managed-bot controls and updates implemented; native thread/guest/inline bodies and downstream handoffs remain incomplete. |
 | 5 | `app/handlers/nightmode.py` | `tgcloud/lib/moderation.js`, `tgcloud/lib/phase8_studios.js` | 0 / 0 | TODO | Not audited in this phase. Group UI catalog handoff for this source file: `group_0615a7ffc56f7706`, `group_66abb3fdf0037f69`. |
@@ -214,7 +214,7 @@ Total indexed 728; unmapped 0; Phase 1 files 39.
 | 8 | `app/handlers/setquiz.py` | `tgcloud/lib/quiz_engine.js`, `tgcloud/lib/ui_clone_p5_quiz_studios.js` | 0 / 0 | TODO | Not audited in this phase. |
 | 3 | `app/handlers/settings_live_actions.py` | `tgcloud/lib/deep_p1_settings_live.js`, `tgcloud/lib/settings_customizer.js`, `tgcloud/lib/settings_customizer_prompts.js`, `tgcloud/handlers/message.js`, `tgcloud/handlers/callback_query.js` | 2 / 1 | TODO | Welcome/leave cards, customizer inputs/media/buttons/topics/preview and silent toggle policy implemented; other live panels/inputs remain incomplete. |
 | 19 | `app/handlers/shayari.py` | `tgcloud/lib/menu_pro.js`, `tgcloud/lib/help_center.js` | 0 / 0 | TODO | Shayari engagement body parity stays open. Group UI catalog handoff for this source file: `group_214ef2d2029d8177`, `group_732eaf0ea07a186c`. |
-| 4 | `app/handlers/smart_moderation.py` | `tgcloud/lib/moderation.js`, `tgcloud/lib/deep_p6_guard_vault.js` | 0 / 0 | TODO | Not audited in this phase. |
+| 4 | `app/handlers/smart_moderation.py` | `tgcloud/lib/phase4/smart_moderation.js` | 0 / 0 | DONE | Alert decisions, temporary auto-delete and resolution actions. Registration matches the pinned bot, which enables callbacks only. |
 | 7 | `app/handlers/smart_reactions_pro.py` | `tgcloud/lib/smart_reactions.js`, `tgcloud/lib/phase12_studios.js` | 4 / 1 | TODO | Not audited in this phase. The unregistered root reaction-panel error `group_c731925b7e7c2583` belongs to the reactions panel workflow. The recorded Python ref has no `app/handlers/text_sticker.py`. Its 10 v7 catalog entries are retained as historical records for the Phase 7 sticker workflow. |
 | 2 | `app/handlers/start.py` | `tgcloud/lib/start_ui.js`, `tgcloud/lib/menu_pro.js`, `tgcloud/handlers/message.js` | 0 / 0 | DONE | Core contract verified across Phase 2 commits; downstream delegates and runtime boundaries are listed in the closure section. |
 | 13 | `app/handlers/steal_protect.py` | `tgcloud/lib/phase6_studios.js` | 0 / 0 | TODO | Not audited in this phase. Group UI catalog handoff for this source file: `group_fe152b3956d91389`, `group_2b45135015cb1f21`, `group_875286c380ddbbbf`, `group_5d312ec1caec60f0`, `group_ae02b7ab5f8c8397`, `group_4e28c9c68727f556`, `group_7eb12bae2be2cb56`, `group_5f2d0f504af3d03f`. |
@@ -235,7 +235,7 @@ Total indexed 728; unmapped 0; Phase 1 files 39.
 | 5 | `app/handlers/total_silence_commands.py` | `tgcloud/lib/moderation.js`, `tgcloud/lib/phase8_studios.js` | 0 / 0 | TODO | Not audited in this phase. Group UI catalog handoff for this source file: `group_ef77493c59bbb1ba`, `group_total_silence_on`. |
 | 24 | `app/handlers/voice_chat_v52.py` | `tgcloud/lib/easy_buttons.js`, `tgcloud/lib/font_studio.js` | 1 / 1 | TODO | Not audited in this phase. |
 | 19 | `app/handlers/voting_system.py` | `tgcloud/lib/phase13_studios.js`, `tgcloud/lib/settings_engagement.js` | 0 / 0 | TODO | Not audited in this phase. |
-| 4 | `app/handlers/warnings.py` | `tgcloud/lib/moderation.js`, `tgcloud/lib/deep_p6_guard_vault.js` | 0 / 0 | TODO | Not audited in this phase. |
+| 4 | `app/handlers/warnings.py` | `tgcloud/lib/phase4/warnings.js` | 0 / 0 | DONE | Group-local strikes, escalation, reset, status and the Anti-Spam settings workflow. |
 | 6 | `app/handlers/welcome.py` | `tgcloud/handlers/chat_member.js`, `tgcloud/handlers/chat_join_request.js`, `tgcloud/lib/join_verify.js` | 0 / 0 | TODO | Not audited in this phase. Group UI catalog handoff for this source file: `group_37f2eeb536c533df`, `group_205d9190c42a8efd`, `group_5b65de22a85976bd`. |
 | 19 | `app/handlers/whisper_dm_group.py` | `tgcloud/lib/phase13_studios.js`, `tgcloud/lib/settings_engagement.js` | 0 / 1 | TODO | Not audited in this phase. |
 | 7 | `app/handlers/word_sticker_triggers.py` | `tgcloud/lib/smart_reactions.js`, `tgcloud/lib/phase12_studios.js` | 2 / 1 | TODO | Not audited in this phase. |
@@ -448,7 +448,7 @@ Total indexed 728; unmapped 0; Phase 1 files 39.
 | 30 | `app/services/library_generation_service.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 0 / 0 | TODO | Not audited in this phase. |
 | 30 | `app/services/library_generation_worker.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 0 / 0 | TODO | Not audited in this phase. |
 | 10 | `app/services/library_question_manager.py` | `tgcloud/lib/deep_p2_library_pro.js`, `tgcloud/lib/deep_p3_quiz_deep.js` | 0 / 2 | TODO | Not audited in this phase. |
-| 4 | `app/services/link_type_rules.py` | `tgcloud/lib/moderation.js`, `tgcloud/lib/deep_p6_guard_vault.js` | 0 / 0 | TODO | Not audited in this phase. |
+| 4 | `app/services/link_type_rules.py` | `tgcloud/lib/phase4/link_type_rules.js` | 0 / 0 | DONE | Twenty categories, independent chat and bio rules, presets, SQLite persistence and Settings RBAC. |
 | 30 | `app/services/live_quiz_ai_guard.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 0 / 0 | TODO | Not audited in this phase. |
 | 30 | `app/services/master_quiz_engine_v39.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 0 / 0 | TODO | Not audited in this phase. |
 | 30 | `app/services/miniapp_ai.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 0 / 0 | TODO | Not audited in this phase. |
@@ -473,7 +473,7 @@ Total indexed 728; unmapped 0; Phase 1 files 39.
 | 30 | `app/services/miniapp_v20_studio.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 0 / 0 | TODO | Not audited in this phase. |
 | 25 | `app/services/miniapp_web_auth_v23.py` | `miniapp/index.html`, `miniapp/app.js`, `tgcloud/endpoints/api.js` | 0 / 0 | TODO | Not audited in this phase. |
 | 30 | `app/services/mode_banner_card.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 0 / 0 | TODO | Not audited in this phase. |
-| 4 | `app/services/moderation_shield.py` | `tgcloud/lib/moderation.js`, `tgcloud/lib/deep_p6_guard_vault.js` | 0 / 0 | TODO | Not audited in this phase. |
+| 4 | `app/services/moderation_shield.py` | `tgcloud/lib/phase4/moderation_shield.js` | 0 / 0 | DONE | Ban and restriction guards, mute-state cleanup and member permissions restoration. |
 | 3 | `app/services/native_modes_store.py` | `tgcloud/schema.js`, `tgcloud/lib/native_modes_settings.js`, `tgcloud/lib/native_controls.js`, `tgcloud/lib/native_bot_firewall.js` | 0 / 0 | TODO | Native flags, Secretary connection/deletion logs, trusted bots, managed bots and firewall state implemented; full source store contracts remain incomplete. |
 | 30 | `app/services/ncert_diagram_bank.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 0 / 0 | TODO | Not audited in this phase. |
 | 30 | `app/services/neet_question_card.py` | `tgcloud.jsonc`, `docs/30-phase-parity-matrix.md` | 0 / 0 | TODO | Not audited in this phase. |
@@ -987,3 +987,14 @@ This closes the Phase 3-owned catalog, alert Settings, and native inline work. T
 - **Native inline.** Channel recipients authorize through durable verified links or the live Bot API, including the linked-chat creator fallback. Phase 19 owns the user-facing link and challenge commands and migration of populated link data. Phase 30 owns the separate group history archive, its ingestion and migration. Until connected, inline history reports that the archive is unavailable. Shared inline cards do not read the private inbox. The existing owner-only private history view stays available.
 
 Verification passed for 8 JavaScript syntax checks, 30 Phase 3 groups, 8 Phase 1 groups, 15 Phase 2 groups, 8 Studio groups, 13 Settings runtime groups, 6 poll-parser fixtures, 6 menu-display fixtures, 6 uptime fixtures, 3 startup checks and 1 migration-conversion check. The full pass ran once. A targeted Phase 3 rerun passed after its new live-edit assertion was corrected to expect the persisted catalog override. The whitespace check passed. No deploy or live database migration was run.
+
+## Phase 4/30 DONE
+
+The nine runtime modules were ported from read-only `origin/python-ref` at `86e6aea`. SQLite stores group anti-spam controls, flood events and locks, warning strikes, ban-word data, scoped link rules, and bio-link alerts and cooldowns. The migration converter maps the source SQLite records and applicable link and bio JSON sidecars. The message and callback handlers route moderation commands, guards, action buttons and Settings into those modules.
+
+- Telegram profile bios and username lookups beyond Bot API visibility use the existing MTProto worker. The isolate uses saved users and Bot API data where available. AI review and context checks use the Serverless provider configuration.
+- The isolate has no Pillow or zbar native bindings. QR enforcement scans supported JPEG and PNG files and Telegram-provided thumbnails using JavaScript finder-pattern detection. Image formats requiring a native decoder depend on Telegram supplying a supported thumbnail.
+- The one-time boot ban-list audit uses the existing Serverless minute scheduler and a durable completion marker. SQLite replaces the Python process caches and local JSON persistence. Cloud Vault backup and synchronization are assigned to Phase 23.
+- The current reference registers Smart Moderation alert callbacks with automatic AI detection and auto-delete dispatch disabled. The port preserves that registration.
+
+Verification passed for 23 JavaScript syntax checks, 12 Phase 4 workflow groups, 8 Phase 1 groups, 15 Phase 2 groups (71 help views, 163 button cases, 66 quotes), 30 Phase 3 groups, 8 Studio groups, 13 Settings runtime groups, 6 poll-parser fixtures, 6 menu-display fixtures, 6 uptime fixtures, 3 startup checks and 1 migration-conversion check. The first Phase 4 run found an earlier callback handler consuming Smart Moderation actions. A targeted rerun passed after correcting dispatch order. Verification used local SQLite and mocked Telegram calls.

@@ -20,8 +20,29 @@ import {
   appSettings,
   bannedWords,
   approvedMembers,
+  groupAntispamSettings,
+  groupWarnings,
+  banWordMutes,
+  banWordReviews,
+  banWordSettings,
+  groupPersonalMutes,
+  phase4BioAlerts,
+  phase4LinkRules,
 } from '../schema.js';
 import { setEnvMap } from '../lib/config.js';
+
+const phase4Imports = {
+  group_antispam_settings: [groupAntispamSettings, ['chatId']],
+  group_warnings: [groupWarnings, ['chatId', 'userId']],
+  ban_word_mutes: [banWordMutes, ['chatId', 'userId']],
+  ban_word_reviews: [banWordReviews, ['id']],
+  ban_word_settings: [banWordSettings, ['id']],
+  group_personal_mutes: [groupPersonalMutes, ['chatId', 'userId']],
+  phase4_bio_alerts: [phase4BioAlerts, ['alertChatId', 'messageId']],
+  phase4_link_rules: [phase4LinkRules, ['chatId', 'scope', 'category']],
+  phase4_group_settings: [advancedGroupSettings, ['chatId', 'settingKey']],
+  phase4_bio_enabled: [bioLinkSettings, ['chatId']],
+};
 
 export default async function (input) {
   if (!await isPowerEnabled()) return;
@@ -41,6 +62,19 @@ export default async function (input) {
   if (kind === 'env' && input?.env && typeof input.env === 'object') {
     await setEnvMap(input.env);
     return { ok: true, kind: 'env', keys: Object.keys(input.env).length };
+  }
+
+  if (Object.hasOwn(phase4Imports, kind)) {
+    const [table, ids] = phase4Imports[kind];
+    for (const row of rows) {
+      const patch = Object.fromEntries(Object.entries(row).filter(([key, value]) => !ids.includes(key) && value !== undefined));
+      if (Object.keys(patch).length) {
+        await db.insert(table).values({ ...row }).onConflictDoUpdate({ target: ids.map(key => table[key]), set: patch });
+      } else {
+        await db.insert(table).values({ ...row }).onConflictDoNothing({ target: ids.map(key => table[key]) });
+      }
+    }
+    return { ok: true, kind, imported: rows.length };
   }
 
   let n = 0;
@@ -139,7 +173,7 @@ export default async function (input) {
     }
   } else if (kind === 'banned_words') {
     for (const r of rows) {
-      await db.insert(bannedWords).values(r).onConflictDoUpdate({ target: [bannedWords.chatId, bannedWords.word], set: { word: r.word } });
+      await db.insert(bannedWords).values(r).onConflictDoUpdate({ target: [bannedWords.chatId, bannedWords.word], set: { word: r.word, id: r.id, createdAt: r.createdAt } });
       n += 1;
     }
   }

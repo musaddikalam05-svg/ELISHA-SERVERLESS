@@ -4,7 +4,6 @@ import { eq, and } from 'sdk/db';
 import {
   totalSilenceSettings,
   chupLocks,
-  bioLinkSettings,
   memberStickerSettings,
   memberStickerUsers,
   bannedStickers,
@@ -28,16 +27,16 @@ import {
   sendTempReply,
 } from './config.js';
 import { getLiveCfg } from './deep_p1_settings_live.js';
-import { containsQr } from './qr_guard.js';
 import { hydrateAdvSettings } from './settings_ui.js';
-import { workerResolveEntity } from './worker_client.js';
 import { getMemberApprovePerms } from './approve_perms.js';
 import { isMemberStickerBlocked } from './phase6_studios.js';
 import { getQuietNotifCaption } from './phase9_studios.js';
 import { shouldDeleteByStickerModes } from './phase12_studios.js';
-import { sendBannedWordModAlert, sendBioLinkModAlert } from './deep_p6_guard_vault.js';
 
-import { getLinkTypeRules } from './ui_clone_p2_linktypes.js';
+import { checkLinks } from './phase4/link_type_rules.js';
+import { handleAntispamMessage } from './phase4/antispam_controls.js';
+import { handleBanWordsMessage } from './phase4/ban_words.js';
+import { enforceWarningMute } from './phase4/warnings.js';
 
 const LINK_RE = /(?:https?:\/\/|t\.me\/|telegram\.me\/|www\.|@[a-zA-Z0-9_]{4,})/i;
 const ADULT_RE = /\b(?:porn|xxx|xvideos|xnxx|pornhub|onlyfans|nudes?|sexchat|chut|lund|bobs|vagene)\b/i;
@@ -91,51 +90,6 @@ export async function trackRaidJoins(chatId, members) {
     }
     return;
   }
-}
-
-// Check all URLs, including hidden targets, independently.
-async function blockedLink(msg, settings) {
-  const text = msg.text || msg.caption || '';
-  const links = text.match(/(?:https?:\/\/|www\.|(?:t|telegram)\.(?:me|dog)\/)[^\s<>,]+|\b(?:[\w-]+\.)+(?:com|net|org|in|io|me|co|gg|xyz|site|online|live|app|dev|link|ly|to|be)\b(?:\/[^\s<>,]*)?/gi) || [];
-  for (const ent of msg.entities || msg.caption_entities || []) {
-    if (ent.type === 'text_link' && ent.url) links.push(ent.url);
-    if (ent.type === 'url') links.push(text.slice(ent.offset, ent.offset + ent.length));
-  }
-  let blocked = false;
-  const saved = await kv.get('elisha:ltr_v100:chat:' + msg.chat.id);
-  const rules = saved ? await getLinkTypeRules(msg.chat.id, 'chat') : null;
-  for (const link of links) {
-    const url = link.toLowerCase().replace(/^https?:\/\//, '');
-    const host = url.split(/[/?#\\]/)[0].split('@').pop().replace(/:\d+$/, '');
-    const domain = (...names) => names.some(n => host === n || host.endsWith('.' + n));
-    if (domain('bit.ly','tinyurl.com','cutt.ly','t.co','rb.gy','clck.ru') ||
-        /free[-_]?(?:robux|nitro|spin|gift|money|crypto|airdrop|bonus|claim|reward)|grabify|iplogger|airdrop|claim[-_]?now|wallet[-_]?connect|seed[-_]?phrase|kyc[-_]?update/.test(url)) { if (!rules || !rules[domain('bit.ly','tinyurl.com','cutt.ly','t.co','rb.gy','clck.ru')?'shorteners':'scam_betting']) return 'scam'; continue; }
-    let type = 'other';
-    if (domain('t.me','telegram.me','telegram.dog')) {
-      const path = url.split('/')[1]?.split(/[?#]/)[0];
-      if (path && (path === msg.chat.username?.toLowerCase() || path === 'elisha_m_bot')) {
-        if (!rules || rules[path === 'elisha_m_bot' ? 'elisha_bot' : 'same_group']) continue;
-        blocked = true; continue;
-      }
-      type = /^\w+bot$/.test(path) ? 'tg_bot' : 'tg_group';
-    } else if (domain('youtube.com','youtu.be')) type = 'youtube';
-    else if (domain('instagram.com')) type = 'instagram';
-    else if (domain('whatsapp.com','wa.me')) type = 'whatsapp';
-    else if (domain('facebook.com','fb.com')) type = 'facebook';
-    else if (domain('twitter.com','x.com')) type = 'twitter';
-    else if (domain('discord.gg','discord.com')) type = 'discord';
-    else if (domain('tiktok.com','snapchat.com','snap.com')) type = 'tiktok';
-    const category = ({tg_bot:'telegram_bot',tg_group:'telegram_group',twitter:'twitter_x',tiktok:'tiktok_snap',other:'website'})[type] || type;
-    let cat = category;
-    if (domain('drive.google.com','docs.google.com','google.com')) cat='google_drive';
-    else if (domain('github.com','stackoverflow.com','gitlab.com')) cat='github_code';
-    else if (domain('linkedin.com','threads.net')) cat='linkedin_threads';
-    else if (domain('reddit.com','pinterest.com','quora.com')) cat='reddit_pinterest';
-    else if (/\.edu(?:\.|$)|ncert|nta\.ac\.in/.test(host)) cat='education';
-    if (ADULT_RE.test(url)) cat='adult';
-    if (rules ? !rules[cat] : !settings['link_allow_' + type]) blocked = true;
-  }
-  return blocked ? 'link' : '';
 }
 
 async function penalize(chatId, userId, action, reason, seconds = 1800) {
@@ -215,7 +169,7 @@ export async function checkGroupMessageGuards(msg, edited = false) {
   // 1b. Personal Mute (`/personalmute`) enforcement across groups (with timed expiry!)
   const pMutes = await kv.get('elisha:personal_mutes').catch(() => null);
   const pmRec = pMutes && pMutes[`${chatId}:${userId}`];
-  if (pmRec && (!pmRec.untilTs || pmRec.untilTs === 0 || pmRec.untilTs > nowSec())) {
+  if ((pmRec && (!pmRec.untilTs || pmRec.untilTs === 0 || pmRec.untilTs > nowSec())) || (!admin && await enforceWarningMute(msg))) {
     await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id });
     return true;
   }
@@ -260,6 +214,9 @@ export async function checkGroupMessageGuards(msg, edited = false) {
     }
   }
 
+  if (!edited && !rawText.startsWith('/') &&
+      (await handleBanWordsMessage(msg) || await handleAntispamMessage(msg))) return true;
+
   if (!approved) {
     const raid = await kv.get(`raid_member:${chatId}:${userId}`).catch(() => null);
     if (raid?.until > nowSec() && !msg.new_chat_members && !msg.left_chat_member) {
@@ -268,14 +225,6 @@ export async function checkGroupMessageGuards(msg, edited = false) {
         return remove('Raid Protection Triggered');
       }
     }
-    if (adv.block_qr && await containsQr(msg)) {
-      await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id });
-      const action = raw.qr_punishment || 'mute';
-      const ok = await penalize(chatId, userId, action, 'QR code', 21600);
-      await notice(msg,'QR Code Blocker Triggered','Sending images or stickers containing QR codes is not allowed in this group.',action,ok,21600);
-      return true;
-    }
-
     // 3. Delete /commands if enabled
     if (adv.delete_commands && rawText.startsWith('/')) {
       await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id });
@@ -341,28 +290,12 @@ export async function checkGroupMessageGuards(msg, edited = false) {
         if (!adv[key] && re.test(rawText) && await remove('Alphabet blocked',key)) return true;
       }
       if (adv.adult_filter && ADULT_RE.test(rawText) && await remove('Adult text blocked','adult_filter')) return true;
-      const blocked = adv.block_links && await blockedLink(msg, adv);
+      const blocked = adv.block_links && await checkLinks(msg.chat, rawText, msg.entities || msg.caption_entities || []);
       if (blocked) {
         await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id });
-        const action = blocked === 'scam' ? raw.scam_link_punishment || 'ban' : raw.link_punishment || 'delete';
-        const ok = await penalize(chatId, userId, action, 'Blocked ' + blocked);
-        await notice(msg,blocked === 'scam'?'Scam Link Blocked':'Link Restriction Triggered','This link is not allowed in this group.',action,ok);
-        return true;
-      }
-    }
-
-    // 8. Count new messages only. Editing must not increment flood strikes.
-    const fl = Number(adv.flood_limit || 0);
-    if (!edited && fl >= 2) {
-      const fk = ['flood', chatId, userId, fl].join(':');
-      const cnt = await cache.incr(fk, 1, { ttl: 10 }).catch(() => 1);
-      if (cnt > fl) {
-        await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id });
-        if (cnt === fl + 1) {
-          const action = raw.flood_punishment || 'mute';
-          const ok = await penalize(chatId,userId,action,'Flood');
-          await notice(msg,'Flood Protection Triggered','Too many messages in a short time.',action,ok);
-        }
+        const action = blocked.scam ? raw.scam_link_punishment || 'ban' : raw.link_punishment || 'delete';
+        const ok = await penalize(chatId, userId, action, 'Blocked ' + blocked.label);
+        await notice(msg,blocked.scam?'Scam Link Blocked':'Link Restriction Triggered','This link is not allowed in this group.',action,ok);
         return true;
       }
     }
@@ -395,41 +328,10 @@ export async function checkGroupMessageGuards(msg, edited = false) {
       }
     }
 
-    // 10. Banned Words
     if (adv.banned_words_enabled && rawText) {
-      const bwords = await db.select().from(bannedWords).where(eq(bannedWords.chatId, chatId)).all().catch(() => []);
-      const low = rawText.toLowerCase();
-      const normalized = parseBoolSetting(raw.bw_ai_detect, true) ? low.normalize('NFKC').replace(/[\u200b-\u200f\ufeff]/g, '') : low;
-      for (const bw of bwords) {
-        if (bw.word && (low.includes(bw.word.toLowerCase()) || normalized.includes(bw.word.toLowerCase()))) {
-          await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id });
-          await penalize(chatId, userId, raw.bw_punishment || 'mute', 'Banned word', Number(raw.bw_mute_duration ?? 30) * 60);
-          if (await cache.add(`bw_alert:${chatId}:${userId}`, 1, { ttl: 30 }).catch(() => false)) {
-            await sendBannedWordModAlert({ chatId, threadId: msg.message_thread_id || 0, user: msg.from, matchedWord: bw.word, rawText, muted: (raw.bw_punishment || 'mute') === 'mute' });
-          }
-          return true;
-        }
-      }
-    }
-
-    // 11. Bio-Link Pro (cached Railway Telethon bio lookup)
-    const bioRow = await db.select().from(bioLinkSettings).where(eq(bioLinkSettings.chatId, chatId)).get().catch(() => null);
-    if (bioRow && bioRow.enabled) {
-      const ck = `bio_link_flag:${userId}`;
-      let flagged = await cache.get(ck).catch(() => null);
-      if (flagged === null) {
-        const res = await workerResolveEntity(userId, true);
-        if (res && res.ok) {
-          flagged = LINK_RE.test(String(res.bio || '')) ? 'yes' : 'no';
-          await cache.set(ck, flagged, { ttl: 1800 }).catch(() => {});
-        }
-      }
-      if (flagged === 'yes') {
-        await api.deleteMessage({ chat_id: chatId, message_id: msg.message_id });
-        if (await cache.add(`bio_warn:${chatId}:${userId}`, 1, { ttl: 180 }).catch(() => false)) {
-          await sendBioLinkModAlert({ chatId, threadId: msg.message_thread_id || 0, user: msg.from, detectedType: 'restricted bio link', muted: false }).catch(() => {});
-        }
-        return true;
+      const scopedWords = await db.select().from(bannedWords).where(eq(bannedWords.chatId, chatId)).all().catch(() => []);
+      if (scopedWords.some(({ word }) => word && rawText.toLowerCase().includes(word.toLowerCase()))) {
+        if (await remove('Banned word', 'banned_words_enabled', true)) return true;
       }
     }
   }

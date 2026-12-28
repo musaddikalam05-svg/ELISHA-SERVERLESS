@@ -3,7 +3,7 @@ import { canApplySettingsInput } from './settings_rbac.js';
 import { db, kv } from 'sdk';
 import { api } from './tg_api.js';
 import { eq, and } from 'sdk/db';
-import { countAllowedLinks } from './ui_clone_p2_linktypes.js';
+import { countAllowedLinks } from './phase4/link_type_rules.js';
 import {
   groups,
   totalSilenceSettings,
@@ -678,11 +678,11 @@ async function renderMoreSettingsBase(chatId, page = 'home') {
     const bioLtr = await countAllowedLinks(chatId, 'bio');
     const bioOn = Boolean(bl?.enabled);
     return {
-      text: `🔎 <b>CHECKS &amp; BIO LINK — ${title}</b>`,
+      text: `🔎 <b>CHECKS &amp; BIO LINK — ${title}</b>\n\nMember profile checks &amp; Bio Link Detector.\nMembers failing an enabled check have their messages removed (Bio Link Detector auto-mutes only for banned bio link types).\nBio Link Types: <b>${bioLtr.allowed} Allowed</b> · <b>${bioLtr.banned} Banned</b>`,
       reply_markup: {
         inline_keyboard: [
-          [{ text: `🧬 BIO LINK DETECTOR: ${ONOFF(bioOn)}`, callback_data: `el:tog:biolink:${chatId}:checks` }],
-          [{ text: '🎛 BIO / CHAT LINK TYPES (Allow/Ban)', callback_data: `ltr:open:bio:${chatId}` }],
+          [{ text: `🧬 BIO LINK DETECTOR: ${ONOFF(bioOn)}`, callback_data: `adv:${chatId}:toggle:bio_link_detector` }],
+          [{ text: `🎛 BIO LINK TYPES (Allow/Ban) · ${bioLtr.allowed} Allowed`, callback_data: `ltr:open:bio:${chatId}` }],
           [{ text: `NEED @USERNAME: ${ONOFF(v.need_username)}`, callback_data: `adv:${chatId}:tog:need_username:checks` }],
           [{ text: `NEED PROFILE PHOTO: ${ONOFF(v.need_photo)}`, callback_data: `adv:${chatId}:tog:need_photo:checks` }],
           [{ text: '📣 MUST JOIN CHANNEL: ' + (v.must_join_channel || 'NOT SET'), callback_data: `adv:${chatId}:input:must_join_channel` }],

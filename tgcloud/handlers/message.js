@@ -17,13 +17,11 @@ import {
   users,
   groups,
   totalSilenceSettings,
-  bioLinkSettings,
   memberStickerSettings,
   memberStickerUsers,
   bannedStickers,
   chupLocks,
   approvedMembers,
-  bannedWords,
   wordTriggers,
   allDayQuizConfigs,
   topicAutoDeleteSettings,
@@ -60,7 +58,13 @@ import {
   sendQuestionPoll,
 } from '../lib/quiz_engine.js';
 import { handleGroupEngagement } from '../lib/settings_engagement.js';
-import { addWarning, checkGroupMessageGuards } from '../lib/moderation.js';
+import { checkGroupMessageGuards } from '../lib/moderation.js';
+import { handleFloodInput } from '../lib/phase4/antispam_controls.js';
+import { handleBanWordsCommand } from '../lib/phase4/ban_words.js';
+import { handleBioMessage } from '../lib/phase4/bio_link_detector.js';
+import { handleModerationCommand } from '../lib/phase4/moderation.js';
+import { moderate } from '../lib/phase4/moderation_shield.js';
+import { handleWarningCommand, handleWarningInput } from '../lib/phase4/warnings.js';
 import {
   clearEasyBtnWizard,
   buildMarkupFromButtons,
@@ -323,7 +327,18 @@ export default async function (msg) {
     return;
   }
 
+  const phase4Command = msg.text?.trim().match(/^\/([a-z0-9_]+)(?:@(\w+))?(?:\s+([\s\S]*))?$/i);
+  const phase4Addressed = phase4Command && (!phase4Command[2] || phase4Command[2].toLowerCase() === CONFIG.botUsername.toLowerCase());
+  const moderationCommand = phase4Addressed ? phase4Command[1].toLowerCase() : undefined;
+  const moderationArgs = phase4Addressed ? phase4Command[3] || '' : '';
+  if (isPrivate && await handleWarningInput(msg)) return;
+  if ((isPrivate || moderationCommand === 'setfloodlimit') && await handleFloodInput(msg, moderationCommand, moderationArgs)) return;
+  if (phase4Addressed && await handleBanWordsCommand(msg, moderationCommand, moderationArgs)) return;
+
   if (!isPrivate && await checkGroupMessageGuards(msg)) return;
+  if (!isPrivate && (!phase4Command || phase4Addressed) && await handleModerationCommand(msg)) return;
+  if (phase4Addressed && await handleWarningCommand(msg, moderationCommand, moderationArgs)) return;
+  if (!isPrivate) await handleBioMessage(msg).catch(err => console.warn('Bio Link Detector:', err.message));
 
   if (!isPrivate && await handleGuestMention(msg)) return;
   await upsertUserAndGroup(msg);
@@ -1049,13 +1064,6 @@ export default async function (msg) {
       return;
     }
 
-    if (cmd === 'setfloodlimit' && !isPrivate && admin) {
-      const lim = Math.max(0, Math.min(30, Number(arg || 0)));
-      await setGroupSetting(chatId, 'flood_limit', String(lim));
-      await sendTempReply(chatId, lim ? `🌊 Anti-Flood limit set to <code>${lim} msgs / 8s</code>.` : '🌊 Anti-Flood disabled.', { threadId });
-      return;
-    }
-
     if (cmd === 'addwordsticker' && !isPrivate && admin && arg && msg.reply_to_message?.sticker?.file_id) {
       await safeRun(
         db.insert(wordTriggers).values({ chatId, triggerWord: arg.toLowerCase(), replyType: 'sticker', replyValue: msg.reply_to_message.sticker.file_id, updatedAt: nowSec() })
@@ -1090,23 +1098,13 @@ export default async function (msg) {
       return;
     }
 
-    if (!isPrivate && admin && ['ban', 'unban', 'mute', 'unmute', 'kick', 'warn', 'unwarn', 'warns', 'chup', 'unchup', 'approve', 'unapprove'].includes(cmd)) {
+    if (!isPrivate && admin && ['mute', 'unmute', 'chup', 'unchup', 'approve', 'unapprove'].includes(cmd)) {
       const targetUser = getRealReplyUser(msg);
       const targetId = targetUser?.id || (arg.split(/\s+/)[0]?.match(/^\d+$/) ? Number(arg.split(/\s+/)[0]) : 0);
       if (!targetId || (await isOwner(targetId))) return;
       const tName = escapeHtml(targetUser?.first_name || String(targetId));
 
-      if (cmd === 'ban') {
-        await api.banChatMember({ chat_id: chatId, user_id: targetId }).catch(() => {});
-        await sendTempReply(chatId, `🔨 Banned <b>${tName}</b>.`, { threadId });
-      } else if (cmd === 'unban') {
-        await api.unbanChatMember({ chat_id: chatId, user_id: targetId, only_if_banned: true }).catch(() => {});
-        await sendTempReply(chatId, `✅ Unbanned <b>${tName}</b>.`, { threadId });
-      } else if (cmd === 'kick') {
-        await api.banChatMember({ chat_id: chatId, user_id: targetId }).catch(() => {});
-        await api.unbanChatMember({ chat_id: chatId, user_id: targetId, only_if_banned: true }).catch(() => {});
-        await sendTempReply(chatId, `👢 Kicked <b>${tName}</b>.`, { threadId });
-      } else if (cmd === 'mute') {
+      if (cmd === 'mute') {
         await api.restrictChatMember({ chat_id: chatId, user_id: targetId, permissions: { can_send_messages: false } }).catch(() => {});
         if (owner) await savePersonalMute(chatId, targetId, { name: tName, durationSec: 0, mutedByOwner: true });
         await sendTempReply(chatId, `🔇 Muted <b>${tName}</b>${owner ? ' (🛡️ Owner Protected)' : ''}.`, { threadId });
@@ -1116,23 +1114,10 @@ export default async function (msg) {
           await sendTempReply(chatId, chk.reason, { threadId, deleteAfterSec: 18 });
           return;
         }
+        if (!await moderate(chatId, targetId, 'unmute').catch(() => false)) return;
         await removePersonalMute(chatId, targetId);
-        await api.restrictChatMember({
-          chat_id: chatId,
-          user_id: targetId,
-          permissions: { can_send_messages: true, can_send_photos: true, can_send_videos: true, can_send_other_messages: true },
-        }).catch(() => {});
+        await db.run('DELETE FROM group_personal_mutes WHERE chat_id=:c AND user_id=:u', { ':c': chatId, ':u': targetId });
         await sendTempReply(chatId, `🔊 Unmuted <b>${tName}</b>.`, { threadId });
-      } else if (cmd === 'warn') {
-        const cnt = await addWarning(chatId, targetId, arg || 'Rule violation');
-        const limit = Number(await getGroupSetting(chatId, 'warn_limit', '5')) || 5;
-        await sendTempReply(chatId, `⚠️ Warned <b>${tName}</b> (<code>${cnt}/${limit}</code>).`, { threadId });
-      } else if (cmd === 'unwarn') {
-        await safeRun(db.delete(groupWarnings).where(and(eq(groupWarnings.chatId, chatId), eq(groupWarnings.userId, targetId))));
-        await sendTempReply(chatId, `✅ Cleared warnings for <b>${tName}</b>.`, { threadId });
-      } else if (cmd === 'warns') {
-        const w = await db.select().from(groupWarnings).where(and(eq(groupWarnings.chatId, chatId), eq(groupWarnings.userId, targetId))).get().catch(() => null);
-        await sendTempReply(chatId, `⚠️ <b>${tName}</b> has <code>${w?.count || 0}/${Number(await getGroupSetting(chatId, 'warn_limit', '5')) || 5}</code> warnings.`, { threadId });
       } else if (cmd === 'chup') {
         await safeRun(db.insert(chupLocks).values({ chatId, userId: targetId, untilTs: 0, lockedBy: userId }).onConflictDoUpdate({ target: [chupLocks.chatId, chupLocks.userId], set: { untilTs: 0, lockedBy: userId } }));
         await sendTempReply(chatId, `✨ <b>${tName}</b> ab silent mode (<code>/chup</code>) mein hai.`, { threadId });
@@ -1158,7 +1143,7 @@ export default async function (msg) {
       return;
     }
 
-    if (!isPrivate && admin && ['totalsilence', 'mutegroup', 'unmutegroup', 'biolink', 'biodetecter', 'stickerpass'].includes(cmd)) {
+    if (!isPrivate && admin && ['totalsilence', 'mutegroup', 'unmutegroup', 'stickerpass'].includes(cmd)) {
       const turnOn = cmd === 'unmutegroup' ? false : arg.toLowerCase() !== 'off';
       if (['totalsilence', 'mutegroup', 'unmutegroup'].includes(cmd)) {
         await safeRun(db.insert(totalSilenceSettings).values({ chatId, enabled: turnOn, updatedAt: nowSec() }).onConflictDoUpdate({ target: totalSilenceSettings.chatId, set: { enabled: turnOn, updatedAt: nowSec() } }));
@@ -1168,9 +1153,6 @@ export default async function (msg) {
         let btns = [];
         try { btns = JSON.parse(ov?.buttonsJson || '[]'); } catch { btns = []; }
         await api.sendMessage({ chat_id: chatId, text: body, parse_mode: 'HTML', ...(threadId ? { message_thread_id: threadId } : {}), ...(btns.length ? { reply_markup: buildMarkupFromButtons(btns, slotKey, chatId) } : {}) });
-      } else if (cmd === 'biolink' || cmd === 'biodetecter') {
-        await safeRun(db.insert(bioLinkSettings).values({ chatId, enabled: turnOn, updatedAt: nowSec() }).onConflictDoUpdate({ target: bioLinkSettings.chatId, set: { enabled: turnOn, updatedAt: nowSec() } }));
-        await api.sendMessage({ chat_id: chatId, text: `🔗 <b>Bio-Link Pro:</b> ${turnOn ? '🟢 ON' : '🔴 OFF'}`, parse_mode: 'HTML' });
       } else if (cmd === 'stickerpass') {
         if (msg.reply_to_message?.from?.id) {
           const tu = msg.reply_to_message.from;
@@ -1183,23 +1165,6 @@ export default async function (msg) {
           await api.sendMessage({ chat_id: chatId, text: body, parse_mode: 'HTML', ...(threadId ? { message_thread_id: threadId } : {}) });
         }
       }
-      return;
-    }
-
-    if (!isPrivate && admin && (cmd === 'addban' || cmd === 'banword') && arg) {
-      await safeRun(db.insert(bannedWords).values({ chatId, word: arg.toLowerCase(), createdAt: new Date().toISOString() }).onConflictDoUpdate({ target: [bannedWords.chatId, bannedWords.word], set: { word: arg.toLowerCase() } }));
-      await setGroupSetting(chatId, 'banned_words_enabled', '1');
-      await sendTempReply(chatId, `🚫 Added banned word: <code>${escapeHtml(arg.toLowerCase())}</code>`, { threadId });
-      return;
-    }
-    if (!isPrivate && admin && cmd === 'delban' && arg) {
-      await safeRun(db.delete(bannedWords).where(and(eq(bannedWords.chatId, chatId), eq(bannedWords.word, arg.toLowerCase()))));
-      await sendTempReply(chatId, `✅ Removed banned word: <code>${escapeHtml(arg.toLowerCase())}</code>`, { threadId });
-      return;
-    }
-    if (!isPrivate && admin && cmd === 'listban') {
-      const rows = await db.select().from(bannedWords).where(eq(bannedWords.chatId, chatId)).all().catch(() => []);
-      await sendTempReply(chatId, `🚫 <b>Banned Words (${rows.length}):</b> ${rows.map((r) => `<code>${escapeHtml(r.word)}</code>`).join(', ') || 'None'}`, { threadId, deleteAfterSec: 25 });
       return;
     }
 
@@ -1335,7 +1300,7 @@ export default async function (msg) {
       await api.sendMessage({ chat_id: chatId, text: cv.text, parse_mode: 'HTML', reply_markup: cv.reply_markup });
       return;
     }
-    if ((cmd === 'cleanban' || cmd === 'banlist') && owner && isPrivate) {
+    if (cmd === 'banlist' && owner && isPrivate) {
       const rv = await renderCleanBanReport();
       await api.sendMessage({ chat_id: chatId, text: rv.text, parse_mode: 'HTML', ...(rv.reply_markup ? { reply_markup: rv.reply_markup } : {}) });
       return;

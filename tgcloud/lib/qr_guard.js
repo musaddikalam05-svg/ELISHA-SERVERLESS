@@ -1,4 +1,5 @@
 import { api, cache } from 'sdk';
+import { pngLuma } from './phase4/qr_png.js';
 
 // Telegram photo sizes and document/static sticker thumbnails are JPEGs.
 // Decode only luminance, at half resolution. Bound both memory and work.
@@ -174,16 +175,22 @@ export async function containsQr(msg) {
   const image = msg.document?.mime_type?.startsWith('image/') && (msg.document.file_size || 0) <= 5242880 ? msg.document
     : msg.sticker && !msg.sticker.is_animated && !msg.sticker.is_video ? msg.sticker : null;
   const photos = msg.photo || [];
-  const file = [...photos].reverse().find(p => p.width*p.height <= 2000000) || photos[photos.length-1] || image?.thumbnail || image;
-  if (!file?.file_id) return false;
-  try {
-    const key = file.file_unique_id && 'qr:' + file.file_unique_id;
-    const known = key && await cache.get(key).catch(() => null);
-    if (typeof known === 'boolean') return known;
-    const decoded = jpegLuma(await api.getFileContent(file.file_id));
-    if (!decoded) return false;
-    const result = hasQr(decoded);
-    if (key) await cache.set(key, result, { ttl: 3600 }).catch(() => {});
-    return result;
-  } catch { return false; }
+  const files = photos.length ? [photos.at(-1), ...photos.slice(0, -1).reverse()] : [image, image?.thumbnail];
+  for (const file of files) {
+    if (!file?.file_id) continue;
+    try {
+      const key = file.file_unique_id && 'qr:v2:' + file.file_unique_id;
+      const known = key && await cache.get(key).catch(() => null);
+      if (known === true) return true;
+      if (known === false) continue;
+      const bytes = await api.getFileContent(file.file_id);
+      const decoded = jpegLuma(bytes) || pngLuma(bytes);
+      if (!decoded) continue;
+      const inverted = { ...decoded, grey: decoded.grey.map(value => 255 - value) };
+      const result = hasQr(decoded) || hasQr(inverted);
+      if (key) await cache.set(key, result, { ttl: 3600 }).catch(() => {});
+      if (result) return true;
+    } catch {}
+  }
+  return false;
 }

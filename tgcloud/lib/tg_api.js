@@ -1,4 +1,5 @@
 import { api as rawApi, kv } from 'sdk';
+import { shieldedMemberAction } from './phase4/moderation_shield.js';
 import { formatPremiumQuoteText, getPremiumUiConfig, polishReplyMarkup } from './premium_ui_v102.js';
 
 const TEXT_METHODS = new Set(['sendMessage', 'editMessageText']);
@@ -94,6 +95,7 @@ async function callPolished(methodName, params) {
 
 export const api = new Proxy(rawApi, {
   get(target, prop) {
+    if (['banChatMember', 'unbanChatMember', 'restrictChatMember'].includes(prop)) return shieldedMemberAction(prop);
     if (typeof prop === 'string' && (TEXT_METHODS.has(prop) || CAPTION_METHODS.has(prop) || MARKUP_ONLY_METHODS.has(prop))) {
       return (params) => callPolished(prop, params);
     }

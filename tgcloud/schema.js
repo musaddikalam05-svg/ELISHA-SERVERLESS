@@ -571,6 +571,7 @@ export const banWordSettings = table('ban_word_settings', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   muteSeconds: integer('mute_seconds').notNull().default(1800),
   notificationTheme: text('notification_theme').notNull().default("emerald"),
+  autocleanV822: integer('autoclean_v82_2').notNull().default(0),
 });
 
 export const bonusPoints = table('bonus_points', {
@@ -723,6 +724,7 @@ export const groupAntispamSettings = table('group_antispam_settings', {
   scamLinkPunishment: text('scam_link_punishment').notNull().default("mute"),
   bwPunishment: text('bw_punishment').notNull().default("mute"),
   bwMuteMinutes: integer('bw_mute_minutes').notNull().default(30),
+  bwAiDetect: integer('bw_ai_detect').notNull().default(1),
 });
 
 export const groupEyesReactionCategoryEmojis = table('group_eyes_reaction_category_emojis', {
@@ -1470,3 +1472,49 @@ export const whisperChannelLinks = table('wh_channel_links', {
   index('idx_whcl_user').on(t.userId),
   index('idx_whcl_uname').on(t.channelUsername),
 ]);
+
+export const phase4FloodEvents = table('phase4_flood_events', {
+  chatId: integer('chat_id').notNull(),
+  userId: integer('user_id').notNull(),
+  messageId: integer('message_id').notNull(),
+  receivedAt: real('received_at').notNull(),
+  signature: text('signature').notNull(),
+  album: text('album').notNull(),
+}, (t) => [primaryKey({ columns: [t.chatId, t.userId, t.messageId] }), index('phase4_flood_events_received').on(t.receivedAt)]);
+
+export const phase4FloodState = table('phase4_flood_state', {
+  chatId: integer('chat_id').notNull(),
+  userId: integer('user_id').notNull(),
+  lockedUntil: real('locked_until').notNull().default(0),
+  alertUntil: real('alert_until').notNull().default(0),
+}, (t) => [primaryKey({ columns: [t.chatId, t.userId] })]);
+
+export const phase4LinkRules = table('phase4_link_rules', {
+  chatId: integer('chat_id').notNull(),
+  scope: text('scope').notNull(),
+  category: text('category').notNull(),
+  allowed: integer('allowed').notNull(),
+}, (t) => [primaryKey({ columns: [t.chatId, t.scope, t.category] })]);
+
+export const phase4BioState = table('phase4_bio_state', {
+  chatId: integer('chat_id').notNull(),
+  userId: integer('user_id').notNull(),
+  muted: integer('muted').notNull().default(0),
+  alertUntil: integer('alert_until').notNull().default(0),
+  dismissUntil: integer('dismiss_until').notNull().default(0),
+}, (t) => [primaryKey({ columns: [t.chatId, t.userId] })]);
+
+export const phase4BioAlerts = table('phase4_bio_alerts', {
+  chatId: integer('chat_id').notNull(),
+  userId: integer('user_id').notNull(),
+  alertChatId: integer('alert_chat_id').notNull(),
+  messageId: integer('message_id').notNull(),
+  threadId: integer('thread_id'),
+  hasThreadInfo: integer('has_thread_info').notNull().default(1),
+}, (t) => [primaryKey({ columns: [t.alertChatId, t.messageId] }), index('phase4_bio_alerts_member').on(t.chatId, t.userId)]);
+
+export const phase4SmartMutes = table('phase4_smart_mutes', {
+  chatId: integer('chat_id').notNull(),
+  userId: integer('user_id').notNull(),
+  expiresAt: integer('expires_at').notNull(),
+}, (t) => [primaryKey({ columns: [t.chatId, t.userId] })]);
