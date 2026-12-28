@@ -1,3 +1,7 @@
+import { handleAlertTimingCallback } from '../lib/autoquiz_alert_settings.js';
+import { handleGroupUiCallback } from '../lib/group_ui.js';
+import { handleNativeInlineCallback } from '../lib/native_inline.js';
+import { handleThreadCallback } from '../lib/native_threads.js';
 import { handleNativeControlCallback } from '../lib/native_controls.js';
 import { allowAdvancedBlockCallback } from '../lib/advanced_block_gate.js';
 import { enforceToggleLock, advToggleIsTurningOn } from '../lib/settings_rbac.js';
@@ -152,6 +156,7 @@ export default async function (cq) {
 
   if (await isSilentlyBlocked(uid)) return;
   if (await handleNativeControlCallback(cq)) return;
+  if (await handleGroupUiCallback(cq)) return;
   if (await handleCustomizerPopup(cq)) return;
   if (!await allowAdvancedBlockCallback(cq)) return;
   if (await botAccessCallback(cq)) return;
@@ -300,11 +305,14 @@ export default async function (cq) {
   }
   if (await handleDeepP10FinalCallback(cq)) return;
   if (await handleDeepP9Callback(cq)) return;
+  if (await handleThreadCallback(cq)) return;
   if (await handleDeepP8Callback(cq)) return;
+  if (await handleNativeInlineCallback(cq)) return;
   if (await handleDeepP7Callback(cq)) return;
   if (await handleDeepP6GuardVaultCallback(cq)) return;
   if (await handleDeepP5JoinReqCallback(cq)) return;
   if (await handleDeepP4ManualDelCallback(cq)) return;
+  if (await handleAlertTimingCallback(cq)) return;
   if (await handleDeepP3QuizCallback(cq)) return;
   if (await handleDeepP2LibraryCallback(cq)) return;
   if (await handleUiCloneP5QuizCallback(cq)) return;

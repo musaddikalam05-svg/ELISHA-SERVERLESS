@@ -331,7 +331,7 @@ export async function renderAutoQuizWeekPlanner(activeDay = 'MON', note = '') {
       { text: '🧠 Mode & Batches', callback_data: 'aq:aimode' },
     ],
     [
-      { text: '🔔 Alert Timing & Cadence', callback_data: 'aq:alerts' },
+      { text: '🔔 Alert Timing & Cadence', callback_data: 'aq:alert_cfg' },
       { text: '🏠 Main Menu', callback_data: 'mpro:home' },
     ],
   ];

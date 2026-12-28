@@ -115,8 +115,11 @@ export async function rotateProviderOrder() {
 
 export async function askElishaAi({ chatId, userName, prompt, mode = 'group', threadTag = '', maxTokens = 550, personality = 'neutral', systemPromptOverride = '' }) {
   const memKey = threadTag ? `ai_mem:${chatId}:${threadTag}` : `ai_mem:${chatId}`;
-  const history = mode === 'study_pdf' ? [] : (await kv.get(memKey).catch(() => null)) || [];
-  const msgs = [...history.slice(-8), { role: 'user', content: `${userName}: ${prompt}` }];
+  const rawPrompt = mode === 'guest' || mode === 'inline';
+  const stateless = mode === 'study_pdf' || rawPrompt;
+  const history = stateless ? [] : (await kv.get(memKey).catch(() => null)) || [];
+  const userContent = rawPrompt ? prompt : `${userName}: ${prompt}`;
+  const msgs = [...history.slice(-8), { role: 'user', content: userContent }];
 
   let systemPrompt =
     'You are ELISHA, a warm, witty, grounded AI companion in an Indian NEET/JEE study group. Reply naturally in 2-4 crisp lines matching the user language (Hinglish or English). Never be preachy.';
@@ -179,6 +182,6 @@ export async function askElishaAi({ chatId, userName, prompt, mode = 'group', th
 
   if (!result) return null;
   const updated = [...history.slice(-8), { role: 'user', content: prompt }, { role: 'assistant', content: result.text }];
-  if (mode !== 'study_pdf') await kv.set(memKey, updated, { ttl: 86400 * 3 }).catch(() => {});
+  if (!stateless) await kv.set(memKey, updated, { ttl: 86400 * 3 }).catch(() => {});
   return result;
 }

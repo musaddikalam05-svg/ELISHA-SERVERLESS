@@ -1,11 +1,10 @@
 import { getModeBool } from '../lib/native_modes_settings.js';
 import { isPowerEnabled } from '../lib/power.js';
-import { db, kv } from 'sdk';
+import { db } from 'sdk';
 import { api } from '../lib/tg_api.js';
 import { whispers } from '../schema.js';
-import { escapeHtml, nowSec, safeRun } from '../lib/config.js';
-import { askElishaAi } from '../lib/ai_client.js';
-import { pickRandomQuestion } from '../lib/quiz_engine.js';
+import { CONFIG, escapeHtml, nowSec, safeRun } from '../lib/config.js';
+import { inlineAskArticle, inlineMcqArticles } from '../lib/native_inline.js';
 import { renderYakeenTestView } from '../lib/yakeen_planner.js';
 import { workerResolveEntity } from '../lib/worker_client.js';
 import { isSilentlyBlocked } from '../lib/owner_tools.js';
@@ -19,39 +18,39 @@ export default async function (iq) {
   if (await isSilentlyBlocked(uid)) return;
   const senderName = iq.from?.first_name || 'Someone';
 
-  // Empty query -> show full inline command menu
   if (!q) {
-    const yk = renderYakeenTestView(null);
+    const planner = renderYakeenTestView(null);
+    const me = await api.getMe().catch(() => null);
+    const bot = '@' + escapeHtml(me?.username || CONFIG.botUsername);
+    const guide = [
+      '⚡ <b>' + bot + ' INLINE SUITE</b>',
+      '━━━━━━━━━━━━━━━━━━',
+      '• 🔥 <b>Whisper:</b> <code>' + bot + ' @user secret msg</code>',
+      '• 🪪 <b>Name History:</b> <code>' + bot + ' name @user</code>',
+      '• 📜 <b>Chat History:</b> <code>' + bot + ' history @user 7d</code>',
+      '• 🧠 <b>Ask AI:</b> <code>' + bot + ' ask your question</code>',
+      '• 🎯 <b>NEET/JEE MCQ:</b> <code>' + bot + ' quiz biology</code>',
+    ].join('\n');
     await api.answerInlineQuery({
       inline_query_id: iq.id,
-      results: [
-        {
-          type: 'article',
-          id: 'iq_help_whisper',
-          title: '🤫 Secret / Burn / Anon Whisper',
-          description: 'Type: @user msg  |  burn @user msg  |  anon @user msg  |  aburn @user msg',
-          input_message_content: {
-            message_text:
-              '🤫 <b>ELISHA INLINE MODE</b>\n' +
-              '• <code>@Elisha_m_bot @user secret</code> — Secret Whisper\n' +
-              '• <code>@Elisha_m_bot burn @user secret</code> — 1-Time Burn Whisper\n' +
-              '• <code>@Elisha_m_bot anon @user secret</code> — Anonymous Whisper\n' +
-              '• <code>@Elisha_m_bot quiz Biology</code> — Live 4-Option NEET MCQ\n' +
-              '• <code>@Elisha_m_bot ask Lenz law</code> — Instant AI Answer\n' +
-              '• <code>@Elisha_m_bot name @user</code> — Live SangMata Lookup\n' +
-              '• <code>@Elisha_m_bot test</code> — Upcoming Yakeen 2.0 Test',
-            parse_mode: 'HTML',
-          },
-        },
-        {
-          type: 'article',
-          id: 'iq_upcoming_test',
-          title: '📢 Share Upcoming Yakeen 2.0 Test & Syllabus',
-          description: 'Send the next NEET 2.0 test schedule card directly into this chat',
-          input_message_content: { message_text: yk.text, parse_mode: 'HTML' },
-        },
-      ],
-      cache_time: 10,
+      results: [{
+        type: 'article',
+        id: 'elisha_inline_guide',
+        title: '✨ ELISHA Inline: Whisper · Name/Chat History · AI · MCQs',
+        description: 'Type @user msg (Whisper) | name @user | history @user | ask ... | quiz ...',
+        input_message_content: { message_text: guide, parse_mode: 'HTML' },
+        reply_markup: { inline_keyboard: [[
+          { text: '✍️ Try Whisper', switch_inline_query_current_chat: '@' },
+          { text: '🪪 Name History', switch_inline_query_current_chat: 'name @' },
+        ]] },
+      }, {
+        type: 'article',
+        id: 'yakeen_next',
+        title: '📅 Upcoming Yakeen 2.0 Test & Syllabus',
+        input_message_content: { message_text: planner.text, parse_mode: 'HTML' },
+      }, ...await inlineMcqArticles('')],
+      cache_time: 2,
+      is_personal: true,
     }).catch(() => {});
     return;
   }
@@ -77,87 +76,24 @@ export default async function (iq) {
     return;
   }
 
-  // 2. `@Elisha_m_bot quiz [subject/topic]` -> Interactive 4-Option NEET/JEE MCQ
-  if (low === 'quiz' || low.startsWith('quiz ')) {
-    const topic = q.slice(4).trim();
-    const item = await pickRandomQuestion({ subject: topic });
-    if (!item) {
-      await api.answerInlineQuery({
-        inline_query_id: iq.id,
-        results: [{ type: 'article', id: 'noq', title: '⚠️ No matching question found', input_message_content: { message_text: 'No question found for that topic.' } }],
-        cache_time: 5,
-      }).catch(() => {});
-      return;
-    }
-    const qid = item.id;
-    const corr = String(item.correct_option || item.correctOption || 'A').toUpperCase();
-    const oA = String(item.option_a || item.optionA || 'A');
-    const oB = String(item.option_b || item.optionB || 'B');
-    const oC = String(item.option_c || item.optionC || 'C');
-    const oD = String(item.option_d || item.optionD || 'D');
-    const qTxt = String(item.question_text || item.questionText || '');
-    const sub = String(item.subject || 'NEET Quiz');
-    await kv.set(`iqquiz:${qid}`, { corr, exp: String(item.explanation || '').slice(0, 140) }, { ttl: 86400 }).catch(() => {});
-
-    const card =
-      `🧠 <b>[${escapeHtml(sub)}] LIVE INLINE MCQ</b>\n` +
-      '━━━━━━━━━━━━━━━━━━\n' +
-      `<b>Q:</b> ${escapeHtml(qTxt)}\n\n` +
-      `<b>A)</b> ${escapeHtml(oA)}\n` +
-      `<b>B)</b> ${escapeHtml(oB)}\n` +
-      `<b>C)</b> ${escapeHtml(oC)}\n` +
-      `<b>D)</b> ${escapeHtml(oD)}\n\n` +
-      '👇 <i>Tap your answer below:</i>';
-
+  if (/^(quiz|mcq)/i.test(q)) {
     await api.answerInlineQuery({
       inline_query_id: iq.id,
-      results: [
-        {
-          type: 'article',
-          id: `quiz_${qid}_${Date.now().toString(36)}`,
-          title: `🧠 ${sub}: ${qTxt.slice(0, 65)}`,
-          description: `A) ${oA.slice(0, 28)} · B) ${oB.slice(0, 28)}`,
-          input_message_content: { message_text: card, parse_mode: 'HTML' },
-          reply_markup: {
-            inline_keyboard: [
-              [
-                { text: '🅰️ Option A', callback_data: `iqquiz:${qid}:A` },
-                { text: '🅱️ Option B', callback_data: `iqquiz:${qid}:B` },
-              ],
-              [
-                { text: '🅲 Option C', callback_data: `iqquiz:${qid}:C` },
-                { text: '🅳 Option D', callback_data: `iqquiz:${qid}:D` },
-              ],
-            ],
-          },
-        },
-      ],
-      cache_time: 0,
+      results: await inlineMcqArticles(q.replace(/^(quiz|mcq)\s*/i, '')),
+      cache_time: 2,
+      is_personal: true,
     }).catch(() => {});
     return;
   }
 
-  // 3. `@Elisha_m_bot ask <question>` -> Instant Elisha AI Answer Card
-  if (low.startsWith('ask ') && q.length > 6) {
-    const prompt = q.slice(4).trim();
-    const res = await askElishaAi({ chatId: uid, userName: senderName, prompt, mode: 'doubt' });
-    const ans = res?.text || 'AI temporarily busy — try again in a moment.';
+  const isWhisper = /^(?:(?:whisper|wh|burn|anon|aburn)\s+@?\w+|@\w+)(?:\s|$)/i.test(q);
+  const dedicated = /^(?:test|series|name |names |uname |username |sg |sangmata |nh |unh |history |chathistory |chat |ch |whois |info )/i.test(q);
+  if (!isWhisper && !dedicated && Array.from(q).length >= 3) {
+    const prompt = q.replace(/^ask\s+/i, '').trim();
+    const cards = await inlineMcqArticles(q);
+    if ([...prompt].length >= 3) cards.unshift(await inlineAskArticle(prompt));
     await api.answerInlineQuery({
-      inline_query_id: iq.id,
-      results: [
-        {
-          type: 'article',
-          id: `ask_${Date.now().toString(36)}`,
-          title: `✨ Elisha AI: ${prompt.slice(0, 60)}`,
-          description: ans.slice(0, 90),
-          input_message_content: {
-            message_text:
-              `❓ <b>Question:</b> ${escapeHtml(prompt)}\n━━━━━━━━━━━━━━━━━━\n${escapeHtml(ans.slice(0, 3500))}\n\n<i>— ✨ ELISHA AI (${escapeHtml(res?.provider || 'Serverless')})</i>`,
-            parse_mode: 'HTML',
-          },
-        },
-      ],
-      cache_time: 5,
+      inline_query_id: iq.id, results: cards, cache_time: 2, is_personal: true,
     }).catch(() => {});
     return;
   }
@@ -185,10 +121,17 @@ export default async function (iq) {
     return;
   }
 
+  if (!isWhisper) {
+    await api.answerInlineQuery({
+      inline_query_id: iq.id, results: await inlineMcqArticles(q), cache_time: 2, is_personal: true,
+    }).catch(() => {});
+    return;
+  }
+
   // 5. Whisper modes: `@user msg` | `burn @user msg` | `anon @user msg` | `aburn @user msg`
   const parts = q.split(/\s+/);
   let mode = 'normal';
-  let startIdx = 0;
+  let startIdx = ['whisper', 'wh'].includes(parts[0].toLowerCase()) ? 1 : 0;
   if (['burn', 'anon', 'aburn'].includes(parts[0].toLowerCase()) && parts.length >= 3) {
     mode = parts[0].toLowerCase();
     startIdx = 1;
@@ -242,5 +185,6 @@ export default async function (iq) {
       },
     ],
     cache_time: 0,
+    is_personal: true,
   }).catch(() => {});
 }

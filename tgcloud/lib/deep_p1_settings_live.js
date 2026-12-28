@@ -1,7 +1,8 @@
+import { sendCatalogMessage } from './group_ui.js';
 import {extractSettingsHtml,parseSettingsButtons,settingsButtonMarkup,renderSettingsPlaceholders,sendSettingsMedia} from './settings_customizer.js';
 import {customizerPrompts} from './settings_customizer_prompts.js';
 import { getGroupAiModes } from './group_ai_settings.js';
-import { canApplySettingsInput, enforceParentLock, enforceToggleLock } from './settings_rbac.js';
+import { NO_ACCESS_ALERT, canApplySettingsInput, enforceParentLock, enforceToggleLock } from './settings_rbac.js';
 import { db, kv, tasks, cache } from 'sdk';
 import { api } from './tg_api.js';
 import { eq, and } from 'sdk/db';
@@ -23,6 +24,10 @@ import { getSlotOverride, buildMarkupFromButtons } from './easy_buttons.js';
 import { getApprovedMenuUsers } from './menu_pro.js';
 
 const LIVE_CFG_KEY = (gid) => `elisha:setlive_v1:${gid}`;
+const DEFAULT_RULES = '1. Be respectful\n2. No spam or links\n3. Stay on topic';
+const DEFAULT_NOTES = 'No group notes saved yet.';
+const LIVE_SECTION_FIELDS = ['study_tracker', 'syllabus_lookup', 'premium_enabled'];
+const escapeLiveText = (value) => escapeHtml(value).replaceAll("'", '&#x27;');
 const WCUSTOM_KEY = (gid) => `elisha:wcustom_v1:${gid}`;
 const LCUSTOM_KEY = (gid) => `elisha:lcustom_v1:${gid}`;
 const QBTN_KEY = (gid, mode) => `elisha:qbtn_v1:${gid}:${mode}`;
@@ -64,7 +69,7 @@ export async function getLiveCfg(gid) {
     eng_kudos: true,
     eng_performance: true,
     eng_kill: false,
-    eng_pep: false,
+    eng_pep: true,
     eng_matching: false,
     bc_autotag: false,
     bc_scheduled: false,
@@ -82,6 +87,13 @@ export async function getLiveCfg(gid) {
   };
   const cfg = s && typeof s === 'object' ? { ...def, ...s } : def;
   const raw = await getGroupSettingsMap(gid);
+  cfg.rules_text = (raw.rules_text ?? cfg.rules_text) || DEFAULT_RULES;
+  cfg.notes_text = (raw.notes_text ?? cfg.notes_text) || DEFAULT_NOTES;
+  for (const key of Object.keys(def)) {
+    if (key.startsWith('eng_') || key.startsWith('bc_') || LIVE_SECTION_FIELDS.includes(key)) {
+      cfg[key] = parseBoolSetting(raw[key], cfg[key]);
+    }
+  }
   cfg.warn_limit = Number(raw.warn_limit || cfg.warn_limit);
   cfg.warn_punishment = raw.warn_punishment || cfg.warn_punishment;
   cfg.warn_duration_seconds = Number(raw.warn_duration_seconds ?? cfg.warn_duration_seconds);
@@ -95,7 +107,7 @@ async function saveLiveCfg(gid, patch) {
   const next = { ...cur, ...patch };
   await kv.set(LIVE_CFG_KEY(gid), next);
   for (const [key, value] of Object.entries(patch)) {
-    if (key.startsWith('warn_') || key.startsWith('raid_') || key.startsWith('eng_') || key.startsWith('bc_')) {
+    if (key.startsWith('warn_') || key.startsWith('raid_') || key.startsWith('eng_') || key.startsWith('bc_') || key === 'rules_text' || key === 'notes_text' || LIVE_SECTION_FIELDS.includes(key)) {
       await setGroupSetting(gid, key, typeof value === 'boolean' ? (value ? '1' : '0') : String(value));
     }
   }
@@ -149,7 +161,12 @@ export async function sendCustomGreeting(msg, kind, members) {
   if (cfg.mediaFileId && text.length <= 1024) {
     sent = await sendSettingsMedia(api,params,cfg.mediaType,cfg.mediaFileId,text);
   }
-  if (!sent) sent = await api.sendMessage({ ...params, text }).catch(() => null);
+  if (!sent) {
+    const payload = { ...params, text };
+    sent = await (welcome
+      ? sendCatalogMessage(api, 'group_5b65de22a85976bd', msg.chat, 'sendMessage', payload)
+      : api.sendMessage(payload)).catch(() => null);
+  }
   if (!sent) return false;
   if (sent.message_id) {
     const key = ['last_greeting', kind, gid, cfg.threadId || msg.message_thread_id || 0].join(':');
@@ -252,9 +269,9 @@ export async function renderLiveEngagementPanel(gid) {
       `• 📊 Performance: <b>${c.eng_performance ? 'ON' : 'OFF'}</b>\n` +
       `• 🔪 Kill Game: <b>${c.eng_kill ? 'ON' : 'OFF'}</b>\n` +
       `• 💬 Daily Pep Talk: <b>${c.eng_pep ? 'ON' : 'OFF'}</b>\n` +
-      `• 🤝 Study-Buddy: <b>${c.eng_matching ? 'ON' : 'OFF'}</b>\n` +
+      `• 🤝 AI Study-Buddy: <b>${c.eng_matching ? 'ON' : 'OFF'}</b>\n` +
       '━━━━━━━━━━━━━━━━━━\n' +
-      '<i>Commands: /kudos, /performance, /kill, /studybuddy. Daily pep talk at 08:00 IST.</i>',
+      '<i>Tap any button below to toggle live:</i>',
     reply_markup: {
       inline_keyboard: [
         [
@@ -265,7 +282,7 @@ export async function renderLiveEngagementPanel(gid) {
           { text: `${b(c.eng_kill)} 🔪 Kill Game`, callback_data: `engagement_action:${gid}:kill` },
           { text: `${b(c.eng_pep)} 💬 Daily Pep Talk`, callback_data: `engagement_action:${gid}:pep` },
         ],
-        [{ text: `${b(c.eng_matching)} 🤝 Study-Buddy`, callback_data: `engagement_action:${gid}:matching` }],
+        [{ text: `${b(c.eng_matching)} 🤝 AI Study-Buddy`, callback_data: `engagement_action:${gid}:matching` }],
         [{ text: '🏠 Dashboard', callback_data: `settings_group:${gid}` }],
       ],
     },
@@ -277,7 +294,7 @@ export async function renderLiveBroadcastPanel(gid) {
   return {
     text:
       '📢 <b>Tagging &amp; Broadcast</b>\n\n' +
-      '<i>Use /autotag, /scheduletag or /recurring HH:MM message (IST) in the group. Reply to a member for tags. Use off to cancel.</i>\n\n' +
+      '<i>Broadcasting messages and tagging members directly from DM.</i>\n\n' +
       '━━━━━━━━━━━━━━━━━━\n' +
       `• 🔔 Daily Auto-Tag: <b>${c.bc_autotag ? '🟢 ON' : '⚪ OFF'}</b>\n` +
       `• 🗓️ Scheduled Tags: <b>${c.bc_scheduled ? '🟢 ON' : '⚪ OFF'}</b>\n` +
@@ -302,10 +319,10 @@ export async function renderLiveUtilityPanel(gid) {
   return {
     text:
       '⚙️ <b>Settings &amp; Utility</b>\n\n' +
-      '<i>Rules, notes, pins, and other everyday group admin tools.</i>\n\n' +
+      '<i>Rules, notes, pins, and everyday group admin tools.</i>\n\n' +
       '━━━━━━━━━━━━━━━━━━\n' +
-      `• 📜 Group Rules: ${c.rules_text ? '✅ Saved' : '⚪ Not set'}\n` +
-      `• 📝 Group Notes: ${c.notes_text ? '✅ Saved' : '⚪ Not set'}\n` +
+      `📜 <b>Rules:</b>\n<i>${escapeLiveText(safeSlice(c.rules_text, 140))}</i>\n\n` +
+      `📝 <b>Notes:</b>\n<i>${escapeLiveText(safeSlice(c.notes_text, 140))}</i>\n` +
       '━━━━━━━━━━━━━━━━━━',
     reply_markup: {
       inline_keyboard: [
@@ -333,7 +350,7 @@ async function renderLiveSectionPanel(gid, section) {
     getLiveCfg(gid),
     db.select().from(groups).where(eq(groups.id, gid)).get().catch(() => null),
   ]);
-  const title = escapeHtml(safeSlice(g?.title || `Group ${gid}`, 32));
+  const title = escapeLiveText(g?.title || `Group ${gid}`);
 
   if (section === 'study') {
     const on = c.study_tracker !== false;
@@ -605,8 +622,10 @@ export async function tryConsumeDeepP1Wizard(msg) {
   const gid = Number(wiz.gid);
   const parent = wiz.kind.startsWith('qbtn_') ? (wiz.mode === 'day' ? ['class_mode', 'Class Mode'] : ['night_mode', 'Night Mode']) : [];
   if (!await canApplySettingsInput(gid, uid, ...parent)) { await clearDeepP1Wizards(uid); return true; }
+  const textOnly = ['edit_rules', 'edit_notes', 'bc_announce'].includes(wiz.kind);
+  if (textOnly && !msg.text) return false;
   const raw = (msg.text || msg.caption || '').trim();
-  if (raw.toLowerCase() === 'cancel' || raw.startsWith('/cancel')) {
+  if ((!textOnly && raw.toLowerCase() === 'cancel') || /^\/cancel(?:@\w+)?(?:\s|$)/i.test(raw)) {
     await clearDeepP1Wizards(uid);
     await api.sendMessage({ chat_id: msg.chat.id, text: '❌ Cancelled. Nothing was changed.' }).catch(() => {});
     return true;
@@ -824,7 +843,7 @@ export async function handleDeepP1Callback(cq) {
   // Check group admin access for all remaining settings panels
   const effGid = prefix === 'setlive' && parts[1] === 'tog' ? Number(parts[3] || 0) : prefix === 'setlive' && ['warn_clr'].includes(parts[1]) ? Number(parts[2] || 0) : gid;
   if (!effGid || !(await canManageGroupSettings(effGid, uid))) {
-    await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Admin with Change Group Info required!', show_alert: true }).catch(() => {});
+    await api.answerCallbackQuery({ callback_query_id: cq.id, text: NO_ACCESS_ALERT, show_alert: true }).catch(() => {});
     return true;
   }
 
@@ -941,56 +960,62 @@ export async function handleDeepP1Callback(cq) {
     return true;
   }
 
-  // Engagement live toggles
+  const answer = () => api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
+  const renderInput = (text, back) => edit({
+    text,
+    reply_markup: { inline_keyboard: [[{ text: '❌ Cancel', callback_data: back }]] },
+  });
+
   if (prefix === 'settings_engagement' || prefix === 'engagement_action') {
     const act = parts[2];
-    if (prefix === 'engagement_action' && act) {
-      const k = `eng_${act}`;
-      const cur = await getLiveCfg(effGid);
-      if (Object.prototype.hasOwnProperty.call(cur, k)) {
-        await saveLiveCfg(effGid, { [k]: !cur[k] });
-        await api.answerCallbackQuery({ callback_query_id: cq.id, text: `${act}: ${!cur[k] ? '🟢 ON' : '⚪ OFF'}` }).catch(() => {});
-      }
-    } else {
-      await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
+    if (prefix === 'engagement_action' && ['kudos', 'performance', 'kill', 'pep', 'matching'].includes(act)) {
+      const key = 'eng_' + act;
+      const enabled = !(await getLiveCfg(effGid))[key];
+      const label = 'Engagement (' + act[0].toUpperCase() + act.slice(1) + ')';
+      if (!await enforceToggleLock(cq, effGid, 'eng:' + key, label, enabled)) return true;
+      await saveLiveCfg(effGid, { [key]: enabled });
     }
+    await clearDeepP1Wizards(uid);
+    await answer();
     await edit(await renderLiveEngagementPanel(effGid));
     return true;
   }
 
-  // Broadcast live toggles + DM Announce wizard
   if (prefix === 'settings_broadcast' || prefix === 'broadcast_action') {
     const act = parts[2];
-    if (prefix === 'broadcast_action' && act) {
-      if (act === 'announce') {
-        await kv.set(DP1_WIZ_KEY(uid), { kind: 'bc_announce', gid: effGid, ts: nowSec() }, { ttl: 300 }).catch(() => {});
-        await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
-        await api.sendMessage({ chat_id: cq.message.chat.id, text: `📣 Send your announcement text to post into group <code>${effGid}</code> (or <code>cancel</code>):`, parse_mode: 'HTML' }).catch(() => {});
-        return true;
-      }
-      const k = `bc_${act}`;
-      const cur = await getLiveCfg(effGid);
-      if (Object.prototype.hasOwnProperty.call(cur, k)) {
-        await saveLiveCfg(effGid, { [k]: !cur[k] });
-        await api.answerCallbackQuery({ callback_query_id: cq.id, text: `${act}: ${!cur[k] ? '🟢 ON' : '⚪ OFF'}` }).catch(() => {});
-      }
-    } else {
-      await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
+    const labels = new Map([['autotag', 'Auto-Tag'], ['scheduled', 'Scheduled Broadcast'], ['recurring', 'Recurring Broadcast']]);
+    await clearDeepP1Wizards(uid);
+    if (prefix === 'broadcast_action' && act === 'announce') {
+      await answer();
+      await kv.set(DP1_WIZ_KEY(uid), { kind: 'bc_announce', gid: effGid });
+      await renderInput('📣 <b>Send Announcement Message:</b>\n\nAny text you send will be posted directly to this group.', 'settings_broadcast:' + effGid);
+      return true;
+    }
+    if (prefix === 'broadcast_action' && labels.has(act)) {
+      const key = 'bc_' + act;
+      const enabled = !(await getLiveCfg(effGid))[key];
+      if (!await enforceToggleLock(cq, effGid, 'bc:' + key, labels.get(act), enabled)) return true;
+      await saveLiveCfg(effGid, { [key]: enabled });
+      await answer();
+    } else if (prefix === 'settings_broadcast') {
+      await answer();
     }
     await edit(await renderLiveBroadcastPanel(effGid));
     return true;
   }
 
-  // Utility live panel + Rules/Notes wizards
   if (prefix === 'settings_utility' || prefix === 'utility_action') {
     const act = parts[2];
+    await clearDeepP1Wizards(uid);
+    await answer();
     if (prefix === 'utility_action' && (act === 'rules' || act === 'notes')) {
-      await kv.set(DP1_WIZ_KEY(uid), { kind: act === 'rules' ? 'edit_rules' : 'edit_notes', gid: effGid, ts: nowSec() }, { ttl: 300 }).catch(() => {});
-      await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
-      await api.sendMessage({ chat_id: cq.message.chat.id, text: `✏️ Send new HTML <b>${act === 'rules' ? 'Group Rules' : 'Group Notes'}</b> (or <code>cancel</code>):`, parse_mode: 'HTML' }).catch(() => {});
+      await kv.set(DP1_WIZ_KEY(uid), { kind: 'edit_' + act, gid: effGid });
+      await renderInput(
+        act === 'rules' ? '📜 <b>Send New Group Rules Text:</b>' : '📝 <b>Send New Group Notes Text:</b>',
+        'settings_utility:' + effGid,
+      );
       return true;
     }
-    await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
     await edit(await renderLiveUtilityPanel(effGid));
     return true;
   }
@@ -1005,7 +1030,8 @@ export async function handleDeepP1Callback(cq) {
   }
 
   if (prefix === 'settings_section') {
-    await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
+    await clearDeepP1Wizards(uid);
+    await answer();
     await edit(await renderLiveSectionPanel(effGid, parts[2] || 'study'));
     return true;
   }
@@ -1014,35 +1040,42 @@ export async function handleDeepP1Callback(cq) {
   if (prefix === 'setlive') {
     const act = parts[1];
     const c = await getLiveCfg(effGid);
-    if (act === 'tog' && parts[2]) {
+    if (act === 'tog' && parts.length === 5 && LIVE_SECTION_FIELDS.includes(parts[2])) {
       const fld = parts[2];
       const sec = parts[4] || 'study';
       if (!await enforceToggleLock(cq, effGid, `setlive:${fld}`, fld.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase()), !Boolean(c[fld]))) return true;
       await saveLiveCfg(effGid, { [fld]: !Boolean(c[fld]) });
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: `${fld} → ${!Boolean(c[fld]) ? 'ON 🟢' : 'OFF ⚪'}` }).catch(() => {});
+      await clearDeepP1Wizards(uid);
+      await answer();
       await edit(await renderLiveSectionPanel(effGid, sec));
       return true;
     }
-    if (act === 'exam' && parts[2]) {
-      const tgt = String(parts[2]).toUpperCase();
+    if (act === 'exam' && parts.length === 4 && ['NEET', 'JEE', 'BOARDS', 'GENERAL'].includes(parts[2])) {
+      const tgt = parts[2];
+      await clearDeepP1Wizards(uid);
+      await answer();
       await saveLiveCfg(effGid, { exam_target: tgt });
       await setGroupSetting(effGid, 'exam_target', tgt);
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: `Exam Target → ${tgt} 🧬` }).catch(() => {});
       await edit(await renderLiveSectionPanel(effGid, 'neet'));
       return true;
     }
     if (act === 'post_rules' || act === 'post_notes') {
-      const txt = act === 'post_rules' ? c.rules_text : c.notes_text;
-      if (!txt) {
-        await api.answerCallbackQuery({ callback_query_id: cq.id, text: 'Set text first via Edit button!', show_alert: true }).catch(() => {});
-        return true;
+      await clearDeepP1Wizards(uid);
+      const rules = act === 'post_rules';
+      const header = rules ? '📜 <b>GROUP RULES</b>' : '📝 <b>GROUP NOTES</b>';
+      const body = rules ? c.rules_text : c.notes_text;
+      let notice;
+      try {
+        await api.sendMessage({
+          chat_id: effGid,
+          text: header + '\n━━━━━━━━━━━━━━━━━━\n' + escapeLiveText(body),
+          parse_mode: 'HTML',
+        });
+        notice = '✅ Posted to group!';
+      } catch (error) {
+        notice = '❌ Failed: ' + error.message;
       }
-      await api.sendMessage({
-        chat_id: effGid,
-        text: `${act === 'post_rules' ? '📜 <b>GROUP RULES</b>' : '📝 <b>GROUP NOTES</b>'}\n━━━━━━━━━━━━━━━━━━\n${escapeHtml(txt).replaceAll('\"','&quot;').replaceAll("'",'&#x27;')}`,
-        parse_mode: 'HTML',
-      }).catch(() => {});
-      await api.answerCallbackQuery({ callback_query_id: cq.id, text: '📤 Posted to group!', show_alert: true }).catch(() => {});
+      await api.answerCallbackQuery({ callback_query_id: cq.id, text: notice, show_alert: true }).catch(() => {});
       return true;
     }
     if (act === 'warn_list') {

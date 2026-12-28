@@ -1,3 +1,7 @@
+import { consumeAlertTimingInput } from '../lib/autoquiz_alert_settings.js';
+import { consumeGroupUiInput, getPrivateStartUi, handleGroupUiCommand, sendCatalogMessage } from '../lib/group_ui.js';
+import { handleThreadCommand, handleThreadMessage } from '../lib/native_threads.js';
+import { handleGuestMention } from '../lib/native_guest.js';
 import {handleNativeBotTraffic} from '../lib/native_bot_firewall.js';
 import { handleNativeControlCommand, consumeNativeOwnerInput, clearNativeOwnerInput } from '../lib/native_controls.js';
 import { getGroupAiModes, setGroupAiMode, groupAiPersonality } from '../lib/group_ai_settings.js';
@@ -92,7 +96,7 @@ import { isAuthorizedJoinStatsOrApprover, renderAutoDmRaceStats, renderGuardAppr
 import { addJoinReqApprover, removeJoinReqApprover } from '../lib/owner_tools.js';
 import { clearDeepP6Wizards, renderAiQuestionControlsPanel, renderApiKeysOverview, renderCleanBanReport, renderCloudVaultDashboard, tryConsumeDeepP6Wizard } from '../lib/deep_p6_guard_vault.js';
 import { deliverDmForwardDeepLink, executeGroupToDmForward, maybeHandleNaturalDmForward, openBooksHub, renderChatHistoryTabs, renderDmForwardControlPanel, renderInlineDoubtControlPanel, runBookHunterFind, runInlineSolveCommand } from '../lib/deep_p7_books_fwd_inline.js';
-import { addBot2BotWhitelist, clearDeepP8Wizards, createNewDmThread, handleDeleteTraceCommand, renderBot2BotPanel, renderChatHistoryV34, renderMyBotsPanel, renderSecretaryPanel, renderThreadsStudio, renderTypewriterPanel, renderWebhookStatusCard, tryConsumeDeepP8Wizard } from '../lib/deep_p8_native_typewriter.js';
+import { addBot2BotWhitelist, clearDeepP8Wizards, handleDeleteTraceCommand, renderBot2BotPanel, renderChatHistoryV34, renderMyBotsPanel, renderSecretaryPanel, renderTypewriterPanel, renderWebhookStatusCard, tryConsumeDeepP8Wizard } from '../lib/deep_p8_native_typewriter.js';
 import { clearDeepP9Wizards, renderDmPromoStudio, renderPmdGroupPicker, renderThemedProfileCard, tryConsumeDeepP9Wizard } from '../lib/deep_p9_profile_sched_pmd.js';
 import { clearDeepP10Wizards, renderPollOptionPhotosMenu, renderRebrandProHome, renderYakeenPdfHub, tryConsumeDeepP10Wizard } from '../lib/deep_p10_rebrand_final.js';
 import {
@@ -298,6 +302,8 @@ export default async function (msg) {
   const userId = msg.from?.id || 0;
   const text = (msg.text || msg.caption || '').trim();
 
+  if (isPrivate && await consumeGroupUiInput(msg)) return;
+  if (isPrivate && await consumeAlertTimingInput(msg)) return;
   if (await consumeNativeOwnerInput(msg)) return;
   if (await handleNativeControlCommand(msg)) return;
 
@@ -319,6 +325,7 @@ export default async function (msg) {
 
   if (!isPrivate && await checkGroupMessageGuards(msg)) return;
 
+  if (!isPrivate && await handleGuestMention(msg)) return;
   await upsertUserAndGroup(msg);
 
   // Record group/topic message if Topic Auto-Delete is ON (File #124)
@@ -351,7 +358,12 @@ export default async function (msg) {
           .replaceAll('{group}', escapeHtml(msg.chat.title || 'the group'));
         let btns = [];
         try { btns = JSON.parse(ov?.buttonsJson || '[]'); } catch { btns = []; }
-        await sendTempReply(chatId, wText, { threadId, deleteAfterSec: 45, replyMarkup: buildMarkupFromButtons(btns, 'welcome_card', chatId) });
+        const sent = await sendCatalogMessage(api, 'group_5b65de22a85976bd', msg.chat, 'sendMessage', {
+          chat_id: chatId, text: wText, parse_mode: 'HTML', disable_web_page_preview: true,
+          ...(threadId ? { message_thread_id: threadId } : {}),
+          reply_markup: buildMarkupFromButtons(btns, 'welcome_card', chatId),
+        }).catch(() => null);
+        if (sent?.message_id) await tasks.enqueue('delete_msg', { chatId, messageId: sent.message_id }, { delay: 45 }).catch(() => {});
       }
     }
     // Group Join Captcha if enabled
@@ -435,6 +447,8 @@ export default async function (msg) {
     if (await isSilentlyBlocked(userId)) return;
   }
 
+  if (isPrivate && (await handleThreadCommand(msg) || await handleThreadMessage(msg))) return;
+
   // Owner-only `/tag1`..`/tag100` numbered mention repeater (from numbered_tag.py)
   if (text.startsWith('/tag') && (await tryHandleNumberedTagCommand(msg))) return;
 
@@ -444,6 +458,7 @@ export default async function (msg) {
     if (cmdMatch[2] && cmdMatch[2].toLowerCase() !== CONFIG.botUsername.toLowerCase()) return;
     const cmd = cmdMatch[1].toLowerCase();
     const arg = (cmdMatch[3] || '').trim();
+    if (await handleGroupUiCommand(msg, cmd)) return;
     const owner = await isOwner(userId);
     if (['give','livequestions'].includes(cmd) && !owner) return;
     if (await startStudyPdf(msg,cmd,arg)) return;
@@ -547,7 +562,11 @@ export default async function (msg) {
       }
 
       if (!owner) await notifyPrivateStart(msg.from);
-      await sendStartWelcome(msg, await buildExactStartView(msg.from));
+      const startView = await buildExactStartView(msg.from);
+      const customStart = await getPrivateStartUi().catch(() => ({}));
+      if (customStart.text) startView.text = customStart.text;
+      if (customStart.buttons) startView.reply_markup = { inline_keyboard: customStart.buttons };
+      await sendStartWelcome(msg, startView);
       return;
     }
 
@@ -1366,15 +1385,6 @@ export default async function (msg) {
     }
 
     // ── DEEP PHASE 8: /threads, /newthread, /mybots, /secretary, /bot2bot, /typewriter, /anim, /webhookstatus, /deletetrace, /chathistory ──
-    if (cmd === 'threads' && isPrivate && owner) {
-      const tv = await renderThreadsStudio(userId);
-      await api.sendMessage({ chat_id: chatId, text: tv.text, parse_mode: 'HTML', reply_markup: tv.reply_markup });
-      return;
-    }
-    if (cmd === 'newthread' && isPrivate && owner) {
-      await createNewDmThread(userId, chatId, arg);
-      return;
-    }
     if (cmd === 'mybots' && isPrivate && owner) {
       const mv = await renderMyBotsPanel();
       await api.sendMessage({ chat_id: chatId, text: mv.text, parse_mode: 'HTML', reply_markup: mv.reply_markup });
@@ -1581,11 +1591,6 @@ export default async function (msg) {
       const on = arg.toLowerCase() !== 'off';
       await setGroupSetting(chatId, 'join_captcha_enabled', on ? '1' : '0');
       await sendTempReply(chatId, `🛡️ Group Join Captcha: <b>${on ? '🟢 ON' : '⚪ OFF'}</b>`, { threadId });
-      return;
-    }
-    if (cmd === 'ui' && (owner || admin)) {
-      const ev = await renderEasyButtonsHub(isPrivate ? 0 : chatId);
-      await api.sendMessage({ chat_id: chatId, text: ev.text, parse_mode: 'HTML', reply_markup: ev.reply_markup, ...(threadId ? { message_thread_id: threadId } : {}) });
       return;
     }
     if (cmd === 'swipe' || cmd === 'idswipe') {

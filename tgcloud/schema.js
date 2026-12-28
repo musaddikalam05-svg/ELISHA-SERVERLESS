@@ -1416,6 +1416,14 @@ export const groupAiModes = table('group_ai_modes', {
 export const nativeModeSettings = table('native_mode_settings', {
   key: text('key').primaryKey(), value: text('value').notNull(), updatedAt: text('updated_at').notNull(),
 });
+export const dmPrivateThreads = table('dm_private_threads', {
+  userId: integer('user_id').notNull(),
+  threadId: integer('thread_id').notNull(),
+  threadKey: text('thread_key').notNull().default('general'),
+  title: text('title').notNull().default(''),
+  msgCount: integer('msg_count').notNull().default(0),
+  updatedAt: text('updated_at').notNull(),
+}, (t) => [primaryKey({ columns: [t.userId, t.threadId] })]);
 export const secretaryConnections = table('secretary_connections', {
   bcId: text('bc_id').primaryKey(), userId: integer('user_id').notNull().default(0), userName: text('user_name').notNull().default(''),
   canReply: integer('can_reply').notNull().default(0), isEnabled: integer('is_enabled').notNull().default(1), updatedAt: text('updated_at').notNull(),
@@ -1440,4 +1448,11 @@ export const managedBots = table('managed_bots', {
  botId: integer('bot_id').primaryKey(), botUsername: text('bot_username').notNull().default(''), botName: text('bot_name').notNull().default(''),
  ownerUserId: integer('owner_user_id').notNull().default(0), botToken: text('bot_token').notNull().default(''), status: text('status').notNull().default('active'),
  createdAt: text('created_at').notNull(), updatedAt: text('updated_at').notNull(),
+});
+
+export const groupUiCustomizations = table('group_ui_customizations', {
+  itemKey: text('item_key').primaryKey(),
+  overrides: text('overrides').notNull().default('{}'),
+  observed: text('observed').notNull().default('{}'),
+  observedCount: integer('observed_count').notNull().default(0),
 });

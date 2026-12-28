@@ -51,9 +51,10 @@ const db={
 const values=new Map(),apiCalls=[];
 const kv={async get(k){return structuredClone(values.get(k)??null)},async set(k,v){values.set(k,structuredClone(v));},async add(k,v){if(values.has(k))return false;values.set(k,v);return true;},async delete(k){values.delete(k);}};
 const memberships=new Map();
-let admins=[], refuseDelete=false, refuseEdit=false;
+let admins=[], refuseDelete=false, refuseEdit=false, forumTopicId=100;
 const api=new Proxy({},{get:(_,m)=>async p=>{
  apiCalls.push({m,p});
+ if(m==='createForumTopic')return {message_thread_id:++forumTopicId};
  if(m==='getMe')return {id:700,username:'Elisha_m_bot'};
  if(m==='getChatMember')return memberships.get(`${p.chat_id}:${p.user_id}`) || {status:'member'};
  if(m==='getChatAdministrators')return admins;
@@ -216,4 +217,146 @@ await verify('Source native hub layout, owner denial and durable callback mode t
  await nativeControls.handleNativeControlCallback(cq('nmmodes:tog:secretary_mode',41));assert.equal(await modes.getModeBool('secretary_mode'),before);
  await nativeControls.handleNativeControlCallback(cq('nmmodes:tog:secretary_mode'));assert.equal(await modes.getModeBool('secretary_mode'),!before);assert(apiCalls.some(c=>c.m==='answerCallbackQuery'&&c.p.text===`secretary_mode: ${!before?'ON':'OFF'}`));
 });
+await verify('Live utility editors use private prompts, persist plain text, and publish escaped copies', async () => {
+  const group = -887766;
+  const kind = 'utility_action:' + group + ':rules';
+  const msg = { from: { id: nativeOwner }, chat: { id: nativeOwner, type: 'private' }, text: "A & B's rules" };
+  assert.match((await live.renderLiveUtilityPanel(group)).text, /1\. Be respectful/);
+  await live.handleDeepP1Callback(cq(kind));
+  assert.equal(apiCalls.at(-1).m, 'editMessageText');
+  assert.equal(apiCalls.at(-1).p.text, '📜 <b>Send New Group Rules Text:</b>');
+  assert.equal(apiCalls.at(-1).p.reply_markup.inline_keyboard[0][0].callback_data, 'settings_utility:' + group);
+  assert(await live.tryConsumeDeepP1Wizard(msg));
+  await kv.delete('elisha:setlive_v1:' + group);
+  assert.equal((await live.getLiveCfg(group)).rules_text, msg.text);
+  await live.handleDeepP1Callback(cq('setlive:post_rules:' + group));
+  assert.equal(apiCalls.at(-2).p.chat_id, group);
+  assert.match(apiCalls.at(-2).p.text, /A &amp; B&#x27;s rules/);
+  assert.equal(apiCalls.at(-1).p.text, '✅ Posted to group!');
+  assert.equal(apiCalls.at(-1).p.show_alert, true);
+  await live.handleDeepP1Callback(cq(kind));
+  await live.handleDeepP1Callback(cq('settings_utility:' + group));
+  assert.equal(await live.tryConsumeDeepP1Wizard(msg), false);
+});
+
+await verify('Engagement and broadcast toggles enforce the owner lock and stay silent in the group', async () => {
+  const group = -887766;
+  memberships.set(group + ':503', { status: 'administrator', can_change_info: true });
+  const callbackIds = ['engagement_action:' + group + ':matching', 'broadcast_action:' + group + ':autotag'];
+  const at = apiCalls.length;
+  for (const data of callbackIds) {
+    await live.handleDeepP1Callback(cq(data));
+    assert.equal(apiCalls.at(-2).p.text, undefined);
+    await live.handleDeepP1Callback(cq(data, 503));
+    assert.equal(apiCalls.at(-1).p.show_alert, true);
+    assert.match(apiCalls.at(-1).p.text, /^✨ Locked!/);
+  }
+  const cfg = await live.getLiveCfg(group);
+  assert.equal(cfg.eng_matching, true);
+  assert.equal(cfg.bc_autotag, true);
+  assert(!apiCalls.slice(at).some(({ m }) => m === 'sendMessage'));
+});
+
+await verify('Native thread commands provision and list SQLite sidebar threads without duplicates', async () => {
+  const { handleThreadCommand, handleThreadCallback } = await import(entry('lib/native_threads'));
+  const msg = { chat: { type: 'private', id: 901 }, from: { id: 901 }, text: '/threads', message_id: 4 };
+  assert(await handleThreadCommand(msg));
+  assert.match(apiCalls.at(-1).p.text, /Active Sidebar Threads:<\/b> <code>4<\/code>/);
+  assert(await handleThreadCallback(callback('nmthr:sync', 901)));
+  assert.match(apiCalls.at(-1).p.text, /Synced <b>4<\/b>/);
+  assert(await handleThreadCommand({ ...msg, text: '/newthread Electrostatics & Optics' }));
+  assert.match(apiCalls.at(-1).p.text, /Electrostatics &amp; Optics/);
+  assert.equal(native.prepare('SELECT COUNT(*) AS n FROM dm_private_threads WHERE user_id=901').get().n, 5);
+  assert.equal(native.prepare("SELECT title FROM dm_private_threads WHERE user_id=901 AND thread_key='custom'").get().title, 'Electrostatics & Optics');
+});
+
+await verify('Guest mentions reply only to external group text and observe the chat cooldown', async () => {
+  const { handleGuestMention } = await import(entry('lib/native_guest'));
+  const msg = { chat: { type: 'supergroup', id: -999990 }, from: { id: 7002 }, text: 'Hi @Elisha_m_bot', message_id: 12 };
+  assert.equal(await handleGuestMention({ ...msg, text: '/settings@Elisha_m_bot' }), false);
+  assert.equal(await handleGuestMention({ ...msg, chat: { ...msg.chat, id: -887766 } }), false);
+  assert(await handleGuestMention(msg));
+  const payload = apiCalls.at(-1).p;
+  assert.equal(payload.chat_id, msg.chat.id);
+  assert.equal(payload.reply_parameters.message_id, msg.message_id);
+  assert.equal(payload.reply_markup.inline_keyboard[0][0].url, 'https://t.me/Elisha_m_bot?start=guest');
+  assert.equal(await handleGuestMention({ ...msg, from: { id: 7003 } }), false);
+});
+
+await verify('Native inline MCQs resolve callbacks and edit the inline message with source answer copy', async () => {
+  native.prepare('INSERT INTO question_bank (id, subject, chapter, question_text, option_a, option_b, option_c, option_d, correct_option, question_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .run(7700, 'Physics', 'Magnetism', 'Which law relates induced EMF to changes in magnetic flux?', 'Ohm', 'Faraday', 'Coulomb', 'Ampere', 'B', 'fixture-magnetism');
+  const { inlineAskArticle, inlineMcqArticles, handleNativeInlineCallback } = await import(entry('lib/native_inline'));
+  const [mcq] = await inlineMcqArticles('Magnetism');
+  assert.deepEqual(mcq.reply_markup.inline_keyboard[0].map((button) => button.text), ['A', 'B', 'C', 'D']);
+  assert(await handleNativeInlineCallback({ id: 'mcq', from: { id: 700 }, data: 'nminl:mcq:7700:B', inline_message_id: 'inline' }));
+  assert.equal(apiCalls.at(-2).p.text, '✅ Sahi jawab!');
+  assert.equal(apiCalls.at(-1).p.inline_message_id, 'inline');
+  assert.match(apiCalls.at(-1).p.text, /Correct! Option \(B\)/);
+  const article = await inlineAskArticle('Explain magnetic flux.');
+  assert.match(article.reply_markup.inline_keyboard[0][0].callback_data, /^nminl:ask:[a-f0-9]{8}$/);
+});
+
+await verify('Owner catalog lists and searches source pages with protected pending input', async () => {
+  const { handleGroupUiCommand, handleGroupUiCallback, consumeGroupUiInput } = await import(entry('lib/group_ui'));
+  const chat = { id: nativeOwner, type: 'private' };
+  const message = { chat, from: { id: nativeOwner }, message_id: 1 };
+  await handleGroupUiCommand(message, 'ui');
+  assert.match(apiCalls.at(-1).p.text, /Available group messages: <b>291<\/b>/);
+  await handleGroupUiCallback(callback('egui:cat:commands:0'));
+  const list = apiCalls.at(-1).p.reply_markup.inline_keyboard.flat();
+  assert.equal(list.filter((entry) => entry.callback_data.startsWith('egui:item:')).length, 20);
+  assert(list.some((entry) => entry.callback_data === 'egui:cat:commands:1'));
+  await handleGroupUiCallback(callback('egui:search'));
+  assert(await consumeGroupUiInput({ ...message, text: 'welcome.py' }));
+  assert.match(apiCalls.at(-1).p.text, /Search results/);
+  await handleGroupUiCallback(callback('egui:home', 501));
+  assert.equal(apiCalls.at(-1).p.text, 'Owner-only control');
+});
+
+await verify('Catalog live group sends observe defaults, apply SQLite overrides and reset without affecting DMs', async () => {
+  const { consumeGroupUiInput, handleGroupUiCallback, sendCatalogMessage, renderGroupUiOverride } = await import(entry('lib/group_ui'));
+  const key = 'group_5b65de22a85976bd';
+  const privateChat = { id: nativeOwner, type: 'private' };
+  const group = { id: -887766, type: 'supergroup', title: 'Settings' };
+  const msg = { chat: privateChat, from: { id: nativeOwner }, message_id: 1 };
+  await sendCatalogMessage(api, key, group, 'sendMessage', { chat_id: group.id, text: 'Welcome A & B' });
+  await handleGroupUiCallback(callback('egui:act:' + key + ':text'));
+  assert(await consumeGroupUiInput({ ...msg, text: 'Custom {{original}}' }));
+  await handleGroupUiCallback(callback('egui:act:' + key + ':buttons'));
+  assert(await consumeGroupUiInput({ ...msg, text: 'invalid' }));
+  assert.match(apiCalls.at(-1).p.text, /Use Label/);
+  assert(await consumeGroupUiInput({ ...msg, text: 'Go | https://example.com' }));
+  await sendCatalogMessage(api, key, group, 'sendMessage', { chat_id: group.id, text: 'Welcome A & B' });
+  assert.equal(apiCalls.at(-1).p.text, 'Custom Welcome A &amp; B');
+  assert.equal(apiCalls.at(-1).p.reply_markup.inline_keyboard[0][0].url, 'https://example.com');
+  await sendCatalogMessage(api, key, privateChat, 'sendMessage', { chat_id: privateChat.id, text: 'Welcome' });
+  assert.equal(apiCalls.at(-1).p.text, 'Welcome');
+  await handleGroupUiCallback(callback('egui:act:' + key + ':reset'));
+  const row = native.prepare('SELECT overrides, observed_count FROM group_ui_customizations WHERE item_key=?').get(key);
+  assert.equal(row.overrides, '{}');
+  assert.equal(row.observed_count, 2);
+  assert.equal(renderGroupUiOverride('Hi {{name}}', '<b>{{name}}</b>', '<b>A</b>'), 'Hi A');
+  assert.equal(renderGroupUiOverride('Hi {{missing}}', '', 'A'), null);
+});
+
+await verify('AutoQuiz alert timing validates custom input and keeps preferences scoped to the selected group', async () => {
+  const { parseAlertTime, handleAlertTimingCallback, consumeAlertTimingInput } = await import(entry('lib/autoquiz_alert_settings'));
+  const { loadAutoQuizConfig } = await import(entry('lib/autoquiz_daily'));
+  assert.equal(parseAlertTime('1:05 pm'), '13:05');
+  assert.equal(parseAlertTime('24:00'), null);
+  await handleAlertTimingCallback(callback('aq:alstart_custom'));
+  assert.match(apiCalls.at(-1).p.text, /SET CUSTOM 1ST ALERT START TIME/);
+  const msg = { chat: { type: 'private', id: nativeOwner }, from: { id: nativeOwner }, message_id: 1 };
+  assert(await consumeAlertTimingInput({ ...msg, text: '00:75' }));
+  assert.match(apiCalls.at(-1).p.text, /Invalid time/);
+  assert(await consumeAlertTimingInput({ ...msg, text: '7:30 AM' }));
+  await handleAlertTimingCallback(callback('aq:alint_custom'));
+  assert(await consumeAlertTimingInput({ ...msg, text: '60' }));
+  const root = await loadAutoQuizConfig();
+  assert.equal(root.groups[root.active_group_id].alert_start_time_ist, '07:30');
+  assert.equal(root.groups[root.active_group_id].alert_interval_minutes, 60);
+  assert.equal(root.groups[root.active_group_id].alert_cadence_mode, 'custom');
+});
+
 console.log(`PASS ${groups} Phase 3 group-state integration groups`);
