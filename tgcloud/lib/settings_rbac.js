@@ -8,6 +8,8 @@ export const NO_ACCESS_ALERT = "✨ Only group admins with 'Change Group Info' p
 export const STICKER_BAN_OWNER_ALERT = "✨ Only the Bot Owner can manage Sticker Ban.";
 
 const roleCache = new Map(), botCache = new Map();
+let cachedMe = null;
+async function getBotMe() { return cachedMe || (cachedMe = await api.getMe()); }
 const chars = (value, n) => Array.from(String(value)).slice(0, n).join('');
 export const normStatus = member => String(member?.status ?? member?.value ?? member ?? '').trim().toLowerCase().split('.').at(-1);
 export const isSettingsCallback = data => SETTINGS_MENU_CB_PREFIXES.some(prefix => String(data || '').startsWith(prefix));
@@ -35,7 +37,7 @@ async function botIsAdmin(groupId, force) {
   const cached = botCache.get(groupId);
   if (!force && cached && Date.now() - cached.at < 45000) return cached.value;
   try {
-    const me = await api.getMe();
+    const me = await getBotMe();
     const member = await api.getChatMember({ chat_id: groupId, user_id: me.id });
     return remember(botCache, groupId, ['administrator', 'creator', 'owner'].includes(normStatus(member)));
   } catch { return false; }
@@ -57,28 +59,43 @@ export async function getSettingsActorRole(groupId, userId, { force = false } = 
   } catch { /* Python denies access when Telegram cannot resolve a role. */ }
   return remember(roleCache, key, role);
 }
+const presentCache = new Map();
+async function botIsPresent(groupId, meId) {
+  const cached = presentCache.get(groupId);
+  if (cached && Date.now() - cached.at < 300000) return cached.value;
+  try {
+    const member = await api.getChatMember({ chat_id: groupId, user_id: meId });
+    const status = normStatus(member);
+    const ok = ['creator', 'owner', 'administrator', 'member'].includes(status) || (status === 'restricted' && Boolean(member?.is_member));
+    return remember(presentCache, groupId, ok);
+  } catch {
+    return remember(presentCache, groupId, false);
+  }
+}
+
 export async function getAccessibleSettingsGroups(userId, storedGroups) {
-  const owner = await isOwner(userId), results = [];
+  const byTitle = (a, b) => {
+    const x = String(a.title || a.name || '').toLowerCase(), y = String(b.title || b.name || '').toLowerCase();
+    return x < y ? -1 : x > y ? 1 : 0;
+  };
+  const owner = await isOwner(userId);
+  const me = owner ? await getBotMe().catch(() => null) : null;
+  const results = [];
+  const deadline = Date.now() + 1900;
   let cursor = 0;
   const checkNext = async () => {
-    while (cursor < storedGroups.length) {
+    while (cursor < storedGroups.length && Date.now() < deadline) {
       const group = storedGroups[cursor++], gid = Number(group.id || 0);
       if (!gid) continue;
       if (owner) {
-        try {
-          const me = await api.getMe();
-          const member = await api.getChatMember({ chat_id: gid, user_id: me.id });
-          const status = normStatus(member);
-          if (['creator', 'owner', 'administrator', 'member'].includes(status) || (status === 'restricted' && member.is_member)) results.push(group);
-        } catch { /* Skip inaccessible groups without deleting their records. */ }
-      } else if (await getSettingsActorRole(gid, userId)) results.push(group);
+        if (me?.id && await botIsPresent(gid, me.id)) results.push(group);
+      } else if (await getSettingsActorRole(gid, userId)) {
+        results.push(group);
+      }
     }
   };
-  await Promise.all(Array.from({ length: Math.min(6, storedGroups.length) }, checkNext));
-  return results.sort((a, b) => {
-    const x = String(a.title || a.name || '').toLowerCase(), y = String(b.title || b.name || '').toLowerCase();
-    return x < y ? -1 : x > y ? 1 : 0;
-  });
+  await Promise.all(Array.from({ length: Math.min(16, storedGroups.length) }, checkNext));
+  return results.sort(byTitle);
 }
 export async function getSettingLock(chatId, key) {
   return db.get('SELECT chat_id,setting_key,setting_label,locked_by_id,locked_by_role,locked_by_name,locked_at FROM settings_toggle_locks WHERE chat_id=:gid AND setting_key=:key', { ':gid': Number(chatId), ':key': String(key) });

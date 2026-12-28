@@ -20,7 +20,7 @@ export const users = table(
     protectedUntil: real('protected_until').notNull().default(0),
     customRole: text('custom_role').notNull().default(''),
     updatedAt: real('updated_at').notNull().default(sql`(unixepoch())`),
-    createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+    createdAt: text('created_at').notNull().default(''),
   },
   (t) => [uniqueIndex('p1_uq_users_0').on(t.id), index('idx_users_points').on(t.points)]
 );
@@ -42,7 +42,7 @@ export const groups = table('groups', {
   profileEnabled: boolean('profile_enabled').notNull().default(true),
   aiEnabled: boolean('ai_enabled').notNull().default(true),
   updatedAt: real('updated_at').notNull().default(sql`(unixepoch())`),
-  createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+  createdAt: text('created_at').notNull().default(''),
   muteUntil: text('mute_until'),
   mutedPermissions: text('muted_permissions'),
   memberIds: text('member_ids').default("[]"),
@@ -73,7 +73,7 @@ export const questionBank = table(
     questionFormat: text('question_format').notNull().default('MCQ'),
     source: text('source').notNull().default('bank'),
     questionHash: text('question_hash').notNull(),
-    createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+    createdAt: text('created_at').notNull().default(''),
   },
   (t) => [uniqueIndex('p1_uq_question_bank_0').on(t.subject,t.chapter,t.questionHash),
     index('idx_qb_subject_chapter').on(t.subject, t.chapter),
@@ -119,7 +119,7 @@ export const nightModeTopics = table(
     lastState: text('last_state').notNull().default('open'),
     updatedAt: real('updated_at').notNull().default(0),
     notificationMessageId: integer('notification_message_id'),
-    createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+    createdAt: text('created_at').notNull().default(''),
     dayNotificationMessageId: integer('day_notification_message_id'),
   },
   (t) => [primaryKey({ columns: [t.chatId, t.threadId] })]
@@ -222,7 +222,7 @@ export const chupLocks = table(
     userId: integer('user_id').notNull(),
     untilTs: real('until_ts').notNull().default(0),
     lockedBy: integer('locked_by').notNull().default(0),
-    lockedAt: text('locked_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+    lockedAt: text('locked_at').notNull().default(''),
     expiresAt: text('expires_at'),
     threadId: integer('thread_id'),
     targetName: text('target_name'),
@@ -237,7 +237,7 @@ export const approvedMembers = table(
     userId: integer('user_id').notNull(),
     addedAt: real('added_at').notNull().default(0),
     approvedBy: integer('approved_by'),
-    createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+    createdAt: text('created_at').notNull().default(''),
     quietBypass: integer('quiet_bypass').notNull().default(1),
     mediaLinks: integer('media_links').notNull().default(1),
     floodWords: integer('flood_words').notNull().default(1),
@@ -256,7 +256,7 @@ export const bannedWords = table(
     chatId: integer('chat_id').notNull(),
     word: text('word').notNull(),
     id: integer('id'),
-    createdAt: text('created_at').notNull(),
+    createdAt: text('created_at').notNull().default(''),
   },
   (t) => [uniqueIndex('p1_uq_banned_words_0').on(t.word), primaryKey({ columns: [t.chatId, t.word] })]
 );
@@ -275,8 +275,8 @@ export const allDayQuizConfigs = table('all_day_quiz_configs', {
   status: text('status').notNull().default('idle'),
   intervalMinutes: integer('interval_minutes').notNull().default(15),
   lastSentTs: real('last_sent_ts').notNull().default(0),
-  chapterPairsJson: text('chapter_pairs_json').notNull(),
-  startedAt: text('started_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+  chapterPairsJson: text('chapter_pairs_json').notNull().default('[]'),
+  startedAt: text('started_at').notNull().default(''),
   finishedAt: text('finished_at'),
   sendState: text('send_state').notNull().default("ready"),
   pendingQuestionId: integer('pending_question_id'),
@@ -294,7 +294,7 @@ export const quizPollMappings = table(
     configId: integer('config_id').notNull().default(0),
     createdAt: real('created_at').notNull().default(sql`(unixepoch())`),
     id: integer('id').primaryKey({ autoIncrement: true }),
-    quizRunId: integer('quiz_run_id').notNull(),
+    quizRunId: integer('quiz_run_id').notNull().default(0),
   },
   (t) => [index('ix_quiz_poll_mappings_quiz_run_id').on(t.quizRunId), index('ix_quiz_poll_mappings_question_id').on(t.questionId), index('idx_poll_chat').on(t.chatId), uniqueIndex('uq_quiz_poll_mappings_run_question').on(t.quizRunId, t.questionId)]
 );
@@ -416,7 +416,7 @@ export const topicAutoDeleteSettings = table(
     enabled: boolean('enabled').notNull().default(false),
     intervalMinutes: integer('interval_minutes').notNull().default(15),
     updatedAt: real('updated_at').notNull().default(0),
-    lastRunAt: text('last_run_at').notNull(),
+    lastRunAt: text('last_run_at').notNull().default(''),
   },
   (t) => [primaryKey({ columns: [t.chatId, t.threadId] })]
 );

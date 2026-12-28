@@ -1,3 +1,4 @@
+import { getSettingsActorRole } from './settings_rbac.js';
 import { db, kv, tasks } from 'sdk';
 import { api } from './tg_api.js';
 import { eq, and } from 'sdk/db';
@@ -167,7 +168,6 @@ export async function isChatAdmin(chatId, userId) {
 }
 
 export async function canManageGroupSettings(chatId, userId) {
-  const { getSettingsActorRole } = await import('./settings_rbac.js');
   return (await getSettingsActorRole(chatId, userId)) !== null;
 }
 
