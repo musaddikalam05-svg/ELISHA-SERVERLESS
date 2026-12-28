@@ -1,3 +1,4 @@
+import { protectUpdate } from '../lib/runtime_ready.js';
 import { isPowerEnabled } from '../lib/power.js';
 import { trackRaidJoins } from '../lib/moderation.js';
 import { api } from '../lib/tg_api.js';
@@ -5,7 +6,7 @@ import { escapeHtml, getGroupSetting, isOwner, notifyOwnerDm } from '../lib/conf
 import { workerDemoteBot, workerNeutralizeAdmin } from '../lib/worker_client.js';
 import { handleOwnerMuteNativeSync } from '../lib/phase8_studios.js';
 
-export default async function (cm) {
+async function handleUpdate (cm) {
   if (!await isPowerEnabled()) return;
   if (!cm || !cm.chat || !cm.new_chat_member) return;
   const chatId = cm.chat.id;
@@ -54,3 +55,5 @@ export default async function (cm) {
     );
   }
 }
+
+export default protectUpdate('chat_member', handleUpdate);

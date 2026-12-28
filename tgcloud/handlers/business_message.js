@@ -1,3 +1,6 @@
+import { protectUpdate } from '../lib/runtime_ready.js';
 import {nativeBusinessAway,cacheNativeBusinessMessage} from '../lib/native_controls.js';
 import {isPowerEnabled} from '../lib/power.js';
-export default async function(update){if(await isPowerEnabled()){await cacheNativeBusinessMessage(update);await nativeBusinessAway(update);}}
+async function handleUpdate(update){if(update.business_connection_id && update.chat?.id && update.message_id && await isPowerEnabled()){await cacheNativeBusinessMessage(update);await nativeBusinessAway(update);}}
+
+export default protectUpdate('business_message', handleUpdate);

@@ -1,9 +1,10 @@
+import { protectUpdate } from '../lib/runtime_ready.js';
 import { isPowerEnabled } from '../lib/power.js';
 import { cache } from 'sdk';
 import { api } from '../lib/tg_api.js';
 import { escapeHtml, getGroupSetting, isOwner, notifyOwnerDm, parseBoolSetting, sendTempReply } from '../lib/config.js';
 
-export default async function (mr) {
+async function handleUpdate (mr) {
   if (!await isPowerEnabled()) return;
   if (!mr || !mr.chat || !mr.user) return;
   const chatId = mr.chat.id;
@@ -28,3 +29,5 @@ export default async function (mr) {
     );
   }
 }
+
+export default protectUpdate('message_reaction', handleUpdate);

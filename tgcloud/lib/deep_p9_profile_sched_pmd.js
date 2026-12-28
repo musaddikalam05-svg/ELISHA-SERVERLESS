@@ -310,7 +310,7 @@ export async function tryConsumeDeepP9Wizard(msg) {
   }
 
   if (wiz.kind === 'sched_rename' && wiz.runId) {
-    await safeRun(db.update(allDayQuizConfigs).set({ subject: safeSlice(raw, 48) }).where(eq(allDayQuizConfigs.chatId, Number(wiz.runId))));
+    await safeRun(db.update(allDayQuizConfigs).set({ title: safeSlice(raw, 48) }).where(eq(allDayQuizConfigs.chatId, Number(wiz.runId))));
     await api.sendMessage({ chat_id: msg.chat.id, text: `✅ Renamed scheduled quiz label to <b>${escapeHtml(raw)}</b>!`, parse_mode: 'HTML' }).catch(() => {});
     return true;
   }
@@ -494,7 +494,7 @@ export async function handleDeepP9Callback(cq) {
     }).catch(() => {});
     await safeRun(
       db.insert(chupLocks)
-        .values({ chatId: st.gid, userId: st.targetId, lockedBy: uid, untilTs: until, createdAt: nowSec() })
+        .values({ chatId: st.gid, userId: st.targetId, lockedBy: uid, untilTs: until, lockedAt: new Date().toISOString() })
         .onConflictDoUpdate({ target: [chupLocks.chatId, chupLocks.userId], set: { lockedBy: uid, untilTs: until } })
     );
     await savePersonalMute(st.gid, st.targetId, { name: st.targetName, durationSec: sec, mutedByOwner: true });

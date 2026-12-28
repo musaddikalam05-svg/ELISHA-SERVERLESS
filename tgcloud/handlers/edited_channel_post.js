@@ -1,7 +1,10 @@
+import { protectUpdate } from '../lib/runtime_ready.js';
 import { isPowerEnabled } from '../lib/power.js';
 import { forwardUpdate } from '../lib/forward.js';
 
-export default async function (_payload, ctx) {
+async function handleUpdate (_payload, ctx) {
   if (!await isPowerEnabled()) return;
   await forwardUpdate(ctx);
 }
+
+export default protectUpdate('edited_channel_post', handleUpdate);

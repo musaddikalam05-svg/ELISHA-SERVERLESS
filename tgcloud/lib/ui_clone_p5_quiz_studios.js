@@ -629,25 +629,17 @@ export async function handleUiCloneP5QuizCallback(cq) {
     if (data === 'all_day_finish') cfg.sent = 0;
     await kv.set(ADPRO_CFG_KEY(uid), cfg).catch(() => {});
     if (cfg.chatId) {
-      await safeRun(
-        db.insert(allDayQuizConfigs)
-          .values({ chapterPairsJson: '[]',
-            chatId: cfg.chatId,
-            active: nextStatus === 'RUNNING',
-            intervalMinutes: Math.max(1, Math.round(cfg.intervalSec / 60)),
-            subject: cfg.subject,
-            nextRunTs: nowSec() + cfg.intervalSec,
-          })
-          .onConflictDoUpdate({
-            target: allDayQuizConfigs.chatId,
-            set: {
-              active: nextStatus === 'RUNNING',
-              intervalMinutes: Math.max(1, Math.round(cfg.intervalSec / 60)),
-              subject: cfg.subject,
-              nextRunTs: nowSec() + cfg.intervalSec,
-            },
-          })
-      );
+      const current = await db.select().from(allDayQuizConfigs).where(eq(allDayQuizConfigs.chatId, cfg.chatId)).get();
+      const patch = {
+        active: nextStatus === 'RUNNING',
+        intervalMinutes: Math.max(1, Math.round(cfg.intervalSec / 60)),
+        subjectsJson: JSON.stringify(cfg.subject && cfg.subject !== 'All' ? [cfg.subject] : []),
+        lastSentTs: nowSec(),
+      };
+      if (current) await db.update(allDayQuizConfigs).set(patch).where(eq(allDayQuizConfigs.id, current.id)).run();
+      else if (patch.active) await db.insert(allDayQuizConfigs).values({
+        ...patch, chatId: cfg.chatId, ownerId: uid, chapterPairsJson: '[]',
+      }).run();
     }
     await api.answerCallbackQuery({ callback_query_id: cq.id, text: `All-Day Quiz → ${nextStatus}` }).catch(() => {});
     await edit(await renderExactAllDayControlCenter(uid));

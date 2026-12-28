@@ -1,3 +1,6 @@
+import { protectUpdate } from '../lib/runtime_ready.js';
 import {recordNativeBusinessConnection} from '../lib/native_controls.js';
 import {isPowerEnabled} from '../lib/power.js';
-export default async function(update){if(await isPowerEnabled())await recordNativeBusinessConnection(update);}
+async function handleUpdate(update){if(update.id && update.user?.id && await isPowerEnabled())await recordNativeBusinessConnection(update);}
+
+export default protectUpdate('business_connection', handleUpdate);

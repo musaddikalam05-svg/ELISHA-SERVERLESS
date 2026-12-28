@@ -1,3 +1,4 @@
+import { protectUpdate } from '../lib/runtime_ready.js';
 import { isPowerEnabled } from '../lib/power.js';
 import { db } from 'sdk';
 import { api } from '../lib/tg_api.js';
@@ -16,13 +17,13 @@ async function alertOwner(mcm, event, details = []) {
       `🔔 <b>ELISHA · ${event}</b>`,
       `📌 Group: ${escapeHtml(chat.title || 'Group')} (<code>${chat.id}</code>)`,
       `👤 By: ${actor}`,
-      `Status: ${escapeHtml(before.status)} → ${escapeHtml(after.status)}`,
+      `Status: ${escapeHtml(before?.status)} → ${escapeHtml(after.status)}`,
       ...details,
     ].join('\n'),
   }).catch(() => {});
 }
 
-export default async function (mcm) {
+async function handleUpdate (mcm) {
   if (!await isPowerEnabled()) return;
   if (!mcm?.chat || !mcm.new_chat_member?.status) return;
   const c = mcm.chat;
@@ -38,7 +39,7 @@ export default async function (mcm) {
 
   if (wasIn && (status === 'left' || status === 'kicked')) {
     // leaveChat also emits my_chat_member. Only report external removals.
-    const botId = mcm.new_chat_member.user?.id || mcm.old_chat_member.user?.id;
+    const botId = mcm.new_chat_member.user?.id || mcm.old_chat_member?.user?.id;
     if (!botId || actor?.id !== botId) {
       await alertOwner(mcm, status === 'kicked' ? 'KICKED FROM GROUP' : 'REMOVED FROM GROUP');
     }
@@ -121,3 +122,5 @@ export default async function (mcm) {
     );
   }
 }
+
+export default protectUpdate('my_chat_member', handleUpdate);

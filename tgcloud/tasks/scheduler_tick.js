@@ -1,3 +1,4 @@
+import { isRuntimeReady } from '../lib/runtime_ready.js';
 import { isPowerEnabled } from '../lib/power.js';
 import { db, kv } from 'sdk';
 import { api } from '../lib/tg_api.js';
@@ -44,7 +45,7 @@ async function sweepTopicAutoDelete() {
 }
 
 export default async function () {
-  if (!await isPowerEnabled()) return;
+  if (!await isPowerEnabled() || !await isRuntimeReady()) return;
   const jobs = { tickScheduledModes, tickGroupEngagement, tickAllDayQuizzes, sweepTopicAutoDelete,
     tickVideoStoryAutoBroadcast, tickDailyAutoQuiz, tickScheduledQuizAlerts, tickDailyCountdown,
     tickDripPractice, tickShayariTopics, tickYakeenAnnouncement, runBanListAutoclean };

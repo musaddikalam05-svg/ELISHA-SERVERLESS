@@ -1,3 +1,4 @@
+import { isRuntimeReady, logRuntimeFailure } from '../lib/runtime_ready.js';
 import { isPowerEnabled } from '../lib/power.js';
 import { importLegacyUsers } from '../lib/legacy_import.js';
 import { studyPdfResult } from '../lib/study_pdf.js';
@@ -320,19 +321,21 @@ async function getOrCreateDailyQotd(ist) {
   return qotd;
 }
 
-export default async function (input, ctx) {
-  if (!await isPowerEnabled()) return {ok:false,error:'Bot power is OFF.'};
+async function dispatchApi(input, ctx) {
   const tgUser = ctx?.initData?.user;
-  if (!Number.isSafeInteger(Number(tgUser?.id)) || Number(tgUser.id) <= 0) {
+  if (!Number.isSafeInteger(tgUser?.id) || tgUser.id <= 0) {
     throw new EndpointError('Invalid Telegram Mini App session', { code: 'UNAUTHORIZED' });
   }
-  const uid = Number(tgUser.id);
+  if (!await isPowerEnabled()) return { ok: false, error: 'Bot power is OFF.' };
+  if (!await isRuntimeReady()) throw new EndpointError('ELISHA is starting up. Try again shortly.', { code: 'SERVICE_NOT_READY' });
+  const uid = tgUser.id;
   const owner = uid === PRIMARY_OWNER_ID;
   const route = String(input?.route || '').replace(/\?.*$/, '');
   const method = String(input?.method || 'GET').toUpperCase();
   const action = route ? '' : String(input?.action || '');
-  const body = (input?.body && typeof input.body === 'object' ? input.body : input) || {};
-  const query = (input?.query && typeof input.query === 'object' ? input.query : {}) || {};
+  const isRecord = value => value && typeof value === 'object' && !Array.isArray(value);
+  const body = isRecord(input?.body) ? input.body : isRecord(input) ? input : {};
+  const query = isRecord(input?.query) ? input.query : {};
 
   if (!owner && (route.startsWith('/api/owner/') || route === '/api/autoquiz' ||
       route.startsWith('/api/v53/notifications/news') || route === '/api/v24/pay/owner_tap')) {
@@ -1303,4 +1306,14 @@ export default async function (input, ctx) {
   if (stuRes) return stuRes;
 
   return { ok: false, error: 'Unknown route or missing required parameters.' };
+}
+
+export default async function (input, ctx) {
+  try {
+    return await dispatchApi(input, ctx);
+  } catch (error) {
+    if (error instanceof EndpointError) throw error;
+    logRuntimeFailure('Mini App endpoint', error);
+    throw new EndpointError('This request could not be completed. Try again shortly.', { code: 'REQUEST_FAILED' });
+  }
 }

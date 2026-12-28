@@ -1,3 +1,4 @@
+import { markStarsInvoicePaid, matchStarsPayment } from './miniapp_stars.js';
 import { db, kv } from 'sdk';
 import { api } from './tg_api.js';
 import { eq } from 'sdk/db';
@@ -49,26 +50,21 @@ export async function syncBotMenuButton(url) {
 export async function handleSuccessfulStarsPayment(msg) {
   const sp = msg?.successful_payment;
   const uid = msg?.from?.id || 0;
-  if (!sp || !uid) return false;
-  const payload = String(sp.invoice_payload || '');
-  const stars = Number(sp.total_amount || 0);
+  if (!sp) return false;
+  const invoice = await matchStarsPayment(sp, uid, false);
+  if (!invoice || invoice.paid_at != null) return true;
+  const payload = sp.invoice_payload;
+  const stars = sp.total_amount;
   const name = escapeHtml(safeSlice(msg.from?.first_name || 'Scholar', 40));
 
-  await safeRun(
-    db.insert(miniappUsers)
-      .values({
-        userId: uid,
-        username: msg.from?.username || '',
-        firstName: msg.from?.first_name || 'Scholar',
-        lastName: msg.from?.last_name || '',
-        hasPass: true,
-        updatedAt: nowSec(),
-      })
-      .onConflictDoUpdate({
-        target: miniappUsers.userId,
-        set: { hasPass: true, updatedAt: nowSec() },
-      })
-  );
+  // Write access before marking the invoice paid so a repeated delivery can
+  // safely finish the grant after a failed SQLite request.
+  await db.insert(miniappUsers)
+    .values({ userId: uid, username: msg.from?.username || '', firstName: msg.from?.first_name || 'Scholar',
+      lastName: msg.from?.last_name || '', hasPass: true, updatedAt: nowSec() })
+    .onConflictDoUpdate({ target: miniappUsers.userId, set: { hasPass: true, updatedAt: nowSec() } })
+    .run();
+  if (!await markStarsInvoicePaid(payload)) return true;
 
   await api.sendMessage({
     chat_id: msg.chat.id,

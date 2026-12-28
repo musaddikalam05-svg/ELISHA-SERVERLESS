@@ -1,3 +1,4 @@
+import { createStarsInvoice } from './miniapp_stars.js';
 import { db, kv } from 'sdk';
 import { api } from './tg_api.js';
 import { eq, and, desc } from 'sdk/db';
@@ -590,20 +591,8 @@ export async function handleStudentExtraRoute({ route, method, body, query, uid,
     return target.error ? target : { ok: true, ...cfg, config: cfg, checkout: target };
   }
   if (route === '/api/payments/stars_invoice') {
-    const title = String(body.item_title || 'ELISHA Scholar Pass').slice(0, 32);
-    const stars = Math.max(1, Number(body.stars || body.price_stars || 35));
-    try {
-      const invUrl = await api.createInvoiceLink({
-        title,
-        description: `Unlock ${title} on ELISHA Academy Pro`,
-        payload: `pass:${uid}:${body.target_id || 'monthly'}`,
-        currency: 'XTR',
-        prices: [{ label: title, amount: stars }],
-      });
-      return { ok: true, invoice_url: invUrl, stars, message: 'Invoice ready.' };
-    } catch (e) {
-      return { ok: false, error: e?.message || 'Stars invoice unavailable right now.' };
-    }
+    if (method !== 'POST') return { ok: false, error: 'POST required.' };
+    return createStarsInvoice(uid, body);
   }
   if (route === '/api/payments/upi_submit' || route === '/api/v24/pay/create_order' || route === '/api/v24/pay/auto_confirm' || route === '/api/v24/pay/razorpay_verify') {
     const orders = (await kv.get('elisha:v24_pay_orders').catch(() => null)) || [];

@@ -12,6 +12,6 @@
     "webhook": "tgcloud webhook"
   },
   "devDependencies": {
-    "@tgcloud/cli": "latest"
+    "@tgcloud/cli": "0.3.0"
   }
 }

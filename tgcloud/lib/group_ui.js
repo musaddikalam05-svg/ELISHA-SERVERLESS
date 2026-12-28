@@ -1,3 +1,5 @@
+import { utf8 } from './utf8.js';
+
 import { api, db, kv } from 'sdk';
 import { escapeHtml, isOwner, safeSlice } from './config.js';
 import { groupUiCatalog } from './group_ui_catalog.js';
@@ -54,9 +56,8 @@ export function parseGroupUiButtons(text) {
     const result = { text: safeSlice(label, 64) };
     if (target.startsWith('callback:')) {
       let data = '';
-      const encoder = new TextEncoder();
       for (const ch of target.slice(9)) {
-        if (encoder.encode(data + ch).length > 64) break;
+        if (utf8(data + ch).length > 64) break;
         data += ch;
       }
       if (!data) throw new Error('Button target must be https://, http:// or callback:DATA');

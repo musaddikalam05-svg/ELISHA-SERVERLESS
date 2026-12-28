@@ -1,3 +1,4 @@
+import { isRuntimeReady, protectUpdate } from '../lib/runtime_ready.js';
 import { consumeAlertTimingInput } from '../lib/autoquiz_alert_settings.js';
 import { consumeGroupUiInput, getPrivateStartUi, handleGroupUiCommand, sendCatalogMessage } from '../lib/group_ui.js';
 import { handleThreadCommand, handleThreadMessage } from '../lib/native_threads.js';
@@ -261,7 +262,7 @@ const SHAYARIS = [
 async function upsertUserAndGroup(msg) {
   const u = msg.from;
   const ts = nowSec();
-  if (u && u.id && !u.is_bot) {
+  if (u && u.id && !u.is_bot && !msg.sender_chat) {
     await safeRun(
       db.run(
         `INSERT INTO users (id, username, first_name, last_name, updated_at)
@@ -295,11 +296,15 @@ async function upsertUserAndGroup(msg) {
   }
 }
 
-export default async function (msg) {
+async function handleUpdate (msg) {
   if (await handlePowerCommand(msg)) return;
-  if (!await isPowerEnabled()) return;
-  if (!msg || !msg.chat) return;
-  if (await handleNativeBotTraffic(msg)) return;
+  if (!['private', 'group', 'supergroup'].includes(msg.chat?.type) || !Number.isSafeInteger(msg.chat.id)) return;
+  if (msg.successful_payment) {
+    if (await isRuntimeReady()) await handleSuccessfulStarsPayment(msg);
+    return;
+  }
+  if (!await isPowerEnabled() || !await isRuntimeReady()) return;
+  if (!msg.sender_chat && await handleNativeBotTraffic(msg)) return;
   const chatId = msg.chat.id;
   const isPrivate = msg.chat.type === 'private';
   const threadId = msg.message_thread_id || 0;
@@ -687,10 +692,14 @@ export default async function (msg) {
       return;
     }
 
-    if (cmd === 'setworker' && owner) {
+    if (cmd === 'setworker' && owner && isPrivate && chatId === userId) {
       const parts = arg.split(/\s+/).filter(Boolean);
       if (!parts.length) {
         await api.sendMessage({ chat_id: chatId, text: 'Usage: <code>/setworker https://your-railway.up.railway.app YOUR_SECRET</code>', parse_mode: 'HTML' });
+        return;
+      }
+      if (!/^https:\/\/[^/\s?#@]+(?:\/[^\s?#]*)?$/i.test(parts[0])) {
+        await api.sendMessage({ chat_id: chatId, text: 'Use an HTTPS worker URL.' });
         return;
       }
       await setWorkerConfig(parts[0], parts[1] || '');
@@ -705,13 +714,13 @@ export default async function (msg) {
       return;
     }
 
-    if (cmd === 'worker' && owner) {
+    if (cmd === 'worker' && owner && isPrivate && chatId === userId) {
       const ping = await workerPing();
       await api.sendMessage({ chat_id: chatId, text: `🚂 <b>RAILWAY 5% TELETHON WORKER</b>\n<pre>${escapeHtml(JSON.stringify(ping, null, 2))}</pre>`, parse_mode: 'HTML' });
       return;
     }
 
-    if (cmd === 'setenv' && owner && isPrivate) {
+    if (cmd === 'setenv' && owner && isPrivate && chatId === userId) {
       const eqIdx = arg.indexOf('=');
       if (eqIdx <= 0) {
         await api.sendMessage({ chat_id: chatId, text: 'Usage: <code>/setenv GROQ_API_KEY=gsk_...</code>', parse_mode: 'HTML' });
@@ -2108,3 +2117,5 @@ export default async function (msg) {
     }
   }
 }
+
+export default protectUpdate('message', handleUpdate, undefined, false);

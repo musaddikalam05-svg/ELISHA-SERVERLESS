@@ -1518,3 +1518,12 @@ export const phase4SmartMutes = table('phase4_smart_mutes', {
   userId: integer('user_id').notNull(),
   expiresAt: integer('expires_at').notNull(),
 }, (t) => [primaryKey({ columns: [t.chatId, t.userId] })]);
+
+export const miniappStarInvoices = table('miniapp_star_invoices', {
+  payload: text('payload').primaryKey(),
+  userId: integer('user_id').notNull(),
+  stars: integer('stars').notNull(),
+  createdAt: integer('created_at').notNull(),
+  checkoutQueryId: text('checkout_query_id'),
+  paidAt: integer('paid_at'),
+});

@@ -117,7 +117,10 @@ export async function collectLiveMenuSnapshot() {
   const activePromos = promoRows.filter((p) => p.enabled).length;
   const aiKeyCount = new Set(envMap.flatMap(raw => String(raw || '').trim().split(/[\s,;]+/).map(key => key.replace(/^['"]+|['"]+$/g, '')).filter(Boolean))).size;
   const [taps, upcoming] = await Promise.all([
-    db.get('SELECT COUNT(*) AS n FROM clicks').catch(() => ({ n: 0 })),
+    // Earlier deployments may have imported the legacy Promo Hub table.
+    db.get("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='clicks'").then(
+      present => present ? db.get('SELECT COUNT(*) AS n FROM clicks') : { n: 0 },
+    ).catch(() => ({ n: 0 })),
     db.all("SELECT 'Scheduled Quiz' AS title, scheduled_at AS at FROM quiz_runs WHERE LOWER(status) IN ('scheduled','pending') ORDER BY scheduled_at ASC LIMIT 5").catch(() => []),
   ]);
   const ist = getIstParts();

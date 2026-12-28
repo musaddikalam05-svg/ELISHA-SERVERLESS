@@ -2,52 +2,8 @@ import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import { deflateSync } from 'node:zlib';
-import {DatabaseSync} from 'node:sqlite';
-const native = new DatabaseSync(':memory:');
-const tables=[];
-const valueSql=v=>v && typeof v==='object' && v.sql!==undefined?v.sql:v===null?'NULL':typeof v==='boolean'?String(Number(v)):typeof v==='number'?String(v):"'"+String(v).replaceAll("'","''")+"'";
-const column=(type,name)=>({name,type,flags:{},notNull(){this.flags.notnull=true;return this;},primaryKey(opts){this.flags.pk=true;this.flags.auto=!!opts?.autoIncrement;return this;},unique(){this.flags.unique=true;return this;},constraint(v){this.flags.constraint=v;return this;},default(v){this.flags.default=v;return this;}});
-const dsl={
- integer:n=>column('INTEGER',n),text:n=>column('TEXT',n),real:n=>column('REAL',n),boolean:n=>column('INTEGER',n),json:n=>column('TEXT',n),
- sql:(strings,...values)=>({sql:strings.reduce((s,x,i)=>s+(i?valueSql(values[i-1]):'')+x,'')}),
- primaryKey:({columns})=>({pk:columns}),
- index:name=>({on:(...columns)=>({name,columns})}),
- uniqueIndex:name=>({on:(...columns)=>({name,columns,unique:true})}),
- desc:c=>c,asc:c=>c,lt:(c,v)=>({c,v}),eq:(c,v)=>({c,v}),and:(...preds)=>preds
-};
-dsl.table=(name,cols,build)=>{
- const constraints=build?build(cols):[];
- const list=Array.isArray(constraints)?constraints:Object.values(constraints);
- const columns=Object.values(cols).map(c=>'"'+c.name+'" '+c.type+(c.flags.pk?' PRIMARY KEY'+(c.flags.auto?' AUTOINCREMENT':''):'')+(c.flags.notnull?' NOT NULL':'')+(c.flags.unique?' UNIQUE':'')+(Object.hasOwn(c.flags,'default')?' DEFAULT '+valueSql(c.flags.default):''));
- for(const c of list)if(c.pk)columns.push('PRIMARY KEY('+c.pk.map(x=>'"'+x.name+'"').join(',')+')');
- native.exec('CREATE TABLE "'+name+'" ('+columns.join(',')+')');
- for(const idx of list)if(idx.columns)native.exec('CREATE '+(idx.unique?'UNIQUE ':'')+'INDEX "'+idx.name+'" ON "'+name+'" ('+idx.columns.map(c=>'"'+c.name+'"').join(',')+')');
- tables.push({name,cols});
- return {tableName:name,...cols};
-};
-const clean=bindings=>Object.fromEntries(Object.entries(bindings || {}).map(([k,v])=>[k.replace(/^:/,''),typeof v === 'boolean' ? Number(v) : v]));
-const db={
- async all(query,bindings){return native.prepare(query).all(clean(bindings));},
- async get(query,bindings){return native.prepare(query).get(clean(bindings)) || null;},
- async run(query,bindings){const s=native.prepare(query);if(/RETURNING/i.test(query)){const rows=s.all(clean(bindings));return {rows,rowsAffected:rows.length};}const result=s.run(clean(bindings));return {rows:[],rowsAffected:result.changes};},
- select(){let table,pred;const run=()=>{
-  const items=pred?(Array.isArray(pred)?pred.flat(Infinity):[pred]):[];
-  const fields=Object.entries(table).filter(([k,c])=>k!=='tableName'&&c?.name).map(([key,c])=>'"'+c.name+'" AS "'+key+'"').join(',');
-  const sql='SELECT '+fields+' FROM '+table.tableName+(items.length?' WHERE '+items.map((p,i)=>'"'+p.c.name+'"=:v'+i).join(' AND '):'');
-  const bind=Object.fromEntries(items.map((p,i)=>[':v'+i,p.v]));return db.all(sql,bind);
- };return {from(t){table=t;return this},where(p){pred=p;return this},async get(){return (await run())[0]||null;},async all(){return run();}};}
-
- ,insert(table){let data,conflict;return {
-  values(value){data=value;return this},onConflictDoUpdate(value){conflict=value;return this},
-  async run(){
-   const entries=Object.entries(data),params=Object.fromEntries(entries.map(([key,value],i)=>[':v'+i,value]));
-   const columns=entries.map(([key])=>'"'+table[key].name+'"').join(','),values=entries.map((_,i)=>':v'+i).join(',');
-   let sql='INSERT INTO '+table.tableName+' ('+columns+') VALUES ('+values+')';
-   if(conflict){const target=(Array.isArray(conflict.target)?conflict.target:[conflict.target]).map(c=>'"'+c.name+'"').join(',');const sets=Object.entries(conflict.set).map(([key,value],i)=>{params[':s'+i]=value;return '"'+table[key].name+'"=:s'+i});sql+=' ON CONFLICT('+target+') DO UPDATE SET '+sets.join(',');}
-   return db.run(sql,params);
-  }
- };}
-};
+import { createSqliteSdk } from './helpers/serverless-sqlite.mjs';
+const { native, db, dsl } = createSqliteSdk();
 const values=new Map(),apiCalls=[];
 const kv={async get(k){return structuredClone(values.get(k)??null)},async set(k,v){values.set(k,structuredClone(v));},async add(k,v){if(values.has(k))return false;values.set(k,v);return true;},async delete(k){values.delete(k);}};
 const memberships=new Map();

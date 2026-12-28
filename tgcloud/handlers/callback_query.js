@@ -1,3 +1,4 @@
+import { protectUpdate } from '../lib/runtime_ready.js';
 import { handleInlinePrivacyCallback } from '../lib/native_inline_privacy.js';
 import { handleAlertTimingCallback } from '../lib/autoquiz_alert_settings.js';
 import { handleGroupUiCallback } from '../lib/group_ui.js';
@@ -153,15 +154,25 @@ const CYCLE_TABLES = {
   adult_media_action: ['delete', 'mute', 'ban'],
 };
 
-export default async function (cq) {
+async function handleUpdate (cq) {
   if (!await isPowerEnabled()) return;
-  if (!cq || !cq.data) return;
-  if (await handleStudyPdfCallback(cq)) return;
-  const data = String(cq.data);
+  if (typeof cq.id !== 'string' || !cq.from?.id) return;
+  if (typeof cq.data !== 'string' || !cq.data) { await acknowledge(cq); return; }
+  const data = cq.data;
   const uid = cq.from?.id || 0;
   const owner = await isOwner(uid);
 
-  if (await isSilentlyBlocked(uid)) return;
+  if (await isSilentlyBlocked(uid)) { await acknowledge(cq); return; }
+  if (cq.inline_message_id) {
+    if (await handleNativeInlineCallback(cq) || await handleInlinePrivacyCallback(cq)) return;
+    await acknowledge(cq);
+    return;
+  }
+  if (!cq.message?.chat?.id || !cq.message.message_id || cq.message.date === 0) {
+    await acknowledge(cq);
+    return;
+  }
+  if (await handleStudyPdfCallback(cq)) return;
   if (await handleNativeControlCallback(cq)) return;
   if (await handleGroupUiCallback(cq)) return;
   if (await handleCustomizerPopup(cq)) return;
@@ -879,5 +890,13 @@ export default async function (cq) {
     const cid = Number(parts[2]);
     const res = await workerScanDeleted(cid, false);
     await api.answerCallbackQuery({ callback_query_id: cq.id, text: res.ok ? `Found ${res.found} deleted accounts` : (res.error || 'Worker offline'), show_alert: true }).catch(() => {});
+    return;
   }
+  await acknowledge(cq);
 }
+
+async function acknowledge(cq) {
+  if (cq.id) await api.answerCallbackQuery({ callback_query_id: cq.id }).catch(() => {});
+}
+
+export default protectUpdate('callback_query', handleUpdate, acknowledge);

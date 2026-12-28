@@ -81,65 +81,46 @@
     });
   }
 
+  function callServerless(tg, payload) {
+    return new Promise(function(resolve, reject) {
+      var timer = setTimeout(function() { reject(new Error('ELISHA took too long to respond.')); }, 20000);
+      function complete(err, result) {
+        clearTimeout(timer);
+        if (err) reject(err);
+        else resolve(result);
+      }
+      try { tg.Serverless.call('api', payload, complete); }
+      catch (err) { complete(err); }
+    });
+  }
+
   window.fetch = async function(input, init) {
-    var url = typeof input === 'string' ? input : (input && input.url) || '';
-    var origin = (window.location && window.location.origin) || '';
-    if (origin && url.indexOf(origin + '/api/') === 0) {
-      url = url.slice(origin.length);
-    }
-    if (url.indexOf('/api/v56/vault/catalog') === 0) {
-      return origFetch('./vault_catalog.json');
-    }
-    if (url.indexOf('/api/') === 0 && url.indexOf('/api/api') !== 0) {
-      var qIdx = url.indexOf('?');
-      var route = qIdx >= 0 ? url.slice(0, qIdx) : url;
-      var query = {};
-      if (qIdx >= 0) {
-        try { new URLSearchParams(url.slice(qIdx + 1)).forEach(function(v, k){ query[k] = v; }); } catch(_) {}
-      }
-      var body = init && init.body instanceof FormData ? await formPayload(init.body,route) : {};
-      if (init && init.body && typeof init.body === 'string') {
-        try { body = JSON.parse(init.body); } catch(_) {}
-      }
+    var url = typeof input === 'string' ? input : (input && (input.url || input.href)) || '';
+    var origin = window.location.origin;
+    if (origin && url.indexOf(origin + '/api/') === 0) url = url.slice(origin.length);
+    if (url.indexOf('/api/') === 0) {
+      var segments = new URL(url, origin);
+      var route = segments.pathname;
+      if (route === '/api/v56/vault/catalog') return origFetch('./vault_catalog.json');
       var tg = window.Telegram && window.Telegram.WebApp;
-      var payloadObj = { route: route, method: (init && init.method) || 'GET', query: query, body: body };
-
-      if (tg && tg.Serverless && typeof tg.Serverless.call === 'function') {
-        return new Promise(function(resolve) {
-          tg.Serverless.call('api', payloadObj, function(err, res) {
-            if (err) {
-              resolve(new Response(JSON.stringify({ ok: false, error: err.message || 'Serverless call failed' }), {
-                status: 400, headers: { 'Content-Type': 'application/json' }
-              }));
-              return;
-            }
-            var data = res || { ok: false, error: 'Empty server response.' };
-            if (data && data.ok === true && data.result && typeof data.result === 'object' && Object.keys(data).length === 2) {
-              data = data.result;
-            }
-            resolve(apiResponse(route, data, 200));
-          });
-        });
+      if (!tg || !tg.Serverless || typeof tg.Serverless.call !== 'function') {
+        return apiResponse(route, { ok: false, error: 'Open ELISHA from inside Telegram.' }, 503);
       }
-
-      var initData = (tg && tg.initData) || '';
-      return origFetch('/api/api', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Telegram-Init-Data': initData
-        },
-        body: JSON.stringify(payloadObj)
-      }).then(function(resp) {
-        return resp.text().then(function(txt) {
-          var parsed = {};
-          try { parsed = txt ? JSON.parse(txt) : {}; } catch(_) { parsed = { ok: false, error: txt }; }
-          if (parsed && parsed.ok === true && parsed.result && typeof parsed.result === 'object' && Object.keys(parsed).length === 2) {
-            parsed = parsed.result;
-          }
-          return apiResponse(route, parsed, resp.status);
-        });
-      });
+      try {
+        var method = String(init && init.method || input && input.method || 'GET').toUpperCase();
+        var source = init && init.body;
+        if (source == null && input instanceof Request && !['GET', 'HEAD'].includes(method)) {
+          source = input.headers.get('Content-Type')?.startsWith('multipart/form-data')
+            ? await input.clone().formData() : await input.clone().text();
+        }
+        var body = source instanceof FormData ? await formPayload(source, route) : typeof source === 'string' && source ? JSON.parse(source) : {};
+        var payload = { route: route, method: method, query: Object.fromEntries(segments.searchParams), body: body };
+        var data = await callServerless(tg, payload);
+        if (data && data.ok === true && data.result && typeof data.result === 'object' && Object.keys(data).length === 2) data = data.result;
+        return await apiResponse(route, data || { ok: false, error: 'Empty server response.' }, 200);
+      } catch (err) {
+        return apiResponse(route, { ok: false, error: err && err.message || 'Serverless call failed.' }, 400);
+      }
     }
     return origFetch(input, init);
   };

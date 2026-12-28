@@ -3,8 +3,8 @@ import { api } from './tg_api.js';
 import { eq, and } from 'sdk/db';
 import { advancedGroupSettings, kvStore } from '../schema.js';
 
-export const DEFAULT_OWNER_IDS = [8949872235, 8735384132];
 export const PRIMARY_OWNER_ID = 8949872235;
+export const DEFAULT_OWNER_IDS = Object.freeze([PRIMARY_OWNER_ID]);
 export const ENGINE_VERSION = 'v125-elisha-exact-parity';
 const ENV_KV_KEY = 'elisha:env_map';
 
@@ -127,23 +127,15 @@ export async function getEnv(key, fallback = '') {
   return v != null && String(v).trim() !== '' ? String(v).trim() : fallback;
 }
 
-function parseOwnerList(value) {
-  if (Array.isArray(value)) return value.flatMap(parseOwnerList);
-  return String(value ?? '').split(/[;, ]+/).filter(x => /^\d+$/.test(x)).map(Number).filter(Number.isSafeInteger);
-}
-
 export async function getOwnerIds() {
-  // Serverless configuration replaces Python's live .env file.
-  const env = await getEnvMap();
-  const ids = [...new Set(['OWNER_ID','ELISHA_OWNER_ID','OWNER_IDS','ELISHA_OWNER_IDS'].flatMap(key => parseOwnerList(env[key])))];
-  return ids.length ? ids : [...DEFAULT_OWNER_IDS];
+  return [...DEFAULT_OWNER_IDS];
 }
 
 function ownerInteger(value) {
   if (typeof value === 'boolean' || value == null || !['string','number','bigint'].includes(typeof value)) return null;
   if (typeof value === 'string' && !/^[+-]?\d+$/.test(value.trim())) return null;
   const n = Number(value);
-  return Number.isFinite(n) && Number.isSafeInteger(Math.trunc(n)) ? Math.trunc(n) : null;
+  return Number.isFinite(n) && Number.isSafeInteger(n) ? n : null;
 }
 
 export async function isOwner(userId) {
@@ -152,7 +144,7 @@ export async function isOwner(userId) {
 }
 
 export async function getPrimaryOwnerId() {
-  return (await getOwnerIds())[0];
+  return PRIMARY_OWNER_ID;
 }
 
 export async function isSameOrOwner(value, target) {

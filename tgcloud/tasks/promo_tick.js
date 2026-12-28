@@ -1,3 +1,4 @@
+import { isRuntimeReady } from '../lib/runtime_ready.js';
 import { isPowerEnabled } from '../lib/power.js';
 import { db, kv } from 'sdk';
 import { api } from '../lib/tg_api.js';
@@ -53,7 +54,7 @@ async function runCampaign(c, now) {
 }
 
 export default async function () {
-  if (!await isPowerEnabled()) return;
+  if (!await isPowerEnabled() || !await isRuntimeReady()) return;
   const now = nowSec();
   const list = await db.select().from(promoCampaigns).where(eq(promoCampaigns.enabled, true)).all();
   const failed = [];

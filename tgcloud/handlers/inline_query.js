@@ -1,3 +1,4 @@
+import { protectUpdate } from '../lib/runtime_ready.js';
 import { inlineSeriesArticle } from '../lib/native_inline_series.js';
 import { inlinePrivacyArticles } from '../lib/native_inline_privacy.js';
 import { getModeBool } from '../lib/native_modes_settings.js';
@@ -20,10 +21,11 @@ function plannerArticle() {
   };
 }
 
-export default async function (iq) {
+async function handleUpdate (iq) {
   if (!await isPowerEnabled()) return;
   if (!await getModeBool('inline_mode')) return;
-  if (!iq || !iq.id) return;
+  if (typeof iq.id !== 'string') return;
+  if (!iq.from?.id) { await emptyInline(iq); return; }
   const q = String(iq.query || '').trim();
   const uid = iq.from?.id || 0;
   if (await isSilentlyBlocked(uid)) return;
@@ -88,3 +90,9 @@ export default async function (iq) {
     inline_query_id: iq.id, results: cards, cache_time: 2, is_personal: true,
   }).catch(() => {});
 }
+
+async function emptyInline(iq) {
+  if (iq.id) await api.answerInlineQuery({ inline_query_id: iq.id, results: [], cache_time: 0, is_personal: true }).catch(() => {});
+}
+
+export default protectUpdate('inline_query', handleUpdate, emptyInline);
