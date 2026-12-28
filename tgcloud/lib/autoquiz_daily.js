@@ -1,7 +1,7 @@
 import { kv } from 'sdk';
 import { api } from './tg_api.js';
 import { escapeHtml, getIstParts } from './config.js';
-import { quizTimeToday, tickAutoQuizAlert } from './quiz_alert_delivery.js';
+import { quizTimeToday, refreshAutoQuizAlert, tickAutoQuizAlert } from './quiz_alert_delivery.js';
 import { pickRandomQuestion, sendQuestionPoll } from './quiz_engine.js';
 
 const SEED_AUTOQUIZ = {"global_enabled": true, "active_group_id": "-1004424008724", "groups": {"-1004330276886": {"chat_id": -1004330276886, "group_title": "✨ 𝚃𝙷𝙴 𝚂𝙲𝙷𝙾𝙻𝙰𝚁'𝚂 𝚁𝙴𝙰𝙻𝙼 👑", "thread_id": 4, "enabled": false, "time_ist": "10:52", "question_count": 5, "seconds_per_question": 10, "generation_lead_minutes": 45, "schedule": {"MON": {"items": [{"subject": "Physics", "chapter": "System of Particles and Rotational Motion"}]}, "TUE": {"items": [{"subject": "Physical Chemistry", "chapter": "Some Basic Concepts of Chemistry"}, {"subject": "Inorganic Chemistry", "chapter": "Periodic Classification of Elements"}, {"subject": "Inorganic Chemistry", "chapter": "Chemical Bonding and Molecular Structure"}, {"subject": "Physical Chemistry", "chapter": "Electrochemistry"}]}, "WED": {"items": [{"subject": "Botany", "chapter": "The Living World"}, {"subject": "Botany", "chapter": "Cell: The Unit of Life"}, {"subject": "Botany", "chapter": "Plant Kingdom"}, {"subject": "Botany", "chapter": "Biological Classification"}]}, "THU": {"items": []}, "FRI": {"items": [{"subject": "Botany", "chapter": "The Living World"}, {"subject": "Botany", "chapter": "Biological Classification"}, {"subject": "Botany", "chapter": "Cell Cycle and Cell Division"}, {"subject": "Botany", "chapter": "Plant Kingdom"}]}, "SAT": {"items": [{"subject": "Physics", "chapter": "System of Particles and Rotational Motion"}, {"subject": "Physical Chemistry", "chapter": "Some Basic Concepts of Chemistry"}, {"subject": "Inorganic Chemistry", "chapter": "Periodic Classification of Elements"}, {"subject": "Botany", "chapter": "The Living World"}, {"subject": "Botany", "chapter": "Biological Classification"}]}, "SUN": {"items": []}}, "last_run_day": ""}, "-1004424008724": {"chat_id": -1004424008724, "group_title": "✨𝚂𝙲𝙷𝙾𝙻𝙰𝚁'𝚂 𝙺𝙸𝙽𝙶𝙳𝙾𝙼 ✨", "thread_id": 19, "enabled": false, "time_ist": "19:45", "question_count": 15, "seconds_per_question": 30, "generation_lead_minutes": 45, "schedule": {"MON": {"items": [{"subject": "Physics", "chapter": "Motion in a Straight Line"}, {"subject": "Physics", "chapter": "Units and Measurements"}, {"subject": "Physics", "chapter": "Motion in a Plane"}, {"subject": "Botany", "chapter": "The Living World"}, {"subject": "Botany", "chapter": "Cell: The Unit of Life"}, {"subject": "Botany", "chapter": "Plant Kingdom"}]}, "TUE": {"items": [{"subject": "Physical Chemistry", "chapter": "Solutions"}, {"subject": "Physical Chemistry", "chapter": "Some Basic Concepts of Chemistry"}, {"subject": "Physical Chemistry", "chapter": "Redox Reactions"}, {"subject": "Zoology", "chapter": "Body Fluids and Circulation"}, {"subject": "Zoology", "chapter": "Locomotion and Movement"}, {"subject": "Zoology", "chapter": "Structural Organisation in Animals"}]}, "WED": {"items": [{"subject": "Botany", "chapter": "The Living World"}, {"subject": "Botany", "chapter": "Cell: The Unit of Life"}, {"subject": "Botany", "chapter": "Plant Kingdom"}, {"subject": "Botany", "chapter": "Biological Classification"}]}, "THU": {"items": [{"subject": "Botany", "chapter": "The Living World"}, {"subject": "Botany", "chapter": "Cell: The Unit of Life"}, {"subject": "Botany", "chapter": "Plant Kingdom"}, {"subject": "Zoology", "chapter": "Body Fluids and Circulation"}, {"subject": "Zoology", "chapter": "Locomotion and Movement"}, {"subject": "Zoology", "chapter": "Structural Organisation in Animals"}]}, "FRI": {"items": [{"subject": "Physics", "chapter": "Motion in a Straight Line"}, {"subject": "Physics", "chapter": "Units and Measurements"}, {"subject": "Physics", "chapter": "Motion in a Plane"}, {"subject": "Botany", "chapter": "The Living World"}, {"subject": "Botany", "chapter": "Cell: The Unit of Life"}, {"subject": "Botany", "chapter": "Plant Kingdom"}]}, "SAT": {"items": [{"subject": "Physical Chemistry", "chapter": "Solutions"}, {"subject": "Physical Chemistry", "chapter": "Some Basic Concepts of Chemistry"}, {"subject": "Physical Chemistry", "chapter": "Redox Reactions"}, {"subject": "Zoology", "chapter": "Body Fluids and Circulation"}, {"subject": "Zoology", "chapter": "Locomotion and Movement"}, {"subject": "Zoology", "chapter": "Structural Organisation in Animals"}]}, "SUN": {"items": [{"subject": "Physics", "chapter": "Motion in a Straight Line"}, {"subject": "Physics", "chapter": "Units and Measurements"}, {"subject": "Physical Chemistry", "chapter": "Solutions"}, {"subject": "Physical Chemistry", "chapter": "Some Basic Concepts of Chemistry"}, {"subject": "Botany", "chapter": "The Living World"}, {"subject": "Botany", "chapter": "Cell: The Unit of Life"}, {"subject": "Zoology", "chapter": "Body Fluids and Circulation"}, {"subject": "Zoology", "chapter": "Locomotion and Movement"}, {"subject": "Mathematics", "chapter": "Binomial Theorem"}]}}, "last_run_day": ""}}};
@@ -14,8 +14,28 @@ export async function loadAutoQuizConfig() {
   return JSON.parse(JSON.stringify(SEED_AUTOQUIZ));
 }
 
-export async function saveAutoQuizConfig(cfg) {
-  await kv.set(AQ_KV_KEY, cfg).catch(() => {});
+const ALERT_CONTENT_FIELDS = ['enabled', 'alerts_enabled', 'chat_id', 'group_title', 'thread_id', 'time_ist',
+  'question_count', 'seconds_per_question', 'title_template', 'schedule', 'alert_start_time_ist',
+  'alert_cadence_mode', 'alert_interval_minutes', 'alert_delete_on_start'];
+
+export async function saveAutoQuizConfig(cfg, { refresh = true } = {}) {
+  const previous = refresh ? await loadAutoQuizConfig() : null;
+  await kv.set(AQ_KV_KEY, cfg);
+  if (previous) {
+    const now = Date.now();
+    for (const [key, group] of Object.entries(cfg.groups)) {
+      if (!ALERT_CONTENT_FIELDS.some((field) =>
+        JSON.stringify(previous.groups[key]?.[field]) !== JSON.stringify(group[field]))) continue;
+      for (let days = 0; days < 7; days++) {
+        const { due, weekdayIndex } = quizTimeToday(group, now + days * 86400_000);
+        const items = group.schedule?.[DAYS_ORDER[weekdayIndex]]?.items || [];
+        if (!items.length || !Number.isFinite(due)) continue;
+        await refreshAutoQuizAlert(group, items, now, due, { sendIfMissing: Boolean(cfg.global_enabled) })
+          .catch((error) => console.warn('AutoQuiz alert refresh failed', group.chat_id, error.message));
+        break;
+      }
+    }
+  }
   return cfg;
 }
 
@@ -86,7 +106,7 @@ export async function tickDailyAutoQuiz(now = Date.now()) {
     group.last_run_day = ist.dayKey;
     changed = true;
   }
-  if (changed) await saveAutoQuizConfig(cfg);
+  if (changed) await saveAutoQuizConfig(cfg, { refresh: false });
 }
 
 export async function handleAutoQuizCommand(cmd, arg, msg) {

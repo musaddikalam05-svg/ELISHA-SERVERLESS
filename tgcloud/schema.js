@@ -1456,3 +1456,17 @@ export const groupUiCustomizations = table('group_ui_customizations', {
   observed: text('observed').notNull().default('{}'),
   observedCount: integer('observed_count').notNull().default(0),
 });
+
+export const whisperChannelLinks = table('wh_channel_links', {
+  channelId: integer('channel_id').notNull(),
+  userId: integer('user_id').notNull(),
+  channelUsername: text('channel_username').default(''),
+  channelTitle: text('channel_title').default(''),
+  role: text('role').notNull().default('creator'),
+  verifiedVia: text('verified_via').notNull().default('telegram_api'),
+  linkedAt: real('linked_at').notNull(),
+}, (t) => [
+  primaryKey({ columns: [t.channelId, t.userId] }),
+  index('idx_whcl_user').on(t.userId),
+  index('idx_whcl_uname').on(t.channelUsername),
+]);

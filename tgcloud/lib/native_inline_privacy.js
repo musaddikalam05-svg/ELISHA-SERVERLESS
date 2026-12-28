@@ -1,7 +1,8 @@
+import { verifyWhisperChannel } from './native_channel_verification.js';
 import { db, kv } from 'sdk';
 import { api } from './tg_api.js';
 import { escapeHtml, isOwner, safeSlice } from './config.js';
-import { renderNameHistoryTabs, renderChatHistoryTabs } from './deep_p7_books_fwd_inline.js';
+import { renderNameHistoryTabs } from './deep_p7_books_fwd_inline.js';
 
 const target = '(?:@[A-Za-z0-9_]{3,32}|-100\\d{5,15}|\\d{5,15}|(?:https?://)?(?:www\\.)?(?:t|telegram)\\.(?:me|dog)/(?:c/\\d{5,15}(?:/\\d+)?|[A-Za-z][A-Za-z0-9_]{3,31}(?:/\\d+)?))';
 const targets = target + '(?:,' + target + '){0,4}';
@@ -62,7 +63,7 @@ async function resolveTarget(ref, client) {
   if (user) return user;
   const chat = await client.getChat({ chat_id: id || normalized }).catch(() => null);
   if (chat?.id) return {
-    id: chat.id, username: chat.username || '', channel: chat.type === 'channel',
+    id: chat.id, username: chat.username || '', channel: ['channel', 'supergroup', 'group'].includes(chat.type),
     label: chat.title || [chat.first_name, chat.last_name].filter(Boolean).join(' ') || normalized,
   };
   return { id, username: normalized.startsWith('@') ? normalized.slice(1) : '', channel: id < 0, label: normalized };
@@ -149,14 +150,17 @@ export async function inlinePrivacyArticles(query, user, botName, client = api) 
   const found = await findUser(ref);
   if (!found) return { articles: [article((name ? 'nh' : 'ch') + '_not_found', "🔍 No record found for '" + ref + "'",
     'Try exact @username or numeric User ID', { text: 'No recorded ' + kind + ' found for <code>' + escapeHtml(ref) + '</code>.' })] };
-  const range = history && ['24h', '7d', '30d', 'all'].includes(history[2]) ? history[2] : '24h';
-  // This renderer uses private DM inbox records. Keep its existing data owner-scoped.
-  if (history && !await isOwner(user.id)) return { articles: [] };
-  const card = name ? await renderNameHistoryTabs(found.id) : await renderChatHistoryTabs(found.id, range, 1);
+  if (history) {
+    // Phase 30 supplies the source archive reader. Private inbox records
+    // must never be used to construct a shareable archive card.
+    return { articles: [article('ch_archive_unavailable', '📜 Chat Archive', 'Recorded group history is unavailable.',
+      { text: '📜 No group Chat Archive is connected.' })] };
+  }
+  const card = await renderNameHistoryTabs(found.id);
   return { articles: [
-    article((name ? 'nh_' : 'ch_') + found.id + '_' + Math.random().toString(36).slice(2, 7),
-      (name ? '🪪 Name & Username History — ' : '📜 Chat History — ') + found.label + (history ? ' (' + range + ')' : ''),
-      'ID: ' + found.id + (name ? ' · Tap to send interactive SangMata history card' : ' · Tap to send interactive Chat Archive card'), card),
+    article('nh_' + found.id + '_' + Math.random().toString(36).slice(2, 7),
+      '🪪 Name & Username History — ' + found.label,
+      'ID: ' + found.id + ' · Tap to send interactive SangMata history card', card),
   ] };
 }
 
@@ -173,6 +177,10 @@ export async function handleInlinePrivacyCallback(cq, client = api) {
       await answer(action === 'ch' ? '🔐 Chat History is Owner-only.' : '🔐 Name History is Owner-only.');
       return true;
     }
+    if (action === 'ch' && (cq.inline_message_id || cq.message?.chat?.type !== 'private')) {
+      await answer('📜 No group Chat Archive is connected.');
+      return true;
+    }
     return false;
   }
   const record = await kv.get(key(id));
@@ -180,10 +188,13 @@ export async function handleInlinePrivacyCallback(cq, client = api) {
   const username = String(who.username || '').toLowerCase();
   let allowedTarget = record.targets.some((entry) =>
     !entry.channel && (entry.id === who.id || (username && username === entry.username?.toLowerCase())));
+  let channelRef;
   if (!allowedTarget) {
-    for (const entry of record.targets.filter((entry) => entry.channel && entry.id < 0)) {
-      const member = await client.getChatMember({ chat_id: entry.id, user_id: who.id }).catch(() => null);
-      if (['creator', 'administrator'].includes(member?.status)) {
+    for (const entry of record.targets.filter((entry) => entry.channel || entry.username)) {
+      const result = await verifyWhisperChannel(client, who.id, entry, cq.message?.chat?.id)
+        .catch(() => ({ authorized: false, channel: entry.channel, ref: entry.label }));
+      if (result.channel) channelRef ||= result.ref;
+      if (result.authorized) {
         allowedTarget = true;
         break;
       }
@@ -191,7 +202,10 @@ export async function handleInlinePrivacyCallback(cq, client = api) {
   }
   const sender = who.id === record.senderId;
   if (!owner && !sender && !allowedTarget) {
-    await answer('🔒 Only ' + record.targets[0].label + ' can open this whisper!');
+    await answer(channelRef
+      ? '📢 Channel whisper for ' + record.targets[0].label +
+        '!\nOwner/Admin ho? Bot DM me bhejo:\n/linkchannel ' + channelRef + '\n(ya bot ko channel admin banao)'
+      : '🔒 Only ' + record.targets[0].label + ' can open this whisper!');
     return true;
   }
   const burn = record.mode.includes('burn');

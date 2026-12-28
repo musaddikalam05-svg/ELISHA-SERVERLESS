@@ -439,4 +439,84 @@ await verify('Native inline series uses source dates and rolls into the next sea
   assert.match(next.input_message_content.message_text, /S2 · Day 1 \/ 100 · Wed, 31 Mar · Ep 01/);
 });
 
+await verify('Alert refresh edits the current topic and launch cleans all tracked topics once', async () => {
+  const { istTimestamp, refreshAutoQuizAlert, tickAutoQuizAlert } = await import(entry('lib/quiz_alert_delivery'));
+  const today = (clock) => istTimestamp('2027-01-04', clock);
+  const base = { chat_id: -992401, group_title: 'Cross topic', enabled: true, question_count: 7 };
+  const first = { ...base, thread_id: 31 };
+  const second = { ...base, thread_id: 32 };
+  const items = [{ subject: 'Physics', chapter: 'Flux' }];
+  const due = today('20:00');
+  const events = [];
+  let id = 100;
+  const client = {
+    async getChat() { return { id: base.chat_id, type: 'supergroup', title: 'Cross topic' }; },
+    async sendMessage(payload) { events.push(['send', payload]); return { message_id: ++id }; },
+    async editMessageText(payload) { events.push(['edit', payload]); return { message_id: payload.message_id }; },
+    async deleteMessage(payload) { events.push(['delete', payload]); return true; },
+  };
+  assert(await tickAutoQuizAlert(first, items, today('10:00'), due, client));
+  assert(await tickAutoQuizAlert(second, items, today('10:00'), due, client));
+  assert.deepEqual(events.map(([action, payload]) => [action, payload.message_thread_id]), [['send', 31], ['send', 32]]);
+  await refreshAutoQuizAlert({ ...second, question_count: 12 }, items, today('10:04'), due, { client });
+  assert.equal(events.at(-1)[0], 'edit');
+  assert.equal(events.at(-1)[1].message_id, 102);
+  assert.equal(events.at(-1)[1].text, 'Custom Monday QUIZ • 04 Jan · 12');
+  await tickAutoQuizAlert(first, items, due, due, client);
+  assert.deepEqual(events.filter(([action]) => action === 'delete').map(([, payload]) => payload.message_id), [101, 102]);
+  await tickAutoQuizAlert(first, items, due, due, client);
+  assert.equal(events.filter(([action]) => action === 'delete').length, 2);
+});
+
+await verify('Phase 2 group access refusal uses the catalog without changing the owner gate', async () => {
+  const { botAccessCommand } = await import(entry('lib/bot_access'));
+  const key = 'group_67a712408b50d8e3';
+  native.prepare('INSERT INTO group_ui_customizations (item_key, overrides) VALUES (?, ?)').run(key, '{"text":"Open the private control panel."}');
+  const chat = { id: -991302, type: 'group' };
+  const before = apiCalls.length;
+  await botAccessCommand({ chat, from: { id: 501 } });
+  assert.equal(apiCalls.length, before);
+  await botAccessCommand({ chat, from: { id: nativeOwner } });
+  assert.equal(apiCalls.at(-1).p.text, 'Open the private control panel.');
+  assert.equal(native.prepare('SELECT observed_count FROM group_ui_customizations WHERE item_key = ?').get(key).observed_count, 1);
+});
+
+await verify('Whisper channel auth stores only confirmed links and disallows recycled aliases', async () => {
+  const { verifyWhisperChannel } = await import(entry('lib/native_channel_verification'));
+  const target = { id: -1009920000, username: 'scholars', label: 'Scholars' };
+  let lookups = 0;
+  const client = {
+    async getChat({ chat_id }) {
+      return { id: chat_id === '@scholars' ? -1009920001 : target.id, type: 'channel', username: 'scholars', linked_chat_id: -1009920010 };
+    },
+    async getChatMember({ chat_id, user_id }) {
+      lookups++;
+      if (user_id === 701 && chat_id === target.id) return { status: 'administrator' };
+      if (user_id === 702 && chat_id === target.id) throw new Error('member unavailable');
+      return { status: user_id === 702 && chat_id === -1009920010 ? 'creator' : 'member' };
+    },
+  };
+  assert((await verifyWhisperChannel(client, 701, target)).authorized);
+  assert((await verifyWhisperChannel(client, 701, target)).authorized);
+  assert.equal(lookups, 1);
+  assert.equal((await verifyWhisperChannel(client, 701, { username: 'scholars' })).authorized, false);
+  assert((await verifyWhisperChannel(client, 702, target, -1009920010)).authorized);
+  assert.equal((await verifyWhisperChannel(client, 703, target)).authorized, false);
+  assert.equal(native.prepare('SELECT COUNT(*) AS count FROM wh_channel_links').get().count, 2);
+});
+
+await verify('Shared native inline history cannot use the private inbox as an archive', async () => {
+  const { handleInlinePrivacyCallback } = await import(entry('lib/native_inline_privacy'));
+  await kv.set('elisha:nminl_cfg_v8', { chat_history_owner_only: false });
+  await handleInlinePrivacyCallback({
+    id: 'inline-archive', data: 'nminl:ch:1234:all:1', from: { id: nativeOwner }, inline_message_id: 'archive',
+  });
+  assert.equal(apiCalls.at(-1).p.text, '📜 No group Chat Archive is connected.');
+  await handleInlinePrivacyCallback({
+    id: 'inline-member', data: 'nminl:ch:1234:all:1', from: { id: 505 }, inline_message_id: 'archive',
+  });
+  assert.equal(apiCalls.at(-1).p.text, '🔐 Chat History is Owner-only.');
+  await kv.delete('elisha:nminl_cfg_v8');
+});
+
 console.log(`PASS ${groups} Phase 3 group-state integration groups`);

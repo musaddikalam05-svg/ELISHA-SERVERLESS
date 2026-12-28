@@ -142,46 +142,151 @@ async function alertThread(group) {
   return row?.quiz_thread_id || ({ '-1003960855529': 24104, '-1004424008724': 19 })[group.chat_id] || 0;
 }
 
-export async function tickAutoQuizAlert(group, items, now, due, client = api, catalogKey = 'group_autoquiz_alert_v1') {
-  if (!group.chat_id || group.alerts_enabled === false || !items.length || !Number.isFinite(due)) return false;
+function legacyIds(group) {
+  if (group.last_alert_chat_id && Number(group.last_alert_chat_id) !== Number(group.chat_id)) return [];
+  return [group.last_alert_message_id, ...(group.alert_message_ids || [])].map(Number).filter((id) => id > 0);
+}
+
+async function withAlertState(group, operation) {
   const key = stateKey(group.chat_id);
   if (!await kv.add(key + ':lease', true, { ttl: 60 })) return false;
   try {
-    const prior = await kv.get(key) || {};
-    const legacy = group.last_alert_chat_id && group.last_alert_chat_id !== group.chat_id
-      ? [] : [group.last_alert_message_id, ...(group.alert_message_ids || [])];
-    const old = [...(prior.ids || []), ...(!prior.importedLegacy ? legacy : [])];
-    if (now >= due) {
-      if (group.alert_delete_on_start !== false && old.some(Boolean)) {
-        await kv.set(key, { ...prior, importedLegacy: true, ids: await deleteAlerts(group.chat_id, old, client) });
-      }
-      return false;
-    }
-    const kind = alertDue(now, due, group, prior);
-    if (!kind) return false;
-    const failed = await deleteAlerts(group.chat_id, old, client);
-    await kv.set(key, { ...prior, importedLegacy: true, ids: failed });
-    const remote = await client.getChat({ chat_id: group.chat_id }).catch(() => null);
-    const title = remote?.title || group.group_title;
-    const threadId = await alertThread(group);
-    const { text, placeholders } = buildQuizAlert({ ...group, group_title: title }, items, now, due, kind);
-    const slot = await getSlotOverride(group.chat_id, 'quiz_alert_card').catch(() => null);
-    let buttons;
-    try { buttons = JSON.parse(slot?.buttonsJson || '[]'); } catch { buttons = []; }
-    const replyMarkup = buildMarkupFromButtons(buttons, 'quiz_alert_card', group.chat_id);
-    const sent = await sendCatalogMessage(
-      client, catalogKey, { id: group.chat_id, type: remote?.type || 'supergroup', title }, 'sendMessage',
-      { chat_id: group.chat_id, text, parse_mode: 'HTML', disable_web_page_preview: true,
-        ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
-        ...(threadId ? { message_thread_id: threadId } : {}) },
-      placeholders,
-    );
-    if (!sent?.message_id) return false;
-    await kv.set(key, { due, sentAt: now, importedLegacy: true, ids: [...failed, sent.message_id] });
-    return true;
+    const stored = await kv.get(key) || {};
+    const topic = String(await alertThread(group));
+    const topics = stored.topics || { [topic]: stored };
+    return await operation(topics, topic, (data) => kv.set(key, { topics: data }));
   } finally {
     await kv.delete(key + ':lease');
   }
+}
+
+async function postAlert(group, items, now, due, title, threadId, kind, client, catalogKey, messageId, caption) {
+  const { text, placeholders } = buildQuizAlert({ ...group, group_title: title }, items, now, due, kind);
+  const chat = { id: group.chat_id, type: 'supergroup', title };
+  const slot = await getSlotOverride(group.chat_id, 'quiz_alert_card').catch(() => null);
+  let buttons;
+  try { buttons = JSON.parse(slot?.buttonsJson || '[]'); } catch { buttons = []; }
+  const replyMarkup = buildMarkupFromButtons(buttons, 'quiz_alert_card', group.chat_id);
+  const options = {
+    chat_id: group.chat_id, parse_mode: 'HTML',
+    ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+  };
+  if (messageId) {
+    const address = { ...options, message_id: messageId };
+    return sendCatalogMessage(client, catalogKey, chat, caption ? 'editMessageCaption' : 'editMessageText',
+      caption ? { ...address, caption: safeSlice(text, 1024) }
+        : { ...address, text, disable_web_page_preview: true }, placeholders);
+  }
+  return sendCatalogMessage(client, catalogKey, chat, 'sendMessage', {
+    ...options, text, disable_web_page_preview: true,
+    ...(threadId ? { message_thread_id: threadId } : {}),
+  }, placeholders);
+}
+
+async function cleanupStartedQuiz(group, client, topics, save, due) {
+  if (group.alert_delete_on_start === false) return;
+  const previous = topics.cleanup;
+  if (previous?.due === due) {
+    if (previous.ids?.length) {
+      const failed = await deleteAlerts(group.chat_id, previous.ids, client);
+      await save({ ...topics, cleanup: { ...previous, ids: failed } });
+    }
+    return;
+  }
+  const runs = await db.all(
+    "SELECT r.id, r.alert_message_id FROM quiz_runs r JOIN quizzes q ON q.id = r.quiz_id " +
+    "WHERE COALESCE(r.target_chat_id, q.target_chat_id) = :chat AND r.alert_message_id > 0 " +
+    "AND LOWER(r.status) IN ('scheduled', 'pending', 'running')",
+    { ':chat': group.chat_id },
+  ).catch(() => []);
+  const tracked = Object.values(topics).flatMap((entry) => entry.ids || []);
+  const legacyImported = Object.values(topics).some((entry) => entry.importedLegacy);
+  const ids = [...new Set([...tracked, ...(!legacyImported ? legacyIds(group) : []), ...runs.map((run) => run.alert_message_id)])];
+  if (!ids.length) {
+    await save({ ...topics, cleanup: { due, importedLegacy: true, ids: [] } });
+    return;
+  }
+  const failed = await deleteAlerts(group.chat_id, ids, client);
+  const next = Object.fromEntries(Object.entries(topics).map(([thread, entry]) => [
+    thread, { ...entry, importedLegacy: true, ids: (entry.ids || []).filter((id) => failed.includes(id)), messageId: null },
+  ]));
+  next.cleanup = { due, importedLegacy: true, ids: failed };
+  await save(next);
+  for (const { id, alert_message_id } of runs) {
+    if (!failed.includes(alert_message_id)) {
+      await db.run('UPDATE quiz_runs SET alert_message_id = NULL WHERE id = :id AND alert_message_id = :mid',
+        { ':id': id, ':mid': alert_message_id });
+    }
+  }
+}
+
+async function resolveAlertGroup(group, client) {
+  const live = await client.getChat({ chat_id: group.chat_id }).catch(() => null);
+  return live?.title || group.group_title;
+}
+
+function sentAsMedia(message) {
+  return ['photo', 'video', 'animation', 'document', 'audio', 'voice'].some((kind) => Boolean(message?.[kind]));
+}
+
+export async function tickAutoQuizAlert(group, items, now, due, client = api, catalogKey = 'group_autoquiz_alert_v1') {
+  if (!group.chat_id || group.alerts_enabled === false || !items.length || !Number.isFinite(due)) return false;
+  return withAlertState(group, async (topics, topic, save) => {
+    if (now >= due) {
+      await cleanupStartedQuiz(group, client, topics, save, due);
+      return false;
+    }
+    const prior = topics[topic] || {};
+    const kind = alertDue(now, due, group, prior);
+    if (!kind) return false;
+    const old = [...(prior.ids || []), ...(!Object.values(topics).some((entry) => entry.importedLegacy) ? legacyIds(group) : [])];
+    if (group.last_alert_message_id && !prior.importedLegacy && legacyIds(group).includes(Number(group.last_alert_message_id))) {
+      old.push(Number(group.last_alert_message_id));
+    }
+    const failed = await deleteAlerts(group.chat_id, old, client);
+    await save({ ...topics, [topic]: { ...prior, importedLegacy: true, ids: failed, messageId: null } });
+    const title = await resolveAlertGroup(group, client);
+    const sent = await postAlert(group, items, now, due, title, Number(topic), kind, client, catalogKey);
+    if (!sent?.message_id) return false;
+    await save({ ...topics, [topic]: {
+      due, sentAt: now, importedLegacy: true, ids: [...failed, sent.message_id],
+      messageId: sent.message_id, caption: sentAsMedia(sent),
+    } });
+    return true;
+  });
+}
+
+export async function refreshAutoQuizAlert(group, items, now, due, { client = api, sendIfMissing = false } = {}) {
+  if (!group.chat_id || !items.length || !Number.isFinite(due)) return false;
+  return withAlertState(group, async (topics, topic, save) => {
+    const prior = topics[topic] || {};
+    const catalogKey = 'group_autoquiz_alert_v1';
+    const messageId = prior.messageId || prior.ids?.at(-1) ||
+      (!Object.values(topics).some((entry) => entry.importedLegacy) ? legacyIds(group)[0] : null);
+    const allowSend = sendIfMissing && group.enabled && group.alerts_enabled !== false && due > now;
+    if (!messageId && !allowSend) return false;
+    const title = await resolveAlertGroup(group, client);
+    if (messageId) {
+      try {
+        await postAlert(group, items, now, due, title, Number(topic), 'Live Updated', client, catalogKey, messageId, prior.caption);
+        await save({ ...topics, [topic]: {
+          ...prior, due, sentAt: prior.sentAt || now, messageId, ids: [...new Set([...(prior.ids || []), messageId])],
+        } });
+        return true;
+      } catch (error) {
+        if (/message is not modified/i.test(String(error.message))) return true;
+        if (!/message to edit not found|message (?:can't|cannot) be edited/i.test(String(error.message))) throw error;
+      }
+    }
+    if (!allowSend) return false;
+    const sent = await postAlert(group, items, now, due, title, Number(topic), 'Live Updated', client, catalogKey);
+    if (!sent?.message_id) return false;
+    await save({ ...topics, [topic]: {
+      ...prior, due, sentAt: now, messageId: sent.message_id, caption: sentAsMedia(sent),
+      ids: [...new Set([...(prior.ids || []), sent.message_id])], importedLegacy: true,
+    } });
+    return true;
+  });
 }
 
 export function quizTimeToday(group, now) {

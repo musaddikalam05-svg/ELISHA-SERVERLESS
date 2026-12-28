@@ -1550,8 +1550,16 @@ export default async function (msg) {
 
     if (['reactions', 'reactionon', 'reactionoff', 'reactiontopic'].includes(cmd) && !isPrivate && admin) {
       if (cmd === 'reactionon' || cmd === 'reactionoff') {
-        await setGroupSetting(chatId, 'smart_reactions_enabled', cmd === 'reactionon' ? '1' : '0');
-        await sendTempReply(chatId, `✨ Smart Reactions: <b>${cmd === 'reactionon' ? '🟢 ON' : '⚪ OFF'}</b>`, { threadId });
+        const enabled = cmd === 'reactionon';
+        await setGroupSetting(chatId, 'smart_reactions_enabled', enabled ? '1' : '0');
+        const sent = await sendCatalogMessage(api, enabled ? 'group_38e78416c75492a4' : 'group_8582f82ad34960e1',
+          msg.chat, 'sendMessage', {
+            chat_id: chatId, text: enabled ? '👀 Group reactions enabled.' : '👀 Group reactions disabled.',
+            ...(threadId ? { message_thread_id: threadId } : {}),
+          }).catch(() => null);
+        if (sent?.message_id) {
+          await tasks.enqueue('delete_msg', { chatId, messageId: sent.message_id }, { delay: 15 }).catch(() => {});
+        }
       } else if (cmd === 'reactiontopic') {
         const muteTopic = arg.toLowerCase() === 'off';
         await setGroupSetting(chatId, `smart_reactions_mute_topic_${threadId}`, muteTopic ? '1' : '0');

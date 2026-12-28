@@ -1,3 +1,4 @@
+import { sendCatalogMessage } from './group_ui.js';
 import { api } from './tg_api.js';
 import { isOwner } from './config.js';
 import { GroupRepository, QuizManagerAccessRepository } from './core_repositories.js';
@@ -22,7 +23,7 @@ async function currentGroupsKeyboard() {
 export async function botAccessCommand(msg) {
   if (!msg?.from || !msg.chat || !(await isOwner(msg.from.id))) return;
   if (msg.chat.type !== 'private') {
-    await api.sendMessage({ chat_id: msg.chat.id, text: "📩 Please use /botaccess in the bot's private chat." });
+    await sendCatalogMessage(api, "group_67a712408b50d8e3", msg.chat, "sendMessage", { chat_id: msg.chat.id, text: "📩 Please use /botaccess in the bot's private chat." });
     return;
   }
   const reply_markup = await currentGroupsKeyboard();
